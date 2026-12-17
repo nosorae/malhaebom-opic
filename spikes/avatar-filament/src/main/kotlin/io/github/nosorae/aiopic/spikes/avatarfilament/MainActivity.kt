@@ -72,6 +72,7 @@ class MainActivity :
     private var lastFrame = 0L
     private val intervals = ArrayList<Float>()
     private val work = ArrayList<Float>()
+    private var skipped = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -243,23 +244,16 @@ class MainActivity :
                 // 사람은 입이 소리보다 30ms 먼저 움직일 때 덜 어색하게 느낀다.
                 clip.lipSync.mouthAt(played - clip.start + 720)
             }
-        apply(director.update(dt.nanoseconds, louder(mouth)))
+        apply(director.update(dt.nanoseconds, mouth))
 
         val chain = swapChain
         if (chain != null && renderer.beginFrame(chain, frameTimeNanos)) {
             renderer.render(view)
             renderer.endFrame()
+        } else if (performance.isAlive) {
+            skipped++
         }
         record(dt, System.nanoTime() - begin)
-    }
-
-    /**
-     * LipSync 는 다섯 모음에 나눠 주고 한 모음 최대 0.85 라서 VRoid 입 모프로는 거의 안 벌어져 보인다.
-     * 모델마다 입 모프 크기가 달라서 렌더러가 배율을 쥔다. 합이 1 을 넘으면 줄인다.
-     */
-    private fun louder(m: Mouth): Mouth {
-        val k = MOUTH_GAIN / maxOf(1f, m.open * MOUTH_GAIN)
-        return Mouth(m.aa * k, m.ih * k, m.ou * k, m.ee * k, m.oh * k)
     }
 
     private fun apply(pose: AvatarPose) {
@@ -336,18 +330,16 @@ class MainActivity :
                 .put("p99", it[(it.size * 0.99).toInt()])
                 .put("max", it.last())
         }
-        val json = JSONObject().put("frames", intervals.size).put("intervalMs", stats(intervals)).put("workMs", stats(work))
+        val json = JSONObject().put("frames", intervals.size).put("skipped", skipped).put("intervalMs", stats(intervals)).put("workMs", stats(work))
         Log.i(TAG, "AVATAR_STATS $json")
         intervals.clear()
         work.clear()
+        skipped = 0
     }
 
     private companion object {
         const val TAG = "AvatarFilament"
         val MOUTH = listOf("aa", "ih", "ou", "ee", "oh")
-
-        /** 샘플 모델에서 눈으로 맞춘 값이다. 6번 캐릭터 모델이 나오면 다시 맞춘다. */
-        const val MOUTH_GAIN = 1.8f
     }
 }
 
