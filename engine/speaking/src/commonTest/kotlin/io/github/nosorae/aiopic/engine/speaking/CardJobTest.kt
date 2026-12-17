@@ -71,7 +71,7 @@ class CardJobTest {
             gradeRequest = { error("회차 등급은 넣지 않는다") },
             wake = {},
             clock = clock,
-            cards = CardJob(speaking, cards, writer, clock, seoul),
+            works = mapOf(JobKind.Cards to CardJob(speaking, cards, writer, clock, seoul)),
         )
         try {
             block()

@@ -470,6 +470,20 @@ abstract class TalkDao {
     @Query("UPDATE talk_mistake SET status = :status WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: String)
 
+    @Query("SELECT status FROM talk_mistake WHERE id = :id")
+    abstract suspend fun status(id: Long): String?
+
+    /**
+     * 대화 정리 끝(F25.2). 새 사실, 새 실수와 상태를 고친 실수, 정리 끝 대화를 한 트랜잭션으로 쓴다. 중간에 앱이 죽어도 반쯤 쓴 정리가 남지 않는다.
+     * 정리하는 사이 신고한 실수(F23.5)는 덮어쓰지 않는다. [reported] 는 신고 상태 이름이다.
+     */
+    @Transaction
+    open suspend fun wrapped(talk: TalkSessionRow, facts: List<TalkFactRow>, mistakes: List<TalkMistakeRow>, reported: String) {
+        facts.forEach { saveFact(it) }
+        mistakes.filter { it.id == 0L || status(it.id) != reported }.forEach { saveMistake(it) }
+        saveTalk(talk)
+    }
+
     /** [statuses] 가운데 최근 것 [limit] 개. */
     @Query("SELECT * FROM talk_mistake WHERE status IN (:statuses) ORDER BY createdAt DESC, id DESC LIMIT :limit")
     abstract suspend fun mistakesIn(statuses: List<String>, limit: Int): List<TalkMistakeRow>

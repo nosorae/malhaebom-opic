@@ -27,6 +27,9 @@ enum class JobKind {
 
     /** 연습 정리(F17.4). 대화 전문으로 표현 카드를 만든다. */
     Cards,
+
+    /** 대화 정리(F25.1). 대화 전문으로 새 사실과 새 실수를 뽑고 실수 상태를 고친다. */
+    Talk,
 }
 
 enum class JobState {

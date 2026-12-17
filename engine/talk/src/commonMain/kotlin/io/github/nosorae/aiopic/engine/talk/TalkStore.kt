@@ -23,8 +23,8 @@ class TalkStore(db: OpicDatabase) {
 
     /** 이미 있는 사실과 같으면(대소문자, 앞뒤 공백, 끝 마침표 무시) 더하지 않고 false 를 돌려준다(F22.2). */
     suspend fun addFact(fact: Fact): Boolean {
-        val key = fact.text.sameKey()
-        if (key.isEmpty() || dao.facts().first().any { it.text.sameKey() == key }) return false
+        val key = fact.text.factKey()
+        if (key.isEmpty() || dao.facts().first().any { it.text.factKey() == key }) return false
         dao.saveFact(TalkFactRow(0, fact.text.trim(), fact.createdAt.toEpochMilliseconds(), fact.talkId))
         return true
     }
@@ -37,6 +37,9 @@ class TalkStore(db: OpicDatabase) {
 
     /** 신고한 것을 뺀 실수, 최근 것부터(F23.4, F23.5). */
     fun mistakes(): Flow<List<Mistake>> = dao.mistakes().map { rows -> rows.map { it.toMistake() }.filter { it.status != MistakeStatus.Reported } }
+
+    /** 신고한 것까지 모든 실수. 신고한 교정을 다시 만들지 않는 데만 쓴다(F23.5). */
+    suspend fun allMistakes(): List<Mistake> = dao.mistakes().first().map { it.toMistake() }
 
     /** 새 실수(id 0)는 넣고, 있는 실수는 덮어쓴다. 실수 id 를 돌려준다. */
     suspend fun save(mistake: Mistake): Long = dao.saveMistake(mistake.toRow())
@@ -62,11 +65,20 @@ class TalkStore(db: OpicDatabase) {
         talk.id
     }
 
+    /** 대화 정리 끝(F25.2). 새 사실, 새 실수와 상태를 고친 실수, 정리 끝 대화를 한 트랜잭션으로 쓴다. */
+    suspend fun wrapped(talk: TalkState, facts: List<Fact>, mistakes: List<Mistake>) = dao.wrapped(
+        talk.toRow(),
+        facts.map { TalkFactRow(0, it.text, it.createdAt.toEpochMilliseconds(), it.talkId) },
+        mistakes.map { it.toRow() },
+        MistakeStatus.Reported.name,
+    )
+
     /** 다음 대화 지시에 넣을 실수. NEW 와 연습 중 가운데 최근 것 5개(F23.3). */
     suspend fun targets(): List<Mistake> = dao.mistakesIn(listOf(MistakeStatus.New.name, MistakeStatus.Practicing.name), TARGETS).map { it.toMistake() }
 }
 
-private fun String.sameKey() = trim().trimEnd('.').trim().lowercase()
+/** 같은 사실인지 볼 때 쓰는 글. 대소문자, 앞뒤 공백, 끝 마침표를 보지 않는다(F22.2). */
+internal fun String.factKey() = trim().trimEnd('.').trim().lowercase()
 
 private fun TalkFactRow.toFact() = Fact(text, Instant.fromEpochMilliseconds(createdAt), talkId, id)
 
