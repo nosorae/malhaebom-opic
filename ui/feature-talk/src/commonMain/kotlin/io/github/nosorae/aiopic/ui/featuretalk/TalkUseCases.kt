@@ -1,10 +1,12 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
 import dev.zacsweers.metro.Inject
+import io.github.nosorae.aiopic.engine.talk.Fact
 import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.engine.talk.TodayPatterns
+import io.github.nosorae.aiopic.engine.talk.WishesStore
 import io.github.nosorae.aiopic.ui.featurelive.LiveConsent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -60,4 +62,32 @@ class ObserveMistakesUseCase(private val store: TalkStore) {
 @Inject
 class ReportMistakeUseCase(private val store: TalkStore) {
     suspend operator fun invoke(id: Long) = store.report(id)
+}
+
+@Inject
+class LoadWishesUseCase(private val wishes: WishesStore) {
+    suspend operator fun invoke(): String = wishes.wishes()
+}
+
+/** 바라는 점 고치기(F22.1). 다음 대화 지시부터 들어간다. */
+@Inject
+class SaveWishesUseCase(private val wishes: WishesStore) {
+    suspend operator fun invoke(text: String) = wishes.saveWishes(text.trim())
+}
+
+/** 원어민이 기억하는 내 정보, 오래된 것부터(F22.3). */
+@Inject
+class ObserveFactsUseCase(private val store: TalkStore) {
+    operator fun invoke(): Flow<List<Fact>> = store.facts()
+}
+
+@Inject
+class EditFactUseCase(private val store: TalkStore) {
+    suspend operator fun invoke(id: Long, text: String) = store.editFact(id, text)
+}
+
+/** 지운 정보는 다음 대화부터 지시에 들어가지 않는다(F22.3). */
+@Inject
+class DeleteFactUseCase(private val store: TalkStore) {
+    suspend operator fun invoke(id: Long) = store.deleteFact(id)
 }
