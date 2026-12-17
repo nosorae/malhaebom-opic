@@ -94,7 +94,12 @@ class AvatarDirectorTest {
         d.setState(AvatarState.Speaking)
         val pitches = mutableListOf<Pair<Double, Float>>()
         d.run(3.0, { t -> if (t >= 1.0) Mouth(aa = 0.6f) else Mouth.Closed }) { t, p -> pitches += t to p.headPitch }
-        val base = pitches.filter { it.first in 0.5..0.99 }.map { it.second }.average().toFloat()
+        val base =
+            pitches
+                .filter { it.first in 0.5..0.99 }
+                .map { it.second }
+                .average()
+                .toFloat()
         val deep = pitches.filter { it.first >= 1.0 && it.second > base + 1.5f }
         val span = deep.last().first - deep.first().first
         val peakAt = pitches.filter { it.first in 1.0..2.0 }.maxBy { it.second }.first - 1.0
