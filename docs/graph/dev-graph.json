@@ -2051,8 +2051,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest",
       "done_desc": "새 ui/feature-talk. 대화 화면(캐릭터 슬롯 avatar: @Composable (Modifier) -> Unit, 렌더러가 오기 전 그라데이션, 좌우 말풍선 스크롤, 오른쪽 위 채팅만 보기, 시작과 끝, 오늘의 패턴과 진행 막대)과 대화 정리 화면. 화면은 TalkControl 경계만 안다. ui-quality 스킬, 스크린샷 테스트",
-      "status": "todo",
-      "issue": 321
+      "status": "done",
+      "issue": 321,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "mistakes-ui",
