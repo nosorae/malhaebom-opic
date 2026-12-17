@@ -10,7 +10,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 대화 탭과 대화 정리 화면. 화면마다 라이트, 다크, 글자 200% 를 찍고 상태마다 한 장을 더 찍는다.
+ * 대화 탭, 대화 정리 화면, 실수 탭. 화면마다 라이트, 다크, 글자 200% 를 찍고 상태마다 한 장을 더 찍는다.
  * 캐릭터 자리는 렌더러 대신 단색 상자다. 기다림 표시는 동작 줄이기로 멈춘 장면을 찍는다.
  */
 @RunWith(AndroidJUnit4::class)
@@ -63,6 +63,20 @@ class TalkScreenshotTest {
     @Test fun summaryFailed() = shot { summary(TalkSummarySamples.failed) }
 
     @Test fun summaryGone() = shot { summary(TalkSummarySamples.gone) }
+
+    @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Test fun mistakes_dark() = shot(dark = true) { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun mistakes_fontScale200() = shot { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Test fun mistakesPracticing() = shot { MistakesScreen(MistakesSamples.practicing, {}) }
+
+    @Test fun mistakesEmpty() = shot { MistakesScreen(MistakesSamples.empty, {}) }
+
+    @Test fun mistakesFixedEmpty() = shot { MistakesScreen(MistakesSamples.fixedEmpty, {}) }
 
     @Composable
     private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {})

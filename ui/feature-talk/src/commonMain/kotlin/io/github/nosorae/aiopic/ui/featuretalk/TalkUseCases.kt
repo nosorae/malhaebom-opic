@@ -1,6 +1,7 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
 import dev.zacsweers.metro.Inject
+import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.engine.talk.TodayPatterns
@@ -47,4 +48,16 @@ class ObserveTalkSummaryUseCase(private val store: TalkStore) {
 @Inject
 class RetryTalkWrapUseCase(private val retry: RetryTalkWrap) {
     suspend operator fun invoke(talkId: String) = retry.retry(talkId)
+}
+
+/** 신고하지 않은 실수, 최근 것부터(F23.4). */
+@Inject
+class ObserveMistakesUseCase(private val store: TalkStore) {
+    operator fun invoke(): Flow<List<Mistake>> = store.mistakes()
+}
+
+/** "이 교정이 틀렸어요"(F23.5). 목록과 다음 대화 지시에서 빠진다. */
+@Inject
+class ReportMistakeUseCase(private val store: TalkStore) {
+    suspend operator fun invoke(id: Long) = store.report(id)
 }

@@ -37,4 +37,15 @@
     <string name="summary_retry">다시 시도</string>
     <string name="summary_done">다 봤어요</string>
     <string name="summary_gone">지운 대화예요</string>
+
+    <string name="mistakes_title">실수</string>
+    <string name="mistakes_new">NEW</string>
+    <string name="mistakes_practicing">연습 중</string>
+    <string name="mistakes_fixed">고쳐짐</string>
+    <string name="mistakes_empty_new">아직 새 실수가 없어요. 원어민과 대화하면 내가 틀린 문장이 여기에 쌓여요.</string>
+    <string name="mistakes_empty_practicing">연습 중인 실수가 없어요. NEW 실수는 다음 대화에서 원어민이 다시 쓸 기회를 만들어 줘요.</string>
+    <string name="mistakes_empty_fixed">아직 고친 실수가 없어요. 서로 다른 대화 두 번에서 맞게 쓰면 여기로 와요.</string>
+    <string name="mistakes_said">내가 한 말</string>
+    <string name="mistakes_better">고친 말</string>
+    <string name="mistakes_report">이 교정이 틀렸어요</string>
 </resources>
