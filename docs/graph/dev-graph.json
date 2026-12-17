@@ -2074,8 +2074,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest --tests '*Mistakes*'",
       "done_desc": "실수 탭 화면(필터 NEW, 연습 중, 고쳐짐, 짝 줄, 길게 눌러 신고). ViewModel 테스트와 스크린샷",
-      "status": "todo",
-      "issue": 322
+      "status": "done",
+      "issue": 322,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "partner-settings",
