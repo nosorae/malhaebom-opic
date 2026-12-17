@@ -1844,6 +1844,24 @@
       "status": "doing",
       "issue": 294,
       "start": "2026-11-20"
+    },
+    {
+      "id": "avatar-lipsync",
+      "phase": "P7",
+      "kind": "common",
+      "title": "원어민 캐릭터 입 모양을 재생 소리로 정한다",
+      "dependsOn": [
+        "speaking-service"
+      ],
+      "owns": [
+        "libs/lipsync/"
+      ],
+      "reqs": [],
+      "done": "./gradlew :libs:lipsync:allTests",
+      "done_desc": "합성 모음 30개 가운데 27개 넘게 맞히고, 소리가 나고 60ms 안에 입이 열리고, 70ms 넘는 침묵에서 입을 다문다. 다섯 값의 합은 1 을 넘지 않는다. 1초 소리를 50ms 안에 분석한다",
+      "status": "doing",
+      "issue": 309,
+      "start": "2026-12-17"
     }
   ]
 }

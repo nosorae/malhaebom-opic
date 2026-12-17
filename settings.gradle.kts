@@ -53,6 +53,7 @@ include(
     ":engine:ai-gemini",
     ":libs:recorder",
     ":libs:duplex-audio",
+    ":libs:lipsync",
     ":libs:llm-gemini",
     ":libs:live-gemini",
     ":libs:work-queue",
