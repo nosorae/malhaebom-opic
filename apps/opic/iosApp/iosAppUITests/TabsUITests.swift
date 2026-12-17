@@ -15,20 +15,20 @@ final class TabsUITests: XCTestCase {
         app.passFirstLaunch()
         XCTAssertEqual(app.tabBars.buttons.allElementsBoundByIndex.map(\.label), ["대화", "실수", "설정"])
         XCTAssertTrue(app.tabBars.buttons["대화"].isSelected, "첫 탭이 대화가 아니다")
-        XCTAssertTrue(app.staticTexts["오늘의 패턴"].waitForExistence(timeout: 10), "대화 탭이 보이지 않는다")
+        XCTAssertTrue(app.text("오늘의 패턴").waitForExistence(timeout: 10), "대화 탭이 보이지 않는다")
         attachScreenshot("대화 탭")
 
         app.tabBars.buttons["실수"].tap()
-        XCTAssertTrue(app.staticTexts["실수"].waitForExistence(timeout: 10), "실수 탭이 보이지 않는다")
+        XCTAssertTrue(app.text("아직 새 실수가 없어요").waitForExistence(timeout: 10), "실수 탭이 보이지 않는다")
         attachScreenshot("실수 탭")
 
         app.tabBars.buttons["설정"].tap()
         app.tapTag("settings-partner")
-        XCTAssertTrue(app.staticTexts["원어민에게 바라는 점"].waitForExistence(timeout: 10), "내 원어민 화면이 열리지 않는다")
+        XCTAssertTrue(app.text("원어민에게 바라는 점").waitForExistence(timeout: 10), "내 원어민 화면이 열리지 않는다")
         attachScreenshot("내 원어민")
 
         app.tabBars.buttons["대화"].tap()
-        XCTAssertTrue(app.staticTexts["오늘의 패턴"].waitForExistence(timeout: 10), "대화 탭으로 돌아오지 않았다")
+        XCTAssertTrue(app.text("오늘의 패턴").waitForExistence(timeout: 10), "대화 탭으로 돌아오지 않았다")
     }
 
     private func attachScreenshot(_ name: String) {

@@ -30,6 +30,11 @@ extension XCUIApplication {
     }
 
     /** 화면 밖이면 위로 밀어 올린다. 스크롤이 멈춰 위치가 두 번 연달아 같을 때 누른다. 움직이는 중에 누르면 스크롤만 멈추고 눌리지 않는다. */
+    /** 보이는 글의 앞부분으로 찾는다. Compose 의 제목(heading)은 staticText 가 아니라 다른 종류로 잡혀 종류를 가리지 않는다. */
+    func text(_ label: String) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    }
+
     func tapTag(_ id: String, timeout: TimeInterval = 20) {
         let element = tag(id)
         let deadline = Date().addingTimeInterval(timeout)
