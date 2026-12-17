@@ -2026,8 +2026,10 @@
       ],
       "done": "./gradlew :engine:talk:allTests :packs:opic-en:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TodayPatternsTest*'",
       "done_desc": "팩에 일상 패턴 30개 파일. 끝낸 대화 수로 5개씩 돌아가며 고르기와 진행 막대 값(순수 함수). 대화 지시에 넣는다. TodayPatternsTest",
-      "status": "todo",
-      "issue": 320
+      "status": "done",
+      "issue": 320,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "talk-ui",

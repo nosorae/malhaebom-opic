@@ -20,8 +20,11 @@ interface TalkLink {
     suspend fun complete()
 }
 
-/** 시험 팩이 넘기는 원어민 지시 재료(F21.3). [base] 는 기본 지시, [keepTalking] 은 멈추지 않고 말하기 규칙(F21.4)이다. */
-class TalkProfile(val base: String, val keepTalking: String)
+/**
+ * 시험 팩이 넘기는 원어민 지시 재료(F21.3). [base] 는 기본 지시, [keepTalking] 은 멈추지 않고 말하기 규칙(F21.4),
+ * [patterns] 는 핵심 패턴 전체(F26.1)다.
+ */
+class TalkProfile(val base: String, val keepTalking: String, val patterns: List<String> = emptyList())
 
 /** 원어민 상태(F21.7). 캐릭터 렌더러가 받는다. */
 enum class TalkPhase { Idle, Listening, Thinking, Speaking }
@@ -61,7 +64,7 @@ data class TalkState(
  * 원어민 지시(F21.3). 기본 지시, 멈추지 않고 말하기, 바라는 점, 내 정보, 못 고친 실수 순이다.
  * 실수는 고쳐 주지 말고 그 표현을 쓸 상황을 자연스럽게 만들라고 적는다(F23.3).
  */
-fun talkInstruction(profile: TalkProfile, wishes: String, facts: List<String>, mistakes: List<Mistake>): String = buildList {
+fun talkInstruction(profile: TalkProfile, wishes: String, facts: List<String>, mistakes: List<Mistake>, patterns: List<String> = emptyList()): String = buildList {
     add(profile.base.trim())
     add(profile.keepTalking.trim())
     add("What the user wants from you:\n${wishes.trim()}")
@@ -72,4 +75,5 @@ fun talkInstruction(profile: TalkProfile, wishes: String, facts: List<String>, m
                 mistakes.joinToString("\n") { "- said \"${it.said}\", better \"${it.better}\"" },
         )
     }
+    if (patterns.isNotEmpty()) add("Patterns for today. Naturally create moments where the user can use them:\n" + patterns.joinToString("\n") { "- $it" })
 }.joinToString("\n\n")

@@ -1,0 +1,32 @@
+promptVersion: opic-en-patterns-v1
+
+- I'm thinking about ~ing
+- I ended up ~ing
+- I used to ~
+- I'm really into ~
+- It depends on ~
+- The thing is, ~
+- I'm not sure if ~
+- I was supposed to ~
+- I've been ~ing lately
+- What I like about ~ is ~
+- It's not that ~, it's just that ~
+- I'm looking forward to ~ing
+- I can't help ~ing
+- I'm used to ~ing
+- It took me ~ to ~
+- I'd rather ~ than ~
+- I was about to ~
+- I feel like ~ing
+- I'm having a hard time ~ing
+- There's no way ~
+- I was wondering if ~
+- Have you ever ~?
+- How come ~?
+- What if ~?
+- Do you mind if I ~?
+- I'm planning to ~
+- Speaking of ~, ~
+- That reminds me of ~
+- As far as I know, ~
+- It turns out ~
