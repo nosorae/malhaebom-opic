@@ -21,7 +21,7 @@ class TalkSessionTest {
     private val audio = FakeAudio()
     private val base = Instant.parse("2026-12-17T09:00:00Z")
     private val finished = mutableListOf<String>()
-    private val profile = TalkProfile(base = "You are a friend.", keepTalking = "Never stop the user.")
+    private val profile = TalkProfile(base = "You are a friend.", keepTalking = "Never stop the user.", patterns = (1..30).map { "pattern $it" })
 
     private fun test(block: suspend TestScope.(OpicDatabase) -> Unit) = runTest {
         val db = inMemoryDatabase(StandardTestDispatcher(testScheduler))
@@ -68,6 +68,16 @@ class TalkSessionTest {
 
         assertEquals(listOf(id), store.talk("t1")?.targetMistakeIds)
         assertTrue("I live in Seoul." in link.instructions.single() && "I go yesterday." in link.instructions.single())
+    }
+
+    @Test
+    fun `F26_2 시작하면 끝낸 대화 수로 고른 오늘의 패턴을 지시에 넣는다`() = test { db ->
+        TalkStore(db).saveTalk(TalkState("t0", base, endedAt = base))
+
+        started(db)
+
+        val instruction = link.instructions.single()
+        assertTrue("- pattern 6\n" in instruction && instruction.endsWith("- pattern 10") && "- pattern 1\n" !in instruction, instruction)
     }
 
     @Test

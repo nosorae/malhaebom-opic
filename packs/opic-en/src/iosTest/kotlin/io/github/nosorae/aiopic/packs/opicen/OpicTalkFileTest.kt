@@ -13,4 +13,11 @@ class OpicTalkFileTest {
         assertTrue("Never stop the conversation to correct grammar" in profile.keepTalking)
         assertTrue("one follow-up question" in profile.base)
     }
+
+    @Test
+    fun `F26_1 팩의 핵심 패턴은 서로 다른 30개다`() = runTest {
+        val patterns = talkProfile().patterns
+
+        assertTrue(patterns.size == 30 && patterns.toSet().size == 30, patterns.toString())
+    }
 }

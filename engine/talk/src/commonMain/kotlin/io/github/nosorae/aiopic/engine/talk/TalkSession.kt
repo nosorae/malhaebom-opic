@@ -82,7 +82,8 @@ class TalkSession(
     /** 지시를 만들고 대화를 저장한 뒤 연결한다(F21.3). */
     suspend fun start(id: String) {
         val targets = store.targets()
-        val instruction = talkInstruction(profile, wishes.wishes(), store.facts().first().map { it.text }, targets)
+        val today = todayPatterns(profile.patterns, store.finishedTalks())
+        val instruction = talkInstruction(profile, wishes.wishes(), store.facts().first().map { it.text }, targets, today.patterns)
         val talk = TalkState(id, clock.now(), targets.map { it.id })
         store.saveTalk(talk)
         _state.value = talk

@@ -65,6 +65,9 @@ class TalkStore(db: OpicDatabase) {
         talk.id
     }
 
+    /** 끝낸 대화 수. 오늘의 패턴을 고른다(F26.2). */
+    suspend fun finishedTalks(): Int = talks().first().count { it.finished }
+
     /** 대화 정리 끝(F25.2). 새 사실, 새 실수와 상태를 고친 실수, 정리 끝 대화를 한 트랜잭션으로 쓴다. */
     suspend fun wrapped(talk: TalkState, facts: List<Fact>, mistakes: List<Mistake>) = dao.wrapped(
         talk.toRow(),

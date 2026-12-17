@@ -13,6 +13,16 @@ class OpicTalkTest {
     }
 
     @Test
+    fun `F26_1 패턴 파일의 대시 줄을 패턴으로 읽는다`() {
+        val profile = talkProfile(
+            PromptFile.parse("promptVersion: t-test\n\n# base\nBe a friend.\n\n# keep-talking\nKeep going."),
+            PromptFile.parse("promptVersion: p-test\n\n- I ended up ~ing\n  - It turns out ~\nnot a pattern"),
+        )
+
+        assertEquals(listOf("I ended up ~ing", "It turns out ~"), profile.patterns)
+    }
+
+    @Test
     fun `절이 하나라도 없으면 만들지 않는다`() {
         assertFailsWith<NoSuchElementException> { talkProfile(PromptFile.parse("promptVersion: t-test\n\n# base\nBe a friend.")) }
     }
