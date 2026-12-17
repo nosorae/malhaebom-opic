@@ -16,14 +16,13 @@ public data class Mouth(
 ) {
     public val open: Float get() = aa + ih + ou + ee + oh
 
-    public operator fun get(v: Vowel): Float =
-        when (v) {
-            Vowel.Aa -> aa
-            Vowel.Ih -> ih
-            Vowel.Ou -> ou
-            Vowel.Ee -> ee
-            Vowel.Oh -> oh
-        }
+    public operator fun get(v: Vowel): Float = when (v) {
+        Vowel.Aa -> aa
+        Vowel.Ih -> ih
+        Vowel.Ou -> ou
+        Vowel.Ee -> ee
+        Vowel.Oh -> oh
+    }
 
     public companion object {
         public val Closed: Mouth = Mouth()
