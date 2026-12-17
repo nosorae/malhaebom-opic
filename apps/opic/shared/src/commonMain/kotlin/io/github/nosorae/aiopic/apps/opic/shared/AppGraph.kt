@@ -62,6 +62,9 @@ import io.github.nosorae.aiopic.engine.speaking.SpeakingStore
 import io.github.nosorae.aiopic.engine.talk.TalkSession
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.engine.talk.TalkWrapJob
+import io.github.nosorae.aiopic.engine.talk.WishesStore
+import io.github.nosorae.aiopic.engine.talk.WrapStatus
+import io.github.nosorae.aiopic.engine.talk.todayPatterns
 import io.github.nosorae.aiopic.libs.debug.DebugLevel
 import io.github.nosorae.aiopic.libs.debug.DebugTools
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
@@ -136,6 +139,7 @@ import io.github.nosorae.aiopic.ui.featuresettings.practice.QuestionFileStore
 import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
 import io.github.nosorae.aiopic.ui.featuresettings.voice.QuestionVoiceStore
+import io.github.nosorae.aiopic.ui.featurespeaking.PracticeCommand
 import io.github.nosorae.aiopic.ui.featurespeaking.PracticeControl
 import io.github.nosorae.aiopic.ui.featurespeaking.RetryCards
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCardsViewModel
@@ -143,6 +147,14 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSettings
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingStartViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.RetryTalkWrap
+import io.github.nosorae.aiopic.ui.featuretalk.TalkCommand
+import io.github.nosorae.aiopic.ui.featuretalk.TalkControl
+import io.github.nosorae.aiopic.ui.featuretalk.TalkStartInfo
+import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.TalkViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -217,6 +229,17 @@ interface AppGraph {
 
     val flagExportViewModel: FlagExportViewModel
 
+    /** 대화 탭(S23). */
+    val talkViewModel: TalkViewModel
+
+    val talkSummaryViewModelFactory: TalkSummaryViewModel.Factory
+
+    /** 실수 탭(S25). */
+    val mistakesViewModel: MistakesViewModel
+
+    /** 내 원어민(S26). */
+    val partnerViewModel: PartnerViewModel
+
     /** 앱 틀이 구독해서 화면 모드를 고르는 즉시 테마를 바꾼다(F9.1). */
     val themeModeStore: ThemeModeStore
 
@@ -279,6 +302,39 @@ interface AppGraph {
         audio = audio,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     )
+
+    /** 대화 화면도 앱 범위 대화를 지켜보고 명령만 넘긴다(ADR 0038). */
+    @Provides
+    fun talkControl(talk: RunningTalk): TalkControl = object : TalkControl {
+        override val state = talk.state
+
+        override suspend fun start(id: String) = talk.start(id)
+
+        override suspend fun command(command: TalkCommand) = talk.command(
+            when (command) {
+                TalkCommand.Pause -> PracticeCommand.Pause
+                TalkCommand.Resume -> PracticeCommand.Resume
+                TalkCommand.Finish -> PracticeCommand.Finish
+            },
+        )
+    }
+
+    /** 오늘의 패턴은 팩의 패턴 목록과 끝낸 대화 수로 고른다(F26.2, F26.3). */
+    @Provides
+    fun talkStartInfo(keyVault: KeyVault, talkStore: TalkStore): TalkStartInfo = object : TalkStartInfo {
+        override suspend fun hasKey() = keyVault.get(GeminiModels.PROVIDER) != null
+
+        override suspend fun todayPatterns() = todayPatterns(talkProfile().patterns, talkStore.finishedTalks())
+    }
+
+    /** 실패한 정리는 대기로 되돌려 정리 화면이 기다림을 보이고, 분석 작업 표에 다시 넣는다(F25.3). */
+    @Provides
+    fun retryTalkWrap(talkStore: TalkStore, jobs: AnalysisJobs): RetryTalkWrap = RetryTalkWrap { id ->
+        talkStore.talk(id)?.let { talkStore.saveTalk(it.copy(wrapStatus = WrapStatus.Pending)) }
+        jobs.enqueueTalk(id)
+    }
+
+    @Provides fun wishesStore(settings: AppSettings): WishesStore = settings
 
     /** 화면은 앱 범위 연습을 지켜보고 명령만 넘긴다(ADR 0038). */
     @Provides fun practiceControl(practice: RunningPractice): PracticeControl = practice

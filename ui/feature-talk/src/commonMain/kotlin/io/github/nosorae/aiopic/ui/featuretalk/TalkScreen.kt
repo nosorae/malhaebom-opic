@@ -280,8 +280,8 @@ internal object TalkSamples {
     val chatOnly = running.copy(chatOnly = true)
 }
 
-/** 렌더러가 오기 전 캐릭터 자리. 미리보기와 스크린샷만 쓴다. */
-internal val PlaceholderAvatar: TalkAvatar = { modifier -> Box(modifier.background(MontageTheme.colors.surfaceNeutralTertiary)) }
+/** 캐릭터 렌더러가 붙기 전에 앱이 넘기는 빈 자리. 미리보기와 스크린샷도 쓴다. */
+val PlaceholderAvatar: TalkAvatar = { modifier -> Box(modifier.background(MontageTheme.colors.surfaceNeutralTertiary)) }
 
 @Preview
 @Composable

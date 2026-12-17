@@ -2126,8 +2126,10 @@
       ],
       "done": "./gradlew :apps:opic:shared:allTests && ./gradlew :apps:opic:shared:testAndroidHostTest --tests '*AppShellTest*' --tests '*RouteContentTest*'",
       "done_desc": "AppRoute.tabs 를 대화, 실수, 설정 셋으로, 시작 화면은 대화 탭. RouteContent 에 새 화면 셋과 대화 정리, Android AppShell 과 iOS ContentView 의 탭, 설정 맨 위 내 원어민 줄. 오픽 화면은 경로에만 남긴다(ADR 0052). architecture 스킬 탭 설명 고침. 화면 노드 뒤에 둬서 임시 화면을 만들지 않는다. 설정의 말하기 연습, 복습 묶음을 빼고 복습 알림을 새로 예약하지 않는다(F24.2). 첫 대화 전 실시간 음성 동의(F21.10)",
-      "status": "todo",
-      "issue": 324
+      "status": "done",
+      "issue": 324,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "duplex-trial",

@@ -18,7 +18,19 @@ private enum class Chrome { TopLevel, Sub, FullScreen, Start }
  */
 @Serializable
 sealed class AppRoute {
-    /** 모의고사 탭(S3). 이어 보기, 시작, 다시 보기. 앱을 켜면 처음 보이는 탭이다. */
+    /** 대화 탭(S23, F21). 원어민과 말하는 화면이고 앱을 켜면 처음 보이는 탭이다(F24.1). */
+    @Serializable data object TalkTab : AppRoute()
+
+    /** 실수 탭(S25, F23.4). */
+    @Serializable data object MistakesTab : AppRoute()
+
+    /** 내 원어민(S26, F22). 설정 탭 맨 위 줄이 연다(F24.2). */
+    @Serializable data object Partner : AppRoute()
+
+    /** 대화 정리(S24, F25.3). 대화가 끝나면 대화 탭 위에 열린다. */
+    @Serializable data class TalkSummary(val talkId: String) : AppRoute()
+
+    /** 모의고사 탭(S3). 이어 보기, 시작, 다시 보기. 탭에서는 빠졌고 경로만 남는다(ADR 0052). */
     @Serializable data object ExamTab : AppRoute()
 
     /** 연습 탭. Play 한 번으로 [Practice] 를 열어 바로 질문을 읽는다. */
@@ -93,14 +105,18 @@ sealed class AppRoute {
 
     private val chrome: Chrome
         get() = when (this) {
-            ExamTab, PracticeTab, ExpressionsTab, History, Settings -> Chrome.TopLevel
-            is ReportDetail, is AnswerReport, is CoachScript, is KeyEntry, FreeTierNotice, Survey, FlagExport, AppInfo, is Expression, Review, is SpeakingSummary -> Chrome.Sub
+            TalkTab, MistakesTab, ExamTab, PracticeTab, ExpressionsTab, History, Settings -> Chrome.TopLevel
+            Partner, is TalkSummary, is ReportDetail, is AnswerReport, is CoachScript, is KeyEntry, FreeTierNotice, Survey, FlagExport, AppInfo, is Expression, Review, is SpeakingSummary -> Chrome.Sub
             is Exam, is Practice, is Coach, Speaking -> Chrome.FullScreen
             StartKeyEntry, StartConsent -> Chrome.Start
         }
 
     val title: String
         get() = when (this) {
+            TalkTab -> "대화"
+            MistakesTab -> "실수"
+            Partner -> "내 원어민"
+            is TalkSummary -> "대화 정리"
             ExamTab -> "모의고사"
             PracticeTab -> "연습"
             ExpressionsTab, is Expression -> "표현"
@@ -140,13 +156,16 @@ sealed class AppRoute {
 
     companion object {
         /** 하단 탭 순서. 값으로 두면 하위 object 초기화와 순환해 null 이 들어가므로 읽을 때 만든다. */
-        val tabs: List<AppRoute> get() = listOf(ExamTab, PracticeTab, ExpressionsTab, History, Settings)
+        val tabs: List<AppRoute> get() = listOf(TalkTab, MistakesTab, Settings)
+
+        /** 첫 탭. 다른 탭은 이 위에 쌓여 뒤로가기로 여기에 돌아온다. */
+        val home: AppRoute get() = TalkTab
 
         /** 시작 분기(S0, F1.0) 결과의 첫 화면. 키 입력과 동의는 탭 위가 아니라 백스택 맨 아래에 혼자 둔다. */
         fun start(destination: StartDestination): AppRoute = when (destination) {
             StartDestination.KeyEntry -> StartKeyEntry
             StartDestination.Consent -> StartConsent
-            StartDestination.Home -> ExamTab
+            StartDestination.Home -> home
         }
     }
 }

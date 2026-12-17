@@ -39,7 +39,7 @@ class StartDestinationTest {
         start(FakeKeyVault())
 
         rule.onNodeWithText("키 확인하고 저장").assertIsDisplayed()
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
     }
 
     @Test
@@ -47,26 +47,26 @@ class StartDestinationTest {
         start(savedKey())
 
         rule.onNodeWithText("동의하고 계속하기").assertIsDisplayed()
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
     }
 
     @Test
-    fun `F1_0 키와 동의가 모두 있으면 모의고사 탭에서 시작한다`() {
+    fun `F1_0 키와 동의가 모두 있으면 대화 탭에서 시작한다`() {
         runBlocking { settings.give() }
 
         start(savedKey())
 
-        rule.onNodeWithText("시작").assertIsDisplayed()
-        rule.onNodeWithText("기록").assertIsDisplayed()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("오늘의 패턴")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("실수").assertIsDisplayed()
     }
 
     @Test
-    fun `F1_0 동의 화면에서 동의하면 모의고사 탭으로 간다`() {
+    fun `F1_0 동의 화면에서 동의하면 대화 탭으로 간다`() {
         start(savedKey())
 
         rule.onNodeWithText("동의하고 계속하기").performClick()
 
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("시작")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("오늘의 패턴")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -84,7 +84,7 @@ class StartDestinationTest {
 
         assertTrue(startViewModel.uiState.value.keepSplash)
         rule.onNodeWithText("키 확인하고 저장").assertDoesNotExist()
-        rule.onNodeWithText("시작").assertDoesNotExist()
+        rule.onNodeWithText("오늘의 패턴").assertDoesNotExist()
 
         opened.complete(Unit)
         rule.waitForIdle()
@@ -94,7 +94,7 @@ class StartDestinationTest {
     }
 
     @Test
-    fun `229 끝 알림으로 열면 모의고사 탭 위에 그 리포트를 쌓는다`() {
+    fun `229 끝 알림으로 열면 첫 탭 위에 그 리포트를 쌓는다`() {
         runBlocking { settings.give() }
         val graph = testAppGraph(settings, savedKey())
 
@@ -103,7 +103,7 @@ class StartDestinationTest {
         // 없는 회차라 리포트 화면이 찾지 못했다는 문구를 보인다. Android 는 하위 화면에서 탭을 숨긴다.
         rule.onNodeWithText("회차 리포트").assertIsDisplayed()
         rule.onNodeWithText("이 회차를 찾을 수 없습니다.").assertIsDisplayed()
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
     }
 
     @Test

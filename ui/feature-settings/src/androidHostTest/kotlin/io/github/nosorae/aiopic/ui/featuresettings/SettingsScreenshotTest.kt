@@ -37,12 +37,12 @@ class SettingsScreenshotTest {
     /** #161: 기기 음성을 골랐는데 고품질 기기 음성이 없으면 받는 곳을 안내한다. */
     @Test fun deviceVoice() = shot(SettingsSamples.deviceVoice)
 
-    /** F19.1, F19.2: 말하기 연습과 복습 값을 처음 값에서 바꾸고 복습 알림을 켰다. 알림 시각이 진하게 보인다. */
-    @Test fun speakingSet() = shot(SettingsSamples.speakingSet)
+    /** F24.2: 앱이 내 원어민을 넘기면 맨 위에 그 줄이 있다. */
+    @Test fun partner() = shot(SettingsSamples.default, partner = true)
 
-    @Test fun speakingSetDark() = shot(SettingsSamples.speakingSet, dark = true)
-
-    private fun shot(state: SettingsUiState, dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { SettingsScreen(state, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}) }
+    private fun shot(state: SettingsUiState, dark: Boolean = false, partner: Boolean = false) = captureRoboImage {
+        MontageTheme(darkTheme = dark) {
+            SettingsScreen(state, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}, onOpenPartner = if (partner) ({}) else null)
+        }
     }
 }

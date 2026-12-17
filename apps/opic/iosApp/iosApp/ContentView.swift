@@ -66,7 +66,7 @@ struct ContentView: View {
     @State private var startPath: [AppRoute] = []
 
     var body: some View {
-        if let first = start, first == AppRoute.ExamTab.shared {
+        if let first = start, first == AppRoute.companion.home {
             Tabs(shell: shell)
         } else if let first = start {
             TabRoot(shell: shell, root: first, path: $startPath, onRestart: { next in
@@ -85,7 +85,7 @@ struct ContentView: View {
 
 struct Tabs: View {
     let shell: IosShell
-    @State private var tab: AppRoute = AppRoute.ExamTab.shared
+    @State private var tab: AppRoute = AppRoute.companion.home
     @State private var paths: [AppRoute: [AppRoute]] = [:]
     /** 키 확인처럼 처리 중인 화면이 있다. 그동안 탭 바를 눌러도 탭이 바뀌지 않는다. */
     @State private var busy = false
@@ -107,10 +107,10 @@ struct Tabs: View {
             }
         }
         .onChange(of: busy) { _, busy in setTabBarEnabled(!busy) }
-        // 분석 끝 알림을 눌렀으면 모의고사 탭 위에 그 리포트를, 복습 알림이나 링크면 표현 탭 위에 복습을 연다(#229, F19.5).
+        // 분석 끝 알림이나 오늘 복습 위젯이 연 화면은 첫 탭 위에 연다(#229, F19.5, F24.2). 그 화면이 있던 탭은 탭 바에서 빠졌다(ADR 0052).
         .onChange(of: RouteOpener.shared.pending, initial: true) { _, route in
             guard let route else { return }
-            let home = route == AppRoute.Review.shared ? AppRoute.ExpressionsTab.shared : AppRoute.ExamTab.shared
+            let home = AppRoute.companion.home
             tab = home
             paths[home] = [route]
             RouteOpener.shared.pending = nil
@@ -133,6 +133,8 @@ struct Tabs: View {
 
     private func icon(_ tab: AppRoute) -> String {
         switch tab {
+        case AppRoute.TalkTab.shared: "bubble.left.and.bubble.right"
+        case AppRoute.MistakesTab.shared: "checkmark.bubble"
         case AppRoute.PracticeTab.shared: "mic"
         case AppRoute.ExpressionsTab.shared: "text.bubble"
         case AppRoute.History.shared: "calendar"

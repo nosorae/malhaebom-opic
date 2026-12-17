@@ -124,7 +124,7 @@ class IosShell {
         MainScope().launch {
             combine(graph.cardStore.cards(), graph.cardStore.reviewDays(), graph.settings.speaking, foreground) { cards, days, prefs, _ ->
                 val now = graph.clock.now()
-                if (prefs.reminderOn) upcomingReviewReminders(cards, days, now, prefs.reminderAt, graph.timeZone, REMINDER_DAYS) else emptyList()
+                if (reviewRemindersOn && prefs.reminderOn) upcomingReviewReminders(cards, days, now, prefs.reminderAt, graph.timeZone, REMINDER_DAYS) else emptyList()
             }.collectLatest { scheduleReviewReminders(it, graph.clock.now()) }
         }
     }
