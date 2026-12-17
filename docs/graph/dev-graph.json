@@ -1962,7 +1962,8 @@
         "F21.10",
         "F21.11",
         "F22.4",
-        "F23.3"
+        "F23.3",
+        "F21.12"
       ],
       "done": "./gradlew :engine:talk:allTests :engine:ai-gemini:allTests :apps:opic:shared:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TalkSessionTest*'",
       "done_desc": "TalkSession: 지시 만들기(팩의 원어민 기본 지시, 멈추지 않고 말하기, 바라는 점, 내 정보, 못 고친 실수 5개. 오늘의 패턴은 core-patterns 가 더한다), duplex 연결, 마이크 조각 모두 보내기, 일시정지 중 0 PCM, 재생, 자막 한 줄마다 저장, 내가 말한 시간, 끝내기. 일시정지 중 받은 소리와 자막 버리기, 10분 넘게 멈추면 끝. 캐릭터용 Flow(playback, playedSamples, state, captions, micLevel). GeminiTalkLink. 앱 범위 RunningTalk 이 서비스, 이어폰, 알림 조작을 받는다(ADR 0038). 앱을 켤 때 끝나지 않은 대화는 끝난 것으로 본다. TalkSessionTest",
@@ -2128,7 +2129,7 @@
         "F21.5"
       ],
       "done": "human",
-      "done_desc": "사람 확인: 무료 키로 실기기 10분 대화. 사용자 키로 앱에서 바로 붙는지, 화면 꺼짐 중 계속되는지, 스피커 에코로 원어민이 자기 말을 듣지 않는지, 1분 thinking 토큰, 하루 요청 수, 재생 대기열 길이(250ms 안팎), duplex 가 함수 도구를 받는지, 일시정지 중 원어민이 혼자 말하는지, 무료 키 하루 5번 한도에서 나오는 오류",
+      "done_desc": "사람 확인: 무료 키로 실기기 10분 대화. 사용자 키로 앱에서 바로 붙는지, 화면 꺼짐 중 계속되는지, 스피커 에코로 원어민이 자기 말을 듣지 않는지, 1분 thinking 토큰, 재생 대기열 길이(250ms 안팎), duplex 가 함수 도구를 받는지, 일시정지 중 원어민이 혼자 말하는지, 무료 키 하루 5번 한도에서 나오는 오류 코드",
       "status": "todo",
       "issue": 325
     }
