@@ -308,3 +308,72 @@ Room 을 version 4 에서 5로 올리고 표 4개를 더한다. 아직 출시 �
 | 앱 | `apps/opic` | `RunningPractice`, 포그라운드 서비스와 iOS 오디오 세션, 다섯 번째 탭, 복습 알림, 위젯 |
 
 `engine/speaking` 은 `engine/coach` 를 쓰지 않는다([ADR 0039](../adr/0039-말하기-연습-엔진은-라이브-코치-엔진과-따로-둔다.md)). 둘이 같이 쓰는 것은 Live 연결과 오디오 라이브러리뿐이다.
+
+## 13. 원어민 대화
+
+원어민과의 음성 대화 하나로 줄인 앱의 설계다(F21~F26). 말하기 연습(12절)의 서비스 소유 구조와 오디오 라이브러리를 그대로 쓰고, 세션 엔진과 저장 표는 새로 둔다. 말하기 연습, 라이브 코치, 모의고사 모듈은 지우지 않고 경로에서만 뺀다([ADR 0052](../adr/0052-탭은-대화-실수-설정-셋이고-오픽-기능은-경로에서만-뺀다.md)).
+
+### 13.1 모듈
+
+| 층 | 모듈 | 들어가는 것 |
+|---|---|---|
+| 라이브러리 | `libs/live-gemini` | `DuplexSession`. Live Interactions 만들기 요청과 WebSocket 연결(13.2) |
+| 라이브러리 | `libs/duplex-audio` | 실제로 재생한 샘플 수 `playedSamples`. Android 는 `AudioTrack.getPlaybackHeadPosition`, iOS 는 재생이 끝난 버퍼의 샘플 수를 더한다 |
+| 엔진 | `engine/talk` (새) | 대화 세션 `TalkSession`, 대화 연결 포트 `TalkLink`, 기억과 실수와 대화 기록 저장소 `TalkStore`, 실수 상태 순수 함수, 대화 정리 작업 `TalkWrapJob`, 오늘의 패턴 고르기 |
+| 엔진 | `engine/answer` | `OpicDatabase` version 5 에 표 셋(13.4), 분석 작업 종류 `Talk` |
+| 엔진 | `engine/ai-gemini` | `GeminiTalkLink`(duplex 연결 어댑터), `GeminiTalkWriter`(대화 정리 요청과 출력 스키마), `GeminiModels.duplexModel` |
+| 시험 팩 | `packs/opic-en` | 원어민 기본 지시, 멈추지 않고 말하기 규칙, 핵심 패턴 30개 파일 |
+| 화면 | `ui/feature-talk` (새) | 대화 화면, 대화 정리 화면, 실수 탭, 내 원어민 화면 |
+| 앱 | `apps/opic` | 앱 범위 `RunningTalk`, 포그라운드 서비스와 iOS 오디오 세션 연결, 탭 셋, 설정 맨 위 줄 |
+
+### 13.2 duplex 연결
+
+연결은 [ADR 0051](../adr/0051-원어민-대화는-duplex-Live-Interactions-를-사용자-키로-바로-연다.md) 대로 Live Interactions 를 WebSocket 으로 연다. 기존 Ktor WebSocket 을 쓰고, 키는 두 요청 모두 `x-goog-api-key` 헤더로 보낸다.
+
+1. 만들기: `POST v1beta/interactions` 에 모델, `store: false`, 지시, 음성, 입력 형식(16kHz PCM)을 보내고 `id` 를 받는다
+2. 연결: `wss://…/v1beta/interactions/live` 를 열고 `interaction.connect` 에 그 id 를 실어 보낸 뒤 `interaction.connected` 를 기다린다
+3. 보내기: `input.audio.append` 에 16kHz 16bit 모노 PCM 100ms(3,200바이트) 조각을 base64 로 싣는다. 말이 없어도 마이크 조각을 그대로 보내고, 일시정지 중에는 0 PCM 을 보낸다. 60초 동안 아무것도 보내지 않으면 서버가 끝낸다
+4. 받기: `output.audio.append`(24kHz PCM), `output.transcript.start/delta/stop`(`source` 가 user 면 내 말, model 이면 원어민 말. `transcription_type` 이 interim 이면 버린다), `interaction.status_update`(누적 사용량), `interaction.requires_reconnection`(깨끗이 닫힌 뒤 같은 id 로 다시 connect), `interaction.completed`, `error`. 모르는 `step.*` 는 버린다
+5. 끝내기: `interaction.complete` 를 보내고 `interaction.completed` 를 기다린다
+
+라이브러리는 받은 것을 기존 `LiveEvent` 로 바꿔 낸다. 소리는 `AudioChunk`, 자막은 `InputTranscript`, `OutputTranscript`, 사용량은 `Usage` 다. 서버가 다시 이어 달라고 하거나 망이 끊기면 라이브러리가 같은 id 로 3번까지 다시 연결하고, 그래도 안 되면 `Disconnected` 로 끝낸다.
+
+duplex 에는 서버가 원어민 말을 끊었다는 신호(`interrupted`)와 수동 말 끝 판정이 없다. 원어민이 스스로 말을 멈추므로 앱은 재생을 자르지 않는다. 재생 대기열이 길면 원어민이 멈춘 뒤에도 소리가 남으니, 실기기에서 대기열 길이를 재서 250ms 안팎을 넘으면 줄인다(duplex-trial).
+
+### 13.3 대화 세션
+
+`TalkSession` 은 대화 하나를 돌린다. 연결 하나를 끝까지 쓰고, 마이크 조각을 모두 보내고, 받은 소리를 재생하고, 끝난 자막 한 줄마다 대화 기록을 저장한다. 앱 범위 `RunningTalk` 하나가 세션을 들고 Android 포그라운드 서비스와 iOS 백그라운드 오디오가 붙잡는다(ADR 0038 과 같은 구조). 화면은 상태를 지켜보고 시작, 일시정지, 다시 시작, 끝내기를 넘긴다.
+
+| 상태 | 뜻 | 바뀌는 때 |
+|---|---|---|
+| 쉬기 | 연결 전이거나 끝났거나 일시정지 | 시작 전, 일시정지, 끝 |
+| 듣는 중 | 사용자 말을 기다리거나 듣는다 | 연결됨, 원어민 소리 재생이 끝남 |
+| 생각 중 | 사용자가 말을 멈췄고 원어민 소리가 아직 오지 않았다 | 내 말 자막 한 줄이 끝남 |
+| 말하는 중 | 원어민 소리를 재생한다 | 원어민 소리가 오기 시작함 |
+
+캐릭터 렌더러(ADR 0050 의 입 모양, 표정 작업)가 받는 값은 세션이 Flow 로 낸다.
+
+| 값 | 모양 |
+|---|---|
+| `playback` | 재생 대기열에 넣은 24kHz PCM 조각 |
+| `playedSamples` | 실제로 재생한 샘플 수(마이크를 연 뒤 누적) |
+| `state` | 쉬기, 듣는 중, 생각 중, 말하는 중 |
+| `captions` | 원어민 자막 조각 |
+| `micLevel` | 내 목소리 크기(0~1) |
+| `flushed` | 앱이 재생 대기열을 비운 순간(일시정지, 끝) |
+
+지시문은 연결 중에 바꿀 수 없어서 시작 때 다 만든다(F21.3). 재료는 팩의 원어민 기본 지시, 바라는 점, 내 정보, 못 고친 실수 5개, 오늘의 패턴 5개다.
+
+### 13.4 저장
+
+출시 전이라 `OpicDatabase` version 5 의 표 정의와 4에서 5로 옮기는 SQL 에 표 셋을 바로 더한다([ADR 0042](../adr/0042-출시-전이라-Room-version-5-를-고쳐-쓴다.md)). 바라는 점은 설정 저장소에 글 하나로 둔다.
+
+| 표 | 한 줄 | 열 |
+|---|---|---|
+| `talk_session` | 대화 하나 | `id`, `startedAt`, `endedAt`(진행 중이면 null), `userTalkMs`, `transcript`(JSON), `targetMistakeIds`(JSON. 지시에 넣은 실수), `wrapStatus`(정리 전, 정리 중, 정리 끝, 정리 실패), `newMistakes`, `newFacts` |
+| `talk_fact` | 원어민이 기억하는 내 정보 하나 | `id`, `text`, `createdAt`, `talkId` |
+| `talk_mistake` | 실수 하나 | `id`, `said`, `better`, `note`, `status`(NEW, 연습 중, 고쳐짐, 신고), `correctTalkIds`(JSON), `createdAt`, `talkId` |
+
+### 13.5 대화 정리
+
+대화가 끝나면 분석 작업 표에 작업 종류 `Talk` 로 넣는다. 작업 표는 연습 정리처럼 보내기와 결과 쓰기만 `JobWork` 경계로 받는다([ADR 0043](../adr/0043-연습-정리는-분석-작업-표에-일만-넘겨-끼운다.md)). 경계가 둘이 되어 `AnalysisJobs` 는 작업 종류별 지도를 받는다. 글 모델은 대화 전문, 지금 사실, NEW 와 연습 중과 고쳐짐 실수를 받아 새 사실, 새 실수, 맞게 쓴 실수 id, 다시 틀린 실수 id 를 낸다. 엔진은 상태 규칙(F23.2)을 순수 함수로 계산해 한 트랜잭션으로 쓴다([ADR 0053](../adr/0053-실수-상태가-FSRS-카드-복습을-대신한다.md), [ADR 0054](../adr/0054-원어민-기억은-대화-뒤에-뽑고-대화-전에-넣는다.md)).
