@@ -5,6 +5,7 @@ import io.github.nosorae.aiopic.engine.question.model.QuestionType
 import io.github.nosorae.aiopic.engine.question.model.SurveyAnswers
 import io.github.nosorae.aiopic.engine.review.Rating
 import io.github.nosorae.aiopic.engine.review.ReviewAmount
+import io.github.nosorae.aiopic.engine.talk.DEFAULT_WISHES
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.ui.featureexpressions.ReviewBatch
@@ -23,6 +24,17 @@ class AppSettingsTest {
     private val disk = mutableMapOf<String, String>()
 
     private fun reopen() = AppSettings(read = { disk[it] }, write = { key, value -> disk[key] = value })
+
+    @Test
+    fun `F22_1 바라는 점은 처음 값이 있고 고친 글은 다시 켜도 남으며 비우면 처음 값으로 돌아간다`() = runTest {
+        assertEquals(DEFAULT_WISHES, reopen().wishes())
+
+        reopen().saveWishes(" 천천히 말해 줘 ")
+        assertEquals("천천히 말해 줘", reopen().wishes())
+
+        reopen().saveWishes("  ")
+        assertEquals(DEFAULT_WISHES, reopen().wishes())
+    }
 
     @Test
     fun `F9_1 처음 켜면 시스템 따라가기이고 모델은 고르지 않은 상태다`() = runTest {

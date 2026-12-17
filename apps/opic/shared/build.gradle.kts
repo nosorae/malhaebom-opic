@@ -35,6 +35,8 @@ kotlin {
         implementation(project(":engine:coach"))
         // 연습 정리 작업을 분석 작업 표에 넣고, 정리 끝 알림이 만든 카드 수를 읽는다(F17.4, F17.5).
         implementation(project(":engine:speaking"))
+        // 바라는 점을 설정 저장소에 둔다(F22.1).
+        implementation(project(":engine:talk"))
         implementation(project(":libs:duplex-audio"))
         implementation(project(":libs:keyvault"))
         // 그래프가 플랫폼 인자(녹음기, 기기 음성)를 받고 Gemini 클라이언트, 시험 팩, 시계를 만든다.

@@ -49,6 +49,7 @@ include(
     ":engine:question",
     ":engine:coach",
     ":engine:review",
+    ":engine:talk",
     ":engine:speaking",
     ":engine:ai-gemini",
     ":libs:recorder",
