@@ -84,6 +84,10 @@
     {
       "id": "P7",
       "title": "말하기 연습"
+    },
+    {
+      "id": "P8",
+      "title": "원어민 대화로 단순화"
     }
   ],
   "nodes": [
@@ -1817,7 +1821,8 @@
       ],
       "done": "human",
       "done_desc": "iOS 진행 알림의 Live Activity(F16.10)를 오늘 복습 위젯 확장에 붙인다. 지금 상태와 지난 시간을 보이고 상태가 바뀔 때만 고친다. 버튼은 일시정지, 끝내기, 연결이 끊겨 멈췄을 때 다시 연결이다. 사람 확인: iOS 실기기에서 연습 중 잠금 화면에 Live Activity 가 보이고 버튼이 동작한다",
-      "status": "todo"
+      "status": "todo",
+      "issue": 315
     },
     {
       "id": "speaker-mode",
@@ -1844,6 +1849,289 @@
       "status": "doing",
       "issue": 294,
       "start": "2026-11-20"
+    },
+    {
+      "id": "simplify-spec",
+      "phase": "P8",
+      "kind": "docs",
+      "title": "원어민 대화로 단순화하는 요구사항과 설계",
+      "dependsOn": [
+        "g4",
+        "live-activity",
+        "speaker-mode"
+      ],
+      "owns": [
+        "docs/specs/",
+        "docs/adr/",
+        "docs/graph/"
+      ],
+      "reqs": [
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26"
+      ],
+      "done": "python3 scripts/graph/validate.py && python3 -m unittest discover -s scripts/graph",
+      "done_desc": "product.md 에 F21~F26, design.md 13절, ADR 0051~0054, 이 그래프의 P8 노드. 문서만 바꾼다. 앞 단계의 끝 노드 셋(g4, live-activity, speaker-mode)은 사람 확인이 남았지만 담당 경로가 겹치지 않게 뒤에 둔다",
+      "status": "done",
+      "issue": 314,
+      "start": "2026-12-18",
+      "end": "2026-12-18",
+      "attempts": {
+        "review": 1
+      }
+    },
+    {
+      "id": "duplex-live",
+      "phase": "P8",
+      "kind": "ai",
+      "title": "duplex Live Interactions 연결과 재생한 샘플 수",
+      "dependsOn": [
+        "simplify-spec"
+      ],
+      "owns": [
+        "libs/live-gemini/",
+        "libs/duplex-audio/",
+        "engine/ai-gemini/src/commonMain/kotlin/io/github/nosorae/aiopic/engine/aigemini/GeminiModels.kt"
+      ],
+      "reqs": [
+        "F21.1",
+        "F21.6",
+        "F21.7"
+      ],
+      "done": "./gradlew :libs:live-gemini:allTests :libs:duplex-audio:allTests && ./gradlew :libs:live-gemini:testAndroidHostTest --tests '*DuplexSessionTest*'",
+      "done_desc": "libs/live-gemini 에 DuplexSession(만들기 POST, WebSocket connect, 100ms 오디오 조각, 출력 오디오와 자막과 사용량을 LiveEvent 로, requires_reconnection 과 끊김에 같은 id 로 3번까지 다시 연결, complete). 키는 x-goog-api-key 헤더. GeminiModels.duplexModel. DuplexAudio.playedSamples(Android AudioTrack 재생 위치, iOS 재생이 끝난 버퍼). DuplexSessionTest: 가짜 소켓과 MockEngine 으로 만들기 요청 본문, connect, 자막 interim 버림, 다시 연결, 끝내기",
+      "status": "todo",
+      "issue": 316
+    },
+    {
+      "id": "talk-memory",
+      "phase": "P8",
+      "kind": "ai",
+      "title": "원어민 기억과 실수 저장소, 실수 상태 규칙",
+      "dependsOn": [
+        "simplify-spec"
+      ],
+      "owns": [
+        "engine/talk/",
+        "engine/answer/src/commonMain/kotlin/io/github/nosorae/aiopic/engine/answer/store/",
+        "engine/answer/src/commonTest/",
+        "settings.gradle.kts",
+        "apps/opic/shared/src/commonMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/AppSettings.kt"
+      ],
+      "reqs": [
+        "F22.1",
+        "F22.2",
+        "F22.3",
+        "F22.4",
+        "F23.1",
+        "F23.2",
+        "F23.5"
+      ],
+      "done": "./gradlew :engine:talk:allTests :engine:answer:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*MistakeRulesTest*'",
+      "done_desc": "새 engine/talk. talk_session, talk_fact, talk_mistake 표를 ADR 0042 대로 version 5 에 더한다. 바라는 점은 설정 저장소 글 하나(처음 값). 실수 상태 규칙 순수 함수(F23.2)와 신고. MistakeRulesTest, TalkStoreTest(iOS 시뮬레이터에서 실제 SQLite), Migration4To5Test 에 새 표",
+      "status": "todo",
+      "issue": 317
+    },
+    {
+      "id": "talk-session",
+      "phase": "P8",
+      "kind": "ai",
+      "title": "원어민 대화 세션과 서비스 연결",
+      "dependsOn": [
+        "duplex-live",
+        "talk-memory"
+      ],
+      "owns": [
+        "engine/talk/",
+        "engine/ai-gemini/",
+        "packs/",
+        "apps/opic/"
+      ],
+      "reqs": [
+        "F21.2",
+        "F21.3",
+        "F21.4",
+        "F21.5",
+        "F21.6",
+        "F21.7",
+        "F21.9",
+        "F25.4",
+        "F21.10",
+        "F21.11",
+        "F22.4",
+        "F23.3",
+        "F21.12"
+      ],
+      "done": "./gradlew :engine:talk:allTests :engine:ai-gemini:allTests :apps:opic:shared:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TalkSessionTest*'",
+      "done_desc": "TalkSession: 지시 만들기(팩의 원어민 기본 지시, 멈추지 않고 말하기, 바라는 점, 내 정보, 못 고친 실수 5개. 오늘의 패턴은 core-patterns 가 더한다), duplex 연결, 마이크 조각 모두 보내기, 일시정지 중 0 PCM, 재생, 자막 한 줄마다 저장, 내가 말한 시간, 끝내기. 일시정지 중 받은 소리와 자막 버리기, 10분 넘게 멈추면 끝. 캐릭터용 Flow(playback, playedSamples, state, captions, micLevel). GeminiTalkLink. 앱 범위 RunningTalk 이 서비스, 이어폰, 알림 조작을 받는다(ADR 0038). 앱을 켤 때 끝나지 않은 대화는 끝난 것으로 본다. TalkSessionTest",
+      "status": "todo",
+      "issue": 318
+    },
+    {
+      "id": "talk-wrapup",
+      "phase": "P8",
+      "kind": "ai",
+      "title": "대화 정리: 새 사실, 새 실수, 실수 상태",
+      "dependsOn": [
+        "talk-memory",
+        "talk-session"
+      ],
+      "owns": [
+        "engine/talk/",
+        "engine/answer/src/commonMain/kotlin/io/github/nosorae/aiopic/engine/answer/",
+        "engine/answer/src/commonTest/",
+        "engine/ai-gemini/",
+        "apps/opic/"
+      ],
+      "reqs": [
+        "F22.2",
+        "F23.2",
+        "F25.1",
+        "F25.2",
+        "F23.6"
+      ],
+      "done": "./gradlew :engine:talk:allTests :engine:ai-gemini:allTests :engine:answer:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TalkWrapJobTest*' && ./gradlew :engine:ai-gemini:testAndroidHostTest --tests '*GeminiTalkWriterTest*'",
+      "done_desc": "AnalysisJobs 가 작업 종류별 JobWork 지도를 받고 종류 Talk 를 더한다. TalkWrapJob 이 GeminiTalkWriter 결과로 새 사실, 새 실수(전문에 있는 문장만), 맞게 쓴 실수와 다시 틀린 실수를 상태 규칙으로 한 트랜잭션에 쓴다. 다시 시도 30초, 2분, 10분. TalkWrapJobTest, GeminiTalkWriterTest(저장한 응답). Talk 는 Cards 처럼 녹음 동의를 보지 않고 동의 철회로 멈추지 않는다",
+      "status": "todo",
+      "issue": 319
+    },
+    {
+      "id": "core-patterns",
+      "phase": "P8",
+      "kind": "ai",
+      "title": "핵심 패턴 30개와 오늘의 패턴",
+      "dependsOn": [
+        "talk-session",
+        "talk-wrapup"
+      ],
+      "owns": [
+        "engine/talk/",
+        "packs/",
+        "apps/opic/"
+      ],
+      "reqs": [
+        "F26.1",
+        "F26.2",
+        "F21.3"
+      ],
+      "done": "./gradlew :engine:talk:allTests :packs:opic-en:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TodayPatternsTest*'",
+      "done_desc": "팩에 일상 패턴 30개 파일. 끝낸 대화 수로 5개씩 돌아가며 고르기와 진행 막대 값(순수 함수). 대화 지시에 넣는다. TodayPatternsTest",
+      "status": "todo",
+      "issue": 320
+    },
+    {
+      "id": "talk-ui",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 화면과 대화 정리 화면",
+      "dependsOn": [
+        "talk-session",
+        "core-patterns"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "settings.gradle.kts"
+      ],
+      "reqs": [
+        "F21.8",
+        "F25.3",
+        "F26.3"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest",
+      "done_desc": "새 ui/feature-talk. 대화 화면(캐릭터 슬롯 avatar: @Composable (Modifier) -> Unit, 렌더러가 오기 전 그라데이션, 좌우 말풍선 스크롤, 오른쪽 위 채팅만 보기, 시작과 끝, 오늘의 패턴과 진행 막대)과 대화 정리 화면. 화면은 TalkControl 경계만 안다. ui-quality 스킬, 스크린샷 테스트",
+      "status": "todo",
+      "issue": 321
+    },
+    {
+      "id": "mistakes-ui",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "실수 탭",
+      "dependsOn": [
+        "talk-memory",
+        "talk-ui"
+      ],
+      "owns": [
+        "ui/feature-talk/"
+      ],
+      "reqs": [
+        "F23.4",
+        "F23.5"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest --tests '*Mistakes*'",
+      "done_desc": "실수 탭 화면(필터 NEW, 연습 중, 고쳐짐, 짝 줄, 길게 눌러 신고). ViewModel 테스트와 스크린샷",
+      "status": "todo",
+      "issue": 322
+    },
+    {
+      "id": "partner-settings",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "내 원어민 화면",
+      "dependsOn": [
+        "talk-memory",
+        "mistakes-ui"
+      ],
+      "owns": [
+        "ui/feature-talk/"
+      ],
+      "reqs": [
+        "F22.1",
+        "F22.3"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest --tests '*Partner*'",
+      "done_desc": "내 원어민 화면(바라는 점 고치기, 내 정보 보기, 고치기, 지우기). ViewModel 테스트와 스크린샷",
+      "status": "todo",
+      "issue": 323
+    },
+    {
+      "id": "tabs-three",
+      "phase": "P8",
+      "kind": "platform",
+      "title": "탭 셋과 앱 연결",
+      "dependsOn": [
+        "talk-ui",
+        "mistakes-ui",
+        "partner-settings"
+      ],
+      "owns": [
+        "apps/opic/",
+        ".claude/skills/architecture/",
+        "ui/feature-settings/"
+      ],
+      "reqs": [
+        "F24.1",
+        "F24.2",
+        "F24.3",
+        "F21.10"
+      ],
+      "done": "./gradlew :apps:opic:shared:allTests && ./gradlew :apps:opic:shared:testAndroidHostTest --tests '*AppShellTest*' --tests '*RouteContentTest*'",
+      "done_desc": "AppRoute.tabs 를 대화, 실수, 설정 셋으로, 시작 화면은 대화 탭. RouteContent 에 새 화면 셋과 대화 정리, Android AppShell 과 iOS ContentView 의 탭, 설정 맨 위 내 원어민 줄. 오픽 화면은 경로에만 남긴다(ADR 0052). architecture 스킬 탭 설명 고침. 화면 노드 뒤에 둬서 임시 화면을 만들지 않는다. 설정의 말하기 연습, 복습 묶음을 빼고 복습 알림을 새로 예약하지 않는다(F24.2). 첫 대화 전 실시간 음성 동의(F21.10)",
+      "status": "todo",
+      "issue": 324
+    },
+    {
+      "id": "duplex-trial",
+      "phase": "P8",
+      "kind": "check",
+      "title": "duplex 실기기 대화 확인",
+      "dependsOn": [
+        "tabs-three"
+      ],
+      "owns": [
+        "docs/graph/"
+      ],
+      "reqs": [
+        "F21.1",
+        "F21.5"
+      ],
+      "done": "human",
+      "done_desc": "사람 확인: 무료 키로 실기기 10분 대화. 사용자 키로 앱에서 바로 붙는지, 화면 꺼짐 중 계속되는지, 스피커 에코로 원어민이 자기 말을 듣지 않는지, 1분 thinking 토큰, 재생 대기열 길이(250ms 안팎), duplex 가 함수 도구를 받는지, 일시정지 중 원어민이 혼자 말하는지, 무료 키 하루 5번 한도에서 나오는 오류 코드",
+      "status": "todo",
+      "issue": 325
     }
   ]
 }

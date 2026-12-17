@@ -2,7 +2,7 @@
 
 `scripts/graph/render.py` 가 `dev-graph.json` 에서 만든다. 손으로 고치지 않는다.
 
-노드 69개: todo 2, doing 4, done 63, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
+노드 80개: todo 12, doing 4, done 64, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
 
 ```mermaid
 flowchart TD
@@ -88,8 +88,21 @@ flowchart TD
     speaking_ui["speaking-ui #290<br/>말하기 연습 화면"]
     review_notify["review-notify #292<br/>말하기 연습과 복습 설정, 복습 알림"]
     review_widget["review-widget #293<br/>오늘 복습 위젯"]
-    live_activity["live-activity<br/>iOS 연습 진행 Live Activity"]
+    live_activity["live-activity #315<br/>iOS 연습 진행 Live Activity"]
     speaker_mode["speaker-mode #294<br/>이어폰 없이 스피커로 하는 연습"]
+  end
+  subgraph P8["P8 원어민 대화로 단순화"]
+    simplify_spec["simplify-spec #314<br/>원어민 대화로 단순화하는 요구사항과 설계"]
+    duplex_live["duplex-live #316<br/>duplex Live Interactions 연결과 재생한 샘플 수"]
+    talk_memory["talk-memory #317<br/>원어민 기억과 실수 저장소, 실수 상태 규칙"]
+    talk_session["talk-session #318<br/>원어민 대화 세션과 서비스 연결"]
+    talk_wrapup["talk-wrapup #319<br/>대화 정리: 새 사실, 새 실수, 실수 상태"]
+    core_patterns["core-patterns #320<br/>핵심 패턴 30개와 오늘의 패턴"]
+    talk_ui["talk-ui #321<br/>대화 화면과 대화 정리 화면"]
+    mistakes_ui["mistakes-ui #322<br/>실수 탭"]
+    partner_settings["partner-settings #323<br/>내 원어민 화면"]
+    tabs_three["tabs-three #324<br/>탭 셋과 앱 연결"]
+    duplex_trial["duplex-trial #325<br/>duplex 실기기 대화 확인"]
   end
   h0 --> h1
   h1 --> h2
@@ -220,12 +233,33 @@ flowchart TD
   review_notify --> review_widget
   review_widget --> live_activity
   speaking_service --> speaker_mode
+  g4 --> simplify_spec
+  live_activity --> simplify_spec
+  speaker_mode --> simplify_spec
+  simplify_spec --> duplex_live
+  simplify_spec --> talk_memory
+  duplex_live --> talk_session
+  talk_memory --> talk_session
+  talk_memory --> talk_wrapup
+  talk_session --> talk_wrapup
+  talk_session --> core_patterns
+  talk_wrapup --> core_patterns
+  talk_session --> talk_ui
+  core_patterns --> talk_ui
+  talk_memory --> mistakes_ui
+  talk_ui --> mistakes_ui
+  talk_memory --> partner_settings
+  mistakes_ui --> partner_settings
+  talk_ui --> tabs_three
+  mistakes_ui --> tabs_three
+  partner_settings --> tabs_three
+  tabs_three --> duplex_trial
   classDef todo fill:#eeeeee,stroke:#999999,color:#000
-  class g4,live_activity todo
+  class g4,live_activity,duplex_live,talk_memory,talk_session,talk_wrapup,core_patterns,talk_ui,mistakes_ui,partner_settings,tabs_three,duplex_trial todo
   classDef doing fill:#fff3b0,stroke:#d4a017,color:#000
   class speaking_service,review_notify,review_widget,speaker_mode doing
   classDef done fill:#c8f7c5,stroke:#2e7d32,color:#000
-  class h0,h1,h2,h3,h4,g0,s1,s2,s3,s4,g1,c1,c2,c3,c5,c4,g2,n_state,n_db,n_gemini,n_route,n_key,n_tts,n_rec_a,n_rec_i,n_queue,n_quest,n_weak,n_eval,u_onb,u_shell,u_exam,u_single,u_report,u_flag,u_model,g3,n_data,n_di,u_copy,u_wire,u_settings2,e2e,docs,store,n_json,n_grade,n_flag2,n_gen,n_survey,t_resume,e2e_ios,live,g5,speaking_spec,live_config,review_fsrs,speaking_db,speaking_research,speaking_engine,card_writer,expressions_tab,speaking_ui done
+  class h0,h1,h2,h3,h4,g0,s1,s2,s3,s4,g1,c1,c2,c3,c5,c4,g2,n_state,n_db,n_gemini,n_route,n_key,n_tts,n_rec_a,n_rec_i,n_queue,n_quest,n_weak,n_eval,u_onb,u_shell,u_exam,u_single,u_report,u_flag,u_model,g3,n_data,n_di,u_copy,u_wire,u_settings2,e2e,docs,store,n_json,n_grade,n_flag2,n_gen,n_survey,t_resume,e2e_ios,live,g5,speaking_spec,live_config,review_fsrs,speaking_db,speaking_research,speaking_engine,card_writer,expressions_tab,speaking_ui,simplify_spec done
   classDef blocked fill:#ffcdd2,stroke:#c62828,color:#000
 ```
 
