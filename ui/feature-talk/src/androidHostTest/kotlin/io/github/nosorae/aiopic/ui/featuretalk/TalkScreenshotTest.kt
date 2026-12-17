@@ -78,6 +78,18 @@ class TalkScreenshotTest {
 
     @Test fun mistakesFixedEmpty() = shot { MistakesScreen(MistakesSamples.fixedEmpty, {}) }
 
+    @Test fun partner() = shot { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Test fun partner_dark() = shot(dark = true) { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun partner_fontScale200() = shot { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Test fun partnerEditing() = shot { PartnerScreen(PartnerSamples.editing, {}) }
+
+    @Test fun partnerEmpty() = shot { PartnerScreen(PartnerSamples.empty, {}) }
+
     @Composable
     private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {})
 

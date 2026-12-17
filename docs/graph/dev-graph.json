@@ -2001,9 +2001,10 @@
       ],
       "done": "./gradlew :engine:talk:allTests :engine:ai-gemini:allTests :engine:answer:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TalkWrapJobTest*' && ./gradlew :engine:ai-gemini:testAndroidHostTest --tests '*GeminiTalkWriterTest*'",
       "done_desc": "AnalysisJobs 가 작업 종류별 JobWork 지도를 받고 종류 Talk 를 더한다. TalkWrapJob 이 GeminiTalkWriter 결과로 새 사실, 새 실수(전문에 있는 문장만), 맞게 쓴 실수와 다시 틀린 실수를 상태 규칙으로 한 트랜잭션에 쓴다. 다시 시도 30초, 2분, 10분. TalkWrapJobTest, GeminiTalkWriterTest(저장한 응답). Talk 는 Cards 처럼 녹음 동의를 보지 않고 동의 철회로 멈추지 않는다",
-      "status": "doing",
+      "status": "done",
       "issue": 319,
-      "start": "2026-12-18"
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "core-patterns",
@@ -2097,8 +2098,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests && ./gradlew :ui:feature-talk:testAndroidHostTest --tests '*Partner*'",
       "done_desc": "내 원어민 화면(바라는 점 고치기, 내 정보 보기, 고치기, 지우기). ViewModel 테스트와 스크린샷",
-      "status": "todo",
-      "issue": 323
+      "status": "done",
+      "issue": 323,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "tabs-three",
