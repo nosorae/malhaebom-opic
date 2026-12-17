@@ -3,37 +3,37 @@
   "issue": 313,
   "judged_on": "2026-12-18",
   "device": "에뮬레이터 Pixel 7, API 36, Google APIs arm64, -gpu host (Apple M2 Pro 호스트)",
-  "renderer": "Filament 1.82.0, gltfio UbershaderProvider, OpenGL ES 3.0, TextureView 투명 배경",
+  "renderer": "Filament 1.82.0, gltfio UbershaderProvider, OpenGL ES 3.0, SurfaceView(setZOrderOnTop) 투명 배경",
   "model": "VRM1_Constraint_Twist_Sample (pixiv, VRM Public License 1.0). MToon 대신 KHR_materials_unlit 폴백",
   "frame_time_ms": {
-    "note": "#330 병합 뒤 말을 시작하고 1200 프레임씩 두 구간. interval 은 Choreographer 프레임 간격, work 는 메인 스레드가 한 프레임에 쓴 시간, skipped 는 beginFrame 이 건너뛴 프레임 수",
+    "note": "#330 a91c2b7 병합 뒤 말을 시작하고 1200 프레임씩 두 구간. interval 은 Choreographer 프레임 간격, work 는 메인 스레드가 한 프레임에 쓴 시간, skipped 는 beginFrame 이 건너뛴 프레임 수",
     "window1": {
       "interval": {
-        "avg": 16.82,
+        "avg": 16.81,
         "p95": 16.67,
         "p99": 16.67,
-        "max": 133.3
+        "max": 83.3
       },
       "work": {
-        "avg": 1.09,
-        "p95": 1.89,
-        "p99": 4.11,
-        "max": 28.6
+        "avg": 1.37,
+        "p95": 2.31,
+        "p99": 5.48,
+        "max": 18.8
       },
       "skipped": 5
     },
     "window2": {
       "interval": {
-        "avg": 16.69,
+        "avg": 16.67,
         "p95": 16.67,
         "p99": 16.67,
-        "max": 50.0
+        "max": 16.67
       },
       "work": {
-        "avg": 0.76,
-        "p95": 1.27,
-        "p99": 1.56,
-        "max": 3.1
+        "avg": 1.12,
+        "p95": 1.75,
+        "p99": 2.81,
+        "max": 12.2
       },
       "skipped": 0
     }
@@ -50,12 +50,13 @@
     "MToon 툰 셰이딩과 외곽선",
     "VRMC_springBone (머리카락 흔들림), VRMC_node_constraint 전체 (소매 aim 은 팔과 같은 회전으로 흉내만)",
     "실제 원어민 목소리 기준값",
-    "실기기 측정"
+    "실기기 측정",
+    "head 뼈 회전이 화면에 안 나오는 문제 (끄덕임, 고개 돌림)"
   ],
   "impression": {
     "mouth": "#330 뒤 음절마다 열고 닫힌다. 큰 모음에서 크게, 나머지는 작게 연다. 렌더러 배율 없이도 과하지 않다",
     "blink": "2~6초마다 자연스럽다. 두 번 연달아 깜빡임도 보인다",
-    "nod": "값은 말할 때 5-8도, 맞장구 7-10도로 나온다(로그). 0.45초짜리 끄덕임이라 상반신 화면에서는 아직 잘 안 띈다",
+    "nod": "화면에 안 나온다. 값(7-10도)과 head 뼈 변환은 바뀌는데 그린 머리가 그대로다. 렌더러 스키닝 문제로 보고 다음 노드에서 찾는다",
     "expression": "웃음, 아쉬움, 놀람이 문장 낱말에 맞춰 눈과 눈썹에 뜬다. 생각할 때 시선을 옆 위로 돌린다"
   },
   "recording": "screenshots/avatar-20s.mp4, adb emu screenrecord 로 소리 포함"

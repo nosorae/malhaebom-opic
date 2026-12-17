@@ -8,7 +8,7 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.Surface
-import android.view.TextureView
+import android.view.SurfaceView
 import android.widget.FrameLayout
 import android.widget.TextView
 import com.google.android.filament.Camera
@@ -77,7 +77,8 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Utils.init()
-        val texture = TextureView(this)
+        // TextureView 는 에뮬레이터 녹화에서 듣는 동안 화면이 멈춰 찍혔다. SurfaceView 를 화면 위에 투명하게 얹는다.
+        val texture = SurfaceView(this).apply { setZOrderOnTop(true) }
         caption =
             TextView(this).apply {
                 setTextColor(Color.rgb(40, 36, 60))
