@@ -2132,6 +2132,25 @@
       "done_desc": "사람 확인: 무료 키로 실기기 10분 대화. 사용자 키로 앱에서 바로 붙는지, 화면 꺼짐 중 계속되는지, 스피커 에코로 원어민이 자기 말을 듣지 않는지, 1분 thinking 토큰, 재생 대기열 길이(250ms 안팎), duplex 가 함수 도구를 받는지, 일시정지 중 원어민이 혼자 말하는지, 무료 키 하루 5번 한도에서 나오는 오류 코드",
       "status": "todo",
       "issue": 325
+    },
+    {
+      "id": "avatar-lipsync",
+      "phase": "P7",
+      "kind": "common",
+      "title": "원어민 캐릭터 입 모양을 재생 소리로 정한다",
+      "dependsOn": [
+        "speaking-service"
+      ],
+      "owns": [
+        "libs/lipsync/"
+      ],
+      "reqs": [],
+      "done": "./gradlew :libs:lipsync:allTests",
+      "done_desc": "합성 모음 30개 가운데 27개 넘게 맞히고, 소리가 나고 60ms 안에 입이 열리고, 70ms 넘는 침묵에서 입을 다문다. 다섯 값의 합은 1 을 넘지 않는다. 1초 소리를 재생보다 빨리 분석한다",
+      "status": "done",
+      "issue": 309,
+      "start": "2026-12-17",
+      "end": "2026-12-17"
     }
   ]
 }
