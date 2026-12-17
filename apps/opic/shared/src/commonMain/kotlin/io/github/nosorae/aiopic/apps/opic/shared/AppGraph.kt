@@ -16,6 +16,7 @@ import io.github.nosorae.aiopic.engine.aigemini.GeminiModels
 import io.github.nosorae.aiopic.engine.aigemini.GeminiQuestionWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiScriptWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiSpeakingLink
+import io.github.nosorae.aiopic.engine.aigemini.GeminiTalkLink
 import io.github.nosorae.aiopic.engine.aigemini.GeminiTranscriber
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisJobs
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisRequest
@@ -56,6 +57,8 @@ import io.github.nosorae.aiopic.engine.speaking.AudioRoute
 import io.github.nosorae.aiopic.engine.speaking.CardJob
 import io.github.nosorae.aiopic.engine.speaking.SpeakingSetup
 import io.github.nosorae.aiopic.engine.speaking.SpeakingStore
+import io.github.nosorae.aiopic.engine.talk.TalkSession
+import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.libs.debug.DebugLevel
 import io.github.nosorae.aiopic.libs.debug.DebugTools
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
@@ -76,6 +79,7 @@ import io.github.nosorae.aiopic.packs.opicen.coachProfile
 import io.github.nosorae.aiopic.packs.opicen.polishPrompt
 import io.github.nosorae.aiopic.packs.opicen.scriptPrompt
 import io.github.nosorae.aiopic.packs.opicen.speakingProfile
+import io.github.nosorae.aiopic.packs.opicen.talkProfile
 import io.github.nosorae.aiopic.ui.featureexam.ExamContent
 import io.github.nosorae.aiopic.ui.featureexam.ExamRepository
 import io.github.nosorae.aiopic.ui.featureexam.ExamViewModel
@@ -247,6 +251,29 @@ interface AppGraph {
         },
         audio = audio,
         clock = clock,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+    )
+
+    /** 원어민이 기억하는 사실, 실수, 대화 기록(F22, F23). */
+    val talkStore: TalkStore
+
+    @SingleIn(AppScope::class)
+    @Provides
+    fun talkStore(database: OpicDatabase): TalkStore = TalkStore(database)
+
+    /** 지금 도는 원어민 대화(F21.5, ADR 0038). 대화마다 duplex 연결 하나를 새로 만든다. */
+    val runningTalk: RunningTalk
+
+    @SingleIn(AppScope::class)
+    @Provides
+    fun runningTalk(audio: DuplexAudio, keyVault: KeyVault, talkStore: TalkStore, clock: Clock, settings: AppSettings): RunningTalk = RunningTalk(
+        newSession = { scope ->
+            val link = GeminiTalkLink(apiKey = { keyVault.get(GeminiModels.PROVIDER) }, voice = TALK_VOICE_NAME)
+            // 대화 정리 작업은 talk-wrapup 노드가 여기서 넣는다(F25.1).
+            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = {})
+        },
+        closeOpen = { talkStore.closeOpenTalks() },
+        audio = audio,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     )
 
@@ -534,6 +561,9 @@ private const val DEVICE_TTS = "deviceTts"
 /** 질문 음성 모델과 목소리(#161, ADR 0031). 내장 문항 음성을 만드는 `packs/opic-en/scripts/make_question_voices.py` 와 같아야 한 회차 안에서 목소리가 바뀌지 않는다. */
 internal const val QUESTION_VOICE_MODEL = "gemini-3.8-flash-tts"
 internal const val QUESTION_VOICE_NAME = "Kore"
+
+/** 원어민 목소리(F21.1). ponytail: duplex 모델이 받는 목소리 목록이 문서에 없어 남성 목소리 하나를 골랐다. duplex-trial 에서 확인한다. */
+internal const val TALK_VOICE_NAME = "Puck"
 
 /**
  * 모의고사 출제와 질문 음성에 쓰는 시험 팩 파일. 호스트 JVM 테스트는 Compose 리소스를 못 읽어서 바꿔 넣는다.

@@ -1971,8 +1971,10 @@
       ],
       "done": "./gradlew :engine:talk:allTests :engine:ai-gemini:allTests :apps:opic:shared:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*TalkSessionTest*'",
       "done_desc": "TalkSession: 지시 만들기(팩의 원어민 기본 지시, 멈추지 않고 말하기, 바라는 점, 내 정보, 못 고친 실수 5개. 오늘의 패턴은 core-patterns 가 더한다), duplex 연결, 마이크 조각 모두 보내기, 일시정지 중 0 PCM, 재생, 자막 한 줄마다 저장, 내가 말한 시간, 끝내기. 일시정지 중 받은 소리와 자막 버리기, 10분 넘게 멈추면 끝. 캐릭터용 Flow(playback, playedSamples, state, captions, micLevel). GeminiTalkLink. 앱 범위 RunningTalk 이 서비스, 이어폰, 알림 조작을 받는다(ADR 0038). 앱을 켤 때 끝나지 않은 대화는 끝난 것으로 본다. TalkSessionTest",
-      "status": "todo",
-      "issue": 318
+      "status": "done",
+      "issue": 318,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "talk-wrapup",

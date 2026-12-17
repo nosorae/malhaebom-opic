@@ -11,6 +11,7 @@ kotlin {
             implementation(project(":engine:coach"))
             // 연습 정리의 카드 만들기 포트와 카드 검사(F17.1~F17.3).
             implementation(project(":engine:speaking"))
+            implementation(project(":engine:talk"))
             implementation(project(":libs:llm-gemini"))
             implementation(project(":libs:live-gemini"))
         }
