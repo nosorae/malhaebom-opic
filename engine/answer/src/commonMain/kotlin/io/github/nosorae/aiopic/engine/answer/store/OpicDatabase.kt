@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
         SessionRow::class, AnswerRow::class, FlagRow::class, JobRow::class, ResponseRow::class, SeenRow::class,
         CoachSessionRow::class, CoachEventRow::class, CoachScriptRow::class,
         CardRow::class, ReviewDayRow::class, SpeakingSessionRow::class, SpeakingActiveRow::class,
+        TalkSessionRow::class, TalkFactRow::class, TalkMistakeRow::class,
     ],
     version = 5,
     exportSchema = false,
@@ -46,6 +47,9 @@ abstract class OpicDatabase : RoomDatabase() {
 
     /** 연습 기록과 진행 중인 연습 표(#286). */
     abstract fun speakingDao(): SpeakingDao
+
+    /** 원어민 대화, 기억하는 사실, 실수 표(F22, F23). `engine/talk` 의 저장소만 쓴다. */
+    abstract fun talkDao(): TalkDao
 }
 
 @Suppress("KotlinNoActualForExpect")
@@ -88,7 +92,7 @@ internal data class SeenRow(@PrimaryKey val key: String, val value: Int)
 /**
  * 앱 DB 빌더가 넣는 이전. version 2 는 분석 작업 표와 응답 원문 표를 더한다(#205). version 3 은 본 표시 표를 더한다(#198).
  * version 4 는 코치 세션, 코치 이벤트, 코치 스크립트 표를 더한다(#262).
- * version 5 는 표현 카드, 복습한 날, 연습 기록, 진행 중인 연습 표를 더한다(#286).
+ * version 5 는 표현 카드, 복습한 날, 연습 기록, 진행 중인 연습 표를 더한다(#286). 출시 전이라 원어민 대화, 사실, 실수 표도 여기 더한다(ADR 0042, #317).
  * 기다리던 답변을 작업 표로 옮기는 일은 앱을 켤 때마다 도는 `AnalysisJobs.recover` 가 한다. 이전 뒤 첫 실행도 그 길을 탄다.
  */
 val OPIC_MIGRATIONS: Array<Migration> = arrayOf(
@@ -145,6 +149,17 @@ val OPIC_MIGRATIONS: Array<Migration> = arrayOf(
                     "`silenceCount` INTEGER NOT NULL, `reconnects` INTEGER NOT NULL, `topic` TEXT NOT NULL, `topicSwitches` INTEGER NOT NULL, `questions` TEXT NOT NULL, `currentQuestion` INTEGER, " +
                     "`transcript` TEXT NOT NULL, `savedCount` INTEGER NOT NULL, `resumeHandle` TEXT, `handleAt` INTEGER, `usage` TEXT NOT NULL, `reviewCardIds` TEXT NOT NULL, " +
                     "`oralReviews` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `talk_session` (`id` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER, `userTalkMs` INTEGER NOT NULL, " +
+                    "`transcript` TEXT NOT NULL, `targetMistakeIds` TEXT NOT NULL, `wrapStatus` TEXT NOT NULL, `newMistakes` INTEGER NOT NULL, `newFacts` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `talk_fact` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `talkId` TEXT NOT NULL)",
+            )
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `talk_mistake` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `said` TEXT NOT NULL, `better` TEXT NOT NULL, `note` TEXT NOT NULL, " +
+                    "`status` TEXT NOT NULL, `correctTalkIds` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `talkId` TEXT NOT NULL)",
             )
         }
     },
@@ -387,6 +402,77 @@ abstract class SpeakingDao {
     /** 주제마다 하나. SQLite 는 MAX 와 함께 고른 다른 열을 그 MAX 줄에서 가져와서 [TopicRow.questions] 가 마지막 연습의 것이다. */
     @Query("SELECT topic, MAX(startedAt) AS lastAt, COUNT(*) AS count, questions FROM speaking_session GROUP BY topic")
     abstract suspend fun topics(): List<TopicRow>
+}
+
+/** 원어민 대화 하나(F21.9). [transcript], [targetMistakeIds] 는 JSON 이다. [endedAt] 이 null 이면 진행 중이다. */
+@Entity(tableName = "talk_session")
+data class TalkSessionRow(
+    @PrimaryKey val id: String,
+    val startedAt: Long,
+    val endedAt: Long?,
+    val userTalkMs: Long,
+    val transcript: String,
+    val targetMistakeIds: String,
+    val wrapStatus: String,
+    val newMistakes: Int,
+    val newFacts: Int,
+)
+
+/** 원어민이 기억하는 내 정보 한 줄(F22.2). [talkId] 는 뽑아낸 대화다. */
+@Entity(tableName = "talk_fact")
+data class TalkFactRow(@PrimaryKey(autoGenerate = true) val id: Long, val text: String, val createdAt: Long, val talkId: String)
+
+/** 실수 하나(F23.1). [correctTalkIds] 는 맞게 쓴 대화 id 의 JSON 배열이다. */
+@Entity(tableName = "talk_mistake")
+data class TalkMistakeRow(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val said: String,
+    val better: String,
+    val note: String,
+    val status: String,
+    val correctTalkIds: String,
+    val createdAt: Long,
+    val talkId: String,
+)
+
+@Dao
+abstract class TalkDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun saveTalk(row: TalkSessionRow)
+
+    @Query("SELECT * FROM talk_session WHERE id = :id")
+    abstract suspend fun talk(id: String): TalkSessionRow?
+
+    /** 최근 것부터. */
+    @Query("SELECT * FROM talk_session ORDER BY startedAt DESC")
+    abstract fun talks(): Flow<List<TalkSessionRow>>
+
+    /** 오래된 것부터. 지시에 이 순서로 넣는다. */
+    @Query("SELECT * FROM talk_fact ORDER BY createdAt, id")
+    abstract fun facts(): Flow<List<TalkFactRow>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun saveFact(row: TalkFactRow): Long
+
+    @Query("UPDATE talk_fact SET text = :text WHERE id = :id")
+    abstract suspend fun editFact(id: Long, text: String)
+
+    @Query("DELETE FROM talk_fact WHERE id = :id")
+    abstract suspend fun deleteFact(id: Long)
+
+    /** 최근 것부터. 신고한 것도 낸다. */
+    @Query("SELECT * FROM talk_mistake ORDER BY createdAt DESC, id DESC")
+    abstract fun mistakes(): Flow<List<TalkMistakeRow>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun saveMistake(row: TalkMistakeRow): Long
+
+    @Query("UPDATE talk_mistake SET status = :status WHERE id = :id")
+    abstract suspend fun setStatus(id: Long, status: String)
+
+    /** [statuses] 가운데 최근 것 [limit] 개. */
+    @Query("SELECT * FROM talk_mistake WHERE status IN (:statuses) ORDER BY createdAt DESC, id DESC LIMIT :limit")
+    abstract suspend fun mistakesIn(statuses: List<String>, limit: Int): List<TalkMistakeRow>
 }
 
 @Dao

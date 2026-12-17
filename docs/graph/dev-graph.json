@@ -1934,8 +1934,10 @@
       ],
       "done": "./gradlew :engine:talk:allTests :engine:answer:allTests && ./gradlew :engine:talk:testAndroidHostTest --tests '*MistakeRulesTest*'",
       "done_desc": "새 engine/talk. talk_session, talk_fact, talk_mistake 표를 ADR 0042 대로 version 5 에 더한다. 바라는 점은 설정 저장소 글 하나(처음 값). 실수 상태 규칙 순수 함수(F23.2)와 신고. MistakeRulesTest, TalkStoreTest(iOS 시뮬레이터에서 실제 SQLite), Migration4To5Test 에 새 표",
-      "status": "todo",
-      "issue": 317
+      "status": "done",
+      "issue": 317,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "talk-session",
