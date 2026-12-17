@@ -123,7 +123,9 @@ class AppShellTest {
     fun `F24_2 설정에 말하기 연습 묶음과 복습 묶음이 없다`() {
         start(AppRoute.TalkTab, AppRoute.Settings)
 
-        rule.onNodeWithTag("settings-review-reminder").assertDoesNotExist()
+        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+        // 두 묶음의 제목 글이다. 줄 이름이 아니라 묶음째 빠졌는지 본다.
+        listOf("말하기 연습", "복습").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
 
     @Test
