@@ -1,6 +1,7 @@
 package io.github.nosorae.aiopic.libs.lipsync.api
 
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
@@ -212,11 +213,17 @@ public class AvatarDirector(
         lastNod = now
     }
 
-    /** 0.45초 동안 숙였다 돌아온다. */
+    /**
+     * 0.25초에 숙이고 0.5초에 걸쳐 돌아온다. 0.45초 동안 대칭으로 숙였다 돌아오면 상반신 화면에서 눈에 띄지 않았다.
+     * 사람의 끄덕임도 내려갈 때가 빠르고 올라올 때가 느리다.
+     */
     private fun nod(): Float {
         val t = now - nodStart
-        if (t !in 0.0..0.45) return 0f
-        return (sin(PI * t / 0.45) * nodDepth).toFloat()
+        return when {
+            t < 0 || t > NOD_DOWN + NOD_UP -> 0f
+            t < NOD_DOWN -> (sin(PI / 2 * t / NOD_DOWN) * nodDepth).toFloat()
+            else -> ((0.5 + 0.5 * cos(PI * (t - NOD_DOWN) / NOD_UP)) * nodDepth).toFloat()
+        }
     }
 
     private fun blinkSoon() {
@@ -224,6 +231,9 @@ public class AvatarDirector(
     }
 
     internal companion object {
+        const val NOD_DOWN = 0.25
+        const val NOD_UP = 0.5
+
         val THINK_LOOK = listOf(0.6f to 0.5f, -0.6f to 0.5f, 0.5f to -0.2f)
 
         /** 0.05초에 감고 0.08초에 뜬다. 뜨는 쪽이 느려야 자연스럽다. */
