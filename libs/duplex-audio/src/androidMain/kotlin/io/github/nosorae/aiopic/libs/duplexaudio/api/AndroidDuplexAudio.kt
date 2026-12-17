@@ -76,6 +76,19 @@ public class AndroidDuplexAudio(context: Context) : DuplexAudio {
     @Volatile private var open = false
 
     @Volatile private var flushing = false
+
+    /** 지금 재생 중인 트랙과, 앞서 버린 트랙 재생 위치까지 센 샘플 수. 비우기는 트랙 재생 위치를 0 으로 돌린다. */
+    @Volatile private var playing: AudioTrack? = null
+
+    @Volatile private var playedBefore = 0L
+
+    /** 비우는 동안 읽는 값. 재생 위치가 0 으로 돌아가기 전후에 두 번 세거나 줄어 보이지 않게 한다. */
+    @Volatile private var flushingAt: Long? = null
+
+    override val playedSamples: Long get() = flushingAt ?: (playedBefore + head())
+
+    // 재생 위치는 부호 없는 32비트로 돈다. 24kHz 로 49시간 넘게 재생해야 넘친다.
+    private fun head(): Long = playing?.playbackHeadPosition?.toLong()?.and(0xFFFF_FFFFL) ?: 0L
     private val mutableMicLevel = MutableStateFlow(0f)
     private val mutablePlaybackLevel = MutableStateFlow(0f)
     override val micLevel: StateFlow<Float> = mutableMicLevel
@@ -109,6 +122,7 @@ public class AndroidDuplexAudio(context: Context) : DuplexAudio {
             .build()
 
         fun release() {
+            playing = null
             echo?.release()
             noise?.release()
             record.release()
@@ -128,6 +142,8 @@ public class AndroidDuplexAudio(context: Context) : DuplexAudio {
             throw IllegalStateException("마이크를 열 수 없다")
         }
         track.play()
+        playedBefore = 0
+        playing = track
         open = true
         val noisy = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) context.registerReceiver(unplugged, noisy, Context.RECEIVER_NOT_EXPORTED) else context.registerReceiver(unplugged, noisy)
@@ -182,7 +198,11 @@ public class AndroidDuplexAudio(context: Context) : DuplexAudio {
                 if (pcm === FLUSH) {
                     // 버퍼에 써 둔 소리까지 버린다.
                     track.pause()
+                    val at = playedBefore + head()
+                    flushingAt = at
                     track.flush()
+                    playedBefore = at
+                    flushingAt = null
                     track.play()
                     flushing = false
                     mutablePlaybackLevel.value = 0f

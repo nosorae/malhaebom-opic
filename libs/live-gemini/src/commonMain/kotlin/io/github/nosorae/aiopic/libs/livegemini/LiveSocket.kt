@@ -5,6 +5,7 @@ import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.client.request.header
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
@@ -35,15 +36,18 @@ internal expect val liveEngine: HttpClientEngineFactory<*>
 internal val liveHttp: HttpClient by lazy { HttpClient(liveEngine) { install(WebSockets) } }
 
 /** Ktor 로 연다. */
-public fun ktorLiveSocket(http: HttpClient = liveHttp): suspend (String) -> LiveSocket = { url ->
+public fun ktorLiveSocket(http: HttpClient = liveHttp): suspend (String) -> LiveSocket = { url -> openKtorSocket(http, url, emptyMap()) }
+
+/** 핸드셰이크 요청에 [headers] 를 붙여 연다. duplex 연결은 키를 헤더로 보낸다. */
+internal suspend fun openKtorSocket(http: HttpClient, url: String, headers: Map<String, String>): LiveSocket {
     val session = try {
-        http.webSocketSession(url)
+        http.webSocketSession(url) { headers.forEach { (name, value) -> header(name, value) } }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         throw LiveConnectException(handshakeStatus(e), e.message.orEmpty())
     }
-    KtorLiveSocket(session)
+    return KtorLiveSocket(session)
 }
 
 /**

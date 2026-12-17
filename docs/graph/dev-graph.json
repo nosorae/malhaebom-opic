@@ -1903,8 +1903,10 @@
       ],
       "done": "./gradlew :libs:live-gemini:allTests :libs:duplex-audio:allTests && ./gradlew :libs:live-gemini:testAndroidHostTest --tests '*DuplexSessionTest*'",
       "done_desc": "libs/live-gemini 에 DuplexSession(만들기 POST, WebSocket connect, 100ms 오디오 조각, 출력 오디오와 자막과 사용량을 LiveEvent 로, requires_reconnection 과 끊김에 같은 id 로 3번까지 다시 연결, complete). 키는 x-goog-api-key 헤더. GeminiModels.duplexModel. DuplexAudio.playedSamples(Android AudioTrack 재생 위치, iOS 재생이 끝난 버퍼). DuplexSessionTest: 가짜 소켓과 MockEngine 으로 만들기 요청 본문, connect, 자막 interim 버림, 다시 연결, 끝내기",
-      "status": "todo",
-      "issue": 316
+      "status": "done",
+      "issue": 316,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     },
     {
       "id": "talk-memory",
