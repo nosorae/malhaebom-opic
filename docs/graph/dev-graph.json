@@ -2170,6 +2170,24 @@
       "issue": 311,
       "start": "2026-12-17",
       "end": "2026-12-17"
+    },
+    {
+      "id": "avatar-tuning",
+      "phase": "P7",
+      "kind": "common",
+      "title": "입을 음절마다 여닫고 끄덕임을 키운다",
+      "dependsOn": [
+        "avatar-director"
+      ],
+      "owns": [
+        "libs/lipsync/"
+      ],
+      "reqs": [],
+      "done": "./gradlew :libs:lipsync:allTests",
+      "done_desc": "음절 사이에서 입이 음절 가운데의 절반 아래로 닫히고, 중간 크기 소리에서 입이 절반 넘게 열린다. 끄덕임은 말할 때 5-8도, 맞장구 7-10도",
+      "status": "done",
+      "issue": 330,
+      "start": "2026-12-17"
     }
   ]
 }
