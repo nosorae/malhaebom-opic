@@ -171,7 +171,7 @@ class MainActivity :
         for (bone in listOf("chest", "neck", "head", "leftEye", "rightEye")) {
             val name = vrm.bones[bone] ?: continue
             val e = asset.getFirstEntityByName(name)
-            if (e != 0) rig[bone] = Bone(tm.getInstance(e), tm)
+            if (e != 0) rig[bone] = Bone(e, tm)
         }
         // VRM 은 T 자세로 온다. 팔을 70도 내려 서 있는 자세로 둔다.
         // 아래팔을 바라보는 aim 제약 노드(소매)도 같은 회전을 줘서 제약을 푼 것과 같게 맞춘다. 제약 전체 구현은 다음 노드다.
@@ -180,13 +180,13 @@ class MainActivity :
             val lower = vrm.bones["${side}LowerArm"]
             for (name in listOf(arm) + vrm.aims[lower].orEmpty()) {
                 val e = asset.getFirstEntityByName(name)
-                if (e != 0) Bone(tm.getInstance(e), tm).rotate(0f, 0f, angle)
+                if (e != 0) Bone(e, tm).rotate(0f, 0f, angle)
             }
         }
         Log.i(TAG, "표정 ${morphs.count { it.value.isNotEmpty() }}개, 뼈 ${rig.keys}, 시선 ${if (vrm.lookAtBone) "뼈" else "표정"}")
 
         // 상반신이 보이게 head 뼈 높이에 카메라를 맞춘다. VRM 1.0 은 +Z 를 바라본다.
-        val head = FloatArray(16).also { tm.getWorldTransform(rig.getValue("head").ti, it) }
+        val head = FloatArray(16).also { tm.getWorldTransform(tm.getInstance(rig.getValue("head").entity), it) }
         val y = head[13].toDouble()
         camera.lookAt(head[12].toDouble(), y + 0.03, 1.5, head[12].toDouble(), y - 0.07, 0.0, 0.0, 1.0, 0.0)
     }
@@ -347,12 +347,14 @@ class MainActivity :
 /**
  * 뼈 하나. 처음 자세(bind pose)를 기억해 두고 그 위에 회전을 곱한다.
  * VRM 1.0 뼈는 축이 정규화돼 있지 않아서, 회전을 부모의 처음 월드 회전 기준으로 바꿔 건다.
+ * TransformManager 인스턴스 번호는 Filament 가 컴포넌트를 재배치하면 바뀐다.
+ * 처음 받은 번호를 들고 있으면 다른 노드를 돌리게 되어 끄덕임이 화면에 안 나왔다. 엔티티를 들고 매번 번호를 묻는다.
  */
 private class Bone(
-    val ti: Int,
+    val entity: Int,
     private val tm: com.google.android.filament.TransformManager,
 ) {
-    private val bind = FloatArray(16).also { tm.getTransform(ti, it) }
+    private val bind = FloatArray(16).also { tm.getTransform(tm.getInstance(entity), it) }
     private val parent = FloatArray(16)
     private val parentT = FloatArray(16)
     private val r = FloatArray(16)
@@ -360,7 +362,7 @@ private class Bone(
     private val out = FloatArray(16)
 
     init {
-        val p = tm.getParent(ti)
+        val p = tm.getParent(tm.getInstance(entity))
         if (p != 0) tm.getWorldTransform(tm.getInstance(p), parent) else Matrix.setIdentityM(parent, 0)
         // 크기를 빼고 회전만 남긴다.
         for (c in 0..2) {
@@ -389,6 +391,6 @@ private class Bone(
         out[12] = bind[12]
         out[13] = bind[13]
         out[14] = bind[14]
-        tm.setTransform(ti, out)
+        tm.setTransform(tm.getInstance(entity), out)
     }
 }
