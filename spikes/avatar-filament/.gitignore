@@ -1,0 +1,5 @@
+src/main/assets/
+build/
+.gradle/
+.kotlin/
+local.properties
