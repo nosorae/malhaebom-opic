@@ -12,6 +12,10 @@ kotlin {
             // WebSockets 플러그인은 core 에 있다.
             implementation(libs.ktor.client.core)
         }
+        commonTest.dependencies {
+            // 만들기 요청의 주소, 헤더, 본문을 MockEngine 으로 본다.
+            implementation(libs.ktor.client.mock)
+        }
         androidMain.dependencies {
             // ktor-client-android 엔진은 WebSocket 을 못 열어서 OkHttp 엔진을 쓴다.
             implementation(libs.ktor.client.okhttp)

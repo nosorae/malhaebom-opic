@@ -54,6 +54,9 @@ class GeminiLiveTransport(
                 is LiveEvent.Disconnected -> emit(TransportEvent.Disconnected(dropReason(null, event.reason)))
 
                 is LiveEvent.Failed -> emit(TransportEvent.Disconnected(dropReason(event.status, event.message)))
+
+                // duplex 연결만 낸다.
+                is LiveEvent.TranscriptDone -> Unit
             }
         }
     }
