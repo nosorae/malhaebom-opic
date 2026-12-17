@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="talk_today">오늘의 패턴</string>
+    <string name="talk_progress">핵심 패턴 %1$d개 중 %2$d개 연습</string>
+    <string name="talk_start">대화 시작</string>
+    <string name="talk_start_consent">동의하고 시작</string>
+    <string name="talk_consent">대화하는 동안 내 목소리와 원어민이 기억하는 내 정보가 Gemini 로 실시간 전송돼요.</string>
+    <string name="talk_no_key">대화하려면 먼저 Gemini 키를 넣어 주세요.</string>
+    <string name="talk_key">키 넣기</string>
+    <string name="talk_mic_denied">마이크 권한이 꺼져 있어요. 설정에서 마이크를 켜면 대화할 수 있어요.</string>
+    <string name="talk_open_settings">설정 열기</string>
+    <string name="talk_quota">오늘 무료 대화 횟수를 다 썼어요. 내일 다시 할 수 있어요.</string>
+    <string name="talk_failed">원어민과 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시작해 주세요.</string>
+    <string name="talk_idle">쉬는 중</string>
+    <string name="talk_listening">듣는 중</string>
+    <string name="talk_thinking">생각 중</string>
+    <string name="talk_speaking">말하는 중</string>
+    <string name="talk_paused">일시정지</string>
+    <string name="talk_pause">일시정지</string>
+    <string name="talk_resume">다시 시작</string>
+    <string name="talk_finish">대화 끝내기</string>
+    <string name="talk_chat_only">채팅만 보기</string>
+    <string name="talk_chat_only_on">채팅만 보는 중</string>
+    <string name="talk_chat_only_off">원어민과 함께 보는 중</string>
+    <string name="talk_partner">원어민</string>
+    <string name="talk_me">나</string>
+    <string name="talk_screen_off">화면을 꺼도 대화는 계속돼요</string>
+
+    <string name="summary_title">대화 정리</string>
+    <string name="summary_talk_time">내가 말한 시간</string>
+    <string name="summary_minutes">%1$d분 %2$d초</string>
+    <string name="summary_new_mistakes">새 실수</string>
+    <string name="summary_new_facts">새로 안 내 정보</string>
+    <string name="summary_count">%1$d개</string>
+    <string name="summary_writing">대화를 정리하고 있어요. 새 실수와 원어민이 기억할 내 정보가 곧 나와요.</string>
+    <string name="summary_failed">대화를 정리하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="summary_retry">다시 시도</string>
+    <string name="summary_done">다 봤어요</string>
+    <string name="summary_gone">지운 대화예요</string>
+</resources>

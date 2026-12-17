@@ -43,6 +43,7 @@ include(
     ":ui:feature-live",
     ":ui:feature-expressions",
     ":ui:feature-speaking",
+    ":ui:feature-talk",
     ":packs:opic-en",
     ":engine:session",
     ":engine:answer",
