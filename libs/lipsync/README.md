@@ -13,3 +13,20 @@ lip.flush(playedSample)               // 끼어들어 재생을 버리면 같이
 - 모음은 기준값과의 거리로 비율을 낸다. 원어민 목소리가 하나로 고정이라 기준값 몇 개로 맞는다
 - 40ms 로 열고 110ms 로 닫는다. 70ms 넘게 조용하면 말이 끊긴 것으로 보고 40ms 로 다문다
 - 다섯 값의 합은 1 을 넘지 않는다. 넘으면 블렌드셰이프가 겹쳐 입이 찢어져 보인다
+
+## 표정과 몸짓
+
+```kotlin
+val director = AvatarDirector()
+director.setState(AvatarState.Speaking)   // 쉬기, 듣기, 생각, 말하기
+director.onSpokenText(outputTranscript)   // 웃음, 놀람, 미안함 같은 말버릇과 물음표를 보고 표정을 띄운다
+director.onUserLevel(audio.micLevel.value) // 들을 때 사용자가 멈추면 맞장구로 끄덕인다
+val pose = director.update(frameTime, lip.mouthAt(played + 720))
+pose.expressions                           // VRM 표정 이름 그대로: aa..oh, blink, happy, relaxed, surprised, sad, angry
+pose.headYaw; pose.headPitch; pose.headRoll; pose.lookX; pose.lookY; pose.breath
+```
+
+- 2-6초마다 깜빡이고 다섯 번에 한 번은 두 번 연달아 깜빡인다. 말을 마치면 곧 깜빡인다
+- 감정 표정은 0.3초에 오르고 1.5초 머문 뒤 3초에 걸쳐 내려간다. 말하는 중에는 입을 덮지 않게 0.6 까지만 건다
+- 쉬거나 들을 때는 옅은 미소(0.15)를 둔다. 무표정은 화난 것처럼 보인다
+- 말을 쉬었다 다시 시작하는 강세에 끄덕이고, 생각 중에는 위쪽 옆으로 시선을 비킨다

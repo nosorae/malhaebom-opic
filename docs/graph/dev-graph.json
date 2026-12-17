@@ -2151,6 +2151,25 @@
       "issue": 309,
       "start": "2026-12-17",
       "end": "2026-12-17"
+    },
+    {
+      "id": "avatar-director",
+      "phase": "P7",
+      "kind": "common",
+      "title": "원어민 캐릭터의 표정과 몸짓을 정한다",
+      "dependsOn": [
+        "avatar-lipsync"
+      ],
+      "owns": [
+        "libs/lipsync/"
+      ],
+      "reqs": [],
+      "done": "./gradlew :libs:lipsync:allTests",
+      "done_desc": "깜빡임은 2-6초 간격, 감정 표정은 0.3초에 오르고 5초 안에 사라지며 말하는 중에는 0.6 을 넘지 않는다. 말 첫 강세에 끄덕이고, 들을 때 사용자가 멈추면 맞장구로 끄덕이고, 생각 중에는 시선을 비키고, 물음표로 끝나면 고개를 기울인다. 사람 확인: 실기기에서 3분 대화를 보고 인형처럼 굳어 보이지 않는다",
+      "status": "done",
+      "issue": 311,
+      "start": "2026-12-17",
+      "end": "2026-12-17"
     }
   ]
 }
