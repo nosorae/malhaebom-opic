@@ -1,4 +1,4 @@
-package io.github.nosorae.aiopic.libs.lipsync
+package io.github.nosorae.aiopic.libs.lipsync.api
 
 import kotlin.math.exp
 import kotlin.math.max
