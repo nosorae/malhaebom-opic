@@ -94,6 +94,28 @@ class LipSyncTest {
     }
 
     @Test
+    fun `음절 사이에서 입을 다문다`() {
+        // 150ms 모음과 60ms 자음(모음보다 20dB 작은 소리)을 번갈아 낸다. 자음 자리에서 입이 거의 닫혀야 음절이 보인다.
+        val syllable = vowel(Vowel.Aa, 150, 120.0, 0.5f)
+        val consonant = vowel(Vowel.Ou, 60, 120.0, 0.05f)
+        val lip = LipSync(profile)
+        lip.push((0 until 4).map { syllable + consonant }.reduce { a, b -> a + b })
+        val openMid = lip.mouthAt((210L + 100) * SR / 1000).open
+        val closedGap = lip.mouthAt((210L + 150 + 55) * SR / 1000).open
+        println("음절 가운데 $openMid, 음절 사이 $closedGap")
+        assertTrue(openMid > 0.6f, "$openMid")
+        assertTrue(closedGap < openMid * 0.5f, "$closedGap")
+    }
+
+    @Test
+    fun `중간 크기 소리에서도 입이 절반 넘게 열린다`() {
+        val lip = LipSync(profile)
+        lip.push(vowel(Vowel.Aa, 300, 120.0, 0.08f))
+        val m = lip.mouthAt(200L * SR / 1000)
+        assertTrue(m.open > 0.5f, "$m")
+    }
+
+    @Test
     fun `침묵이면 입을 닫는다`() {
         val lip = LipSync(profile)
         lip.push(vowel(Vowel.Aa, 200, 120.0, 0.5f) + FloatArray(SR * 300 / 1000))

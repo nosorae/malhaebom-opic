@@ -185,13 +185,16 @@ public class AvatarDirector(
         return AvatarPose(expressions, yaw, pitch, roll, look.first, look.second, breath)
     }
 
-    /** 말하는 중 쉬었다가 다시 크게 여는 순간(말의 첫 강세)에 짧게 끄덕인다. 1.2초 안에 또 하지 않는다. */
+    /**
+     * 말하는 중 쉬었다가 다시 크게 여는 순간(말의 첫 강세)에 짧게 끄덕인다. 1.2초 안에 또 하지 않는다.
+     * 깊이는 5-8도다. 2.5-4.5도는 상반신 화면에서 보이지 않았다.
+     */
     private fun speakingNods(open: Float) {
         if (state != AvatarState.Speaking) return
         if (open < 0.05f) {
             if (lastOpen >= 0.05f) quietSince = now
         } else if (lastOpen < 0.05f && now - quietSince > 0.25 && now - lastNod > 1.2) {
-            startNod(2.5f + random.nextFloat() * 2f)
+            startNod(5f + random.nextFloat() * 3f)
         }
         lastOpen = open
     }
@@ -200,7 +203,7 @@ public class AvatarDirector(
     private fun listeningNods() {
         if (state != AvatarState.Listening || userTalking) return
         val pause = now - userQuietSince
-        if (pause in 0.4..1.5 && lastNod < userQuietSince) startNod(4f + random.nextFloat() * 2f)
+        if (pause in 0.4..1.5 && lastNod < userQuietSince) startNod(7f + random.nextFloat() * 3f)
     }
 
     private fun startNod(depth: Float) {
