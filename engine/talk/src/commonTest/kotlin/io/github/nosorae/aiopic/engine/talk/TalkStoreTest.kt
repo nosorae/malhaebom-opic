@@ -3,6 +3,7 @@ package io.github.nosorae.aiopic.engine.talk
 import io.github.nosorae.aiopic.engine.answer.store.OpicDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,7 +13,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** 플랫폼마다 메모리 DB 를 만든다. Android 는 호스트 JVM, iOS 는 시뮬레이터에서 같은 테스트를 돈다. */
-expect fun inMemoryDatabase(): OpicDatabase
+expect fun inMemoryDatabase(context: CoroutineContext? = null): OpicDatabase
 
 class TalkStoreTest {
     private val db = inMemoryDatabase()
@@ -61,6 +62,21 @@ class TalkStoreTest {
 
         assertEquals(listOf("said 2"), store.mistakes().first().map { it.said })
         assertEquals(listOf("said 2"), store.targets().map { it.said })
+    }
+
+    @Test
+    fun `F21_9 끝나지 않은 대화는 마지막으로 저장한 줄의 시각에 끝낸다`() = runTest {
+        val line = TalkLine(fromUser = true, text = "Hi", atMs = (now + 3.minutes).toEpochMilliseconds())
+        store.saveTalk(TalkState("t1", now, lines = listOf(line)))
+        store.saveTalk(TalkState("t2", now))
+        store.saveTalk(TalkState("t0", now, endedAt = now + 1.minutes))
+
+        val closed = store.closeOpenTalks()
+
+        assertEquals(setOf("t1", "t2"), closed.toSet())
+        assertEquals(now + 3.minutes, store.talk("t1")?.endedAt)
+        assertEquals(now, store.talk("t2")?.endedAt)
+        assertEquals(now + 1.minutes, store.talk("t0")?.endedAt)
     }
 
     @Test

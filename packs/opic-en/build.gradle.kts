@@ -17,6 +17,7 @@ kotlin {
             api(project(":engine:answer"))
             api(project(":engine:coach"))
             api(project(":engine:speaking"))
+            api(project(":engine:talk"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.components.resources)
         }

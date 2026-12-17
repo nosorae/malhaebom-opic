@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.aiopicKmpLibrary)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -7,6 +8,9 @@ kotlin {
         commonMain.dependencies {
             // 대화, 사실, 실수 표가 앱 DB(OpicDatabase) 안에 있다.
             api(project(":engine:answer"))
+            // 원어민 대화는 duplex 연결과 말하면서 듣는 오디오를 쓴다(ADR 0051).
+            api(project(":libs:live-gemini"))
+            api(project(":libs:duplex-audio"))
         }
     }
 }

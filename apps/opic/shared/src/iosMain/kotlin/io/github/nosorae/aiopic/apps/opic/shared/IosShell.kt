@@ -99,7 +99,9 @@ class IosShell {
         gemini = debugGeminiClient(upload = upload),
     ).apply {
         registerDebugPanels(audio = ::audioSessionRows)
-        watchPractice(runningPractice)
+        watchPractice(this, runningPractice)
+        // 대화 중에 앱이 죽었으면 남은 대화를 마지막으로 저장한 시각에 끝낸다(F21.9).
+        MainScope().launch { runningTalk.recover() }
         // 앱이 보내는 중에 죽었으면 진행 중으로 남은 작업을 대기로 돌리고 대기열을 깨운다.
         MainScope().launch { analysisJobs.recover() }
         if (UiTestLaunch.storeDemo) MainScope().launch { opicStore.seedStoreDemo(OpicEn.questionPool()) }

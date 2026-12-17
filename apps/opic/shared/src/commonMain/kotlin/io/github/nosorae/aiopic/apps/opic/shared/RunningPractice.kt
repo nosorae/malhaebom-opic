@@ -132,9 +132,9 @@ class SinglePress(private val window: Long) {
 
 /**
  * 진행 알림(F16.10)에 띄울 값. [toggle] 버튼은 [toggleCommand] 를 넣고, 다른 버튼은 끝내기다.
- * [counting] 이면 대화 시간이 흐르는 중이라 알림이 지난 시간을 센다.
+ * [counting] 이면 대화 시간이 흐르는 중이라 알림이 지난 시간을 센다. [elapsedMs] 는 지금까지의 대화 시간이다.
  */
-data class PracticeNotice(val title: String, val text: String, val toggle: String, val toggleCommand: PracticeCommand, val finish: String, val counting: Boolean)
+data class PracticeNotice(val title: String, val text: String, val toggle: String, val toggleCommand: PracticeCommand, val finish: String, val counting: Boolean, val elapsedMs: Long)
 
 suspend fun SpeakingState.notice(): PracticeNotice {
     val paused = status == SpeakingStatus.Paused
@@ -143,7 +143,7 @@ suspend fun SpeakingState.notice(): PracticeNotice {
         paused -> Triple(Res.string.practice_paused_title, Res.string.practice_paused_text, Res.string.practice_resume)
         else -> Triple(Res.string.practice_running_title, Res.string.practice_running_text, Res.string.practice_pause)
     }
-    return PracticeNotice(getString(title), getString(text), getString(toggle), if (paused) PracticeCommand.Resume else PracticeCommand.Pause, getString(Res.string.practice_finish), counting = !paused)
+    return PracticeNotice(getString(title), getString(text), getString(toggle), if (paused) PracticeCommand.Resume else PracticeCommand.Pause, getString(Res.string.practice_finish), counting = !paused, elapsedMs = talkTime.inWholeMilliseconds)
 }
 
 /** 앱이 만드는 연습 세션. 끝내면 연습 정리 작업을 바로 넣는다(F16.11, F17.4). */
@@ -167,5 +167,5 @@ internal fun notificationAskMoments(analyzing: Flow<Boolean>, practice: Flow<Spe
 
 /** 처음 알림 권한을 물을 때까지 기다린다. */
 internal suspend fun AppGraph.awaitNotificationAsk() {
-    notificationAskMoments(opicStore.analyzing(), runningPractice.state, settings.speaking.map { it.reminderOn }).first { it }
+    notificationAskMoments(merge(opicStore.analyzing(), runningTalk.state.map { it?.finished == false }), runningPractice.state, settings.speaking.map { it.reminderOn }).first { it }
 }

@@ -356,7 +356,7 @@ duplex 에는 서버가 원어민 말을 끊었다는 신호(`interrupted`)와 �
 | 값 | 모양 |
 |---|---|
 | `playback` | 재생 대기열에 넣은 24kHz PCM 조각 |
-| `playedSamples` | 실제로 재생한 샘플 수(마이크를 연 뒤 누적) |
+| `playedSamples` | 실제로 재생한 샘플 수(마이크를 연 뒤 누적). Flow 가 아니라 렌더러가 프레임마다 읽는 값이다 |
 | `state` | 쉬기, 듣는 중, 생각 중, 말하는 중 |
 | `captions` | 원어민 자막 조각 |
 | `micLevel` | 내 목소리 크기(0~1) |

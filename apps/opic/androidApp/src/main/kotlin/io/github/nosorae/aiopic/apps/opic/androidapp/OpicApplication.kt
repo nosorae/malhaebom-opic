@@ -10,6 +10,7 @@ import io.github.nosorae.aiopic.apps.opic.shared.data.opicDatabase
 import io.github.nosorae.aiopic.apps.opic.shared.data.recordingsRoot
 import io.github.nosorae.aiopic.apps.opic.shared.debugGeminiClient
 import io.github.nosorae.aiopic.apps.opic.shared.drainAndNotify
+import io.github.nosorae.aiopic.apps.opic.shared.liveNotice
 import io.github.nosorae.aiopic.apps.opic.shared.registerDebugPanels
 import io.github.nosorae.aiopic.apps.opic.shared.reviewReminderSchedule
 import io.github.nosorae.aiopic.apps.opic.shared.reviewWidget
@@ -63,10 +64,12 @@ open class OpicApplication : Application() {
         graph.registerDebugPanels(audio = ::audioRows)
         // 앱이 보내는 중에 죽었으면 진행 중으로 남은 작업을 대기로 돌리고 대기열을 깨운다.
         MainScope().launch { graph.analysisJobs.recover() }
+        // 대화 중에 앱이 죽었으면 남은 대화를 마지막으로 저장한 시각에 끝낸다(F21.9).
+        MainScope().launch { graph.runningTalk.recover() }
         // 말하기 연습이 시작되면 서비스가 프로세스를 붙잡고(ADR 0038), 상태가 바뀔 때마다 효과음을 낸다(F16.19).
         val practice = graph.runningPractice
         MainScope().launch {
-            practice.state.map { it != null && !it.finished }.distinctUntilChanged().collect { running -> if (running) PracticeService.start(this@OpicApplication) }
+            graph.liveNotice().map { it != null }.distinctUntilChanged().collect { running -> if (running) PracticeService.start(this@OpicApplication) }
         }
         // 복습 알림을 켜거나 시각을 바꾸면 알람을 다시 건다(F19.3).
         ReviewReminders.createChannel(this)
