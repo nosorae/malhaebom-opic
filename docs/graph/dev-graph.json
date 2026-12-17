@@ -1878,7 +1878,10 @@
       "status": "done",
       "issue": 314,
       "start": "2026-12-18",
-      "end": "2026-12-18"
+      "end": "2026-12-18",
+      "attempts": {
+        "review": 1
+      }
     },
     {
       "id": "duplex-live",
