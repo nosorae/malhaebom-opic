@@ -3,6 +3,7 @@ package io.github.nosorae.aiopic.apps.opic.shared
 import io.github.nosorae.aiopic.apps.opic.shared.data.FakeWorkQueue
 import io.github.nosorae.aiopic.apps.opic.shared.data.inMemoryDatabase
 import io.github.nosorae.aiopic.engine.aigemini.GeminiModels
+import io.github.nosorae.aiopic.engine.answer.model.JobKind
 import io.github.nosorae.aiopic.engine.answer.store.OpicStore
 import io.github.nosorae.aiopic.engine.review.CardStore
 import io.github.nosorae.aiopic.engine.speaking.AudioRoute
@@ -58,7 +59,7 @@ class CardsWiringTest {
         val speaking = SpeakingStore(db)
         val start = Instant.parse("2026-11-19T10:00:00Z")
         speaking.finish(SpeakingState("p1", start, 10.minutes, AudioRoute.Earphones, "travel", transcript = listOf(Line(Speaker.User, "I go there last weekend."))))
-        val jobs = testAnalysisJobs(OpicStore(db), FakeWorkQueue(), settings, client, keyVault, cards = cardJob(db, speaking, client, keyVault, settings, kotlin.time.Clock.System, TimeZone.UTC))
+        val jobs = testAnalysisJobs(OpicStore(db), FakeWorkQueue(), settings, client, keyVault, works = mapOf(JobKind.Cards to cardJob(db, speaking, client, keyVault, settings, kotlin.time.Clock.System, TimeZone.UTC)))
 
         jobs.enqueueCards("p1")
         jobs.drain()

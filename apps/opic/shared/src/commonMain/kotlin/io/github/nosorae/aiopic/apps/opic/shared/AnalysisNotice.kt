@@ -64,12 +64,14 @@ fun analysisProgress(jobs: List<AnalysisJob>, since: Instant): AnalysisProgress?
  */
 fun analysisOutcome(jobs: List<AnalysisJob>, since: Instant, cardsOf: (String) -> Int? = { null }, sessionOf: (String) -> String?): AnalysisOutcome? {
     if (jobs.any { it.state.active }) return null
-    val finished = jobs.filter { it.updatedAt >= since && !(it.kind == JobKind.Cards && it.state == JobState.Failed) }
+    // 대화 정리는 대화 정리 화면(S24)이 보인다. 끝 알림을 따로 내지 않는다.
+    val finished = jobs.filter { it.updatedAt >= since && it.kind != JobKind.Talk && !(it.kind == JobKind.Cards && it.state == JobState.Failed) }
     val job = finished.firstOrNull { it.state == JobState.Failed } ?: finished.maxByOrNull { it.updatedAt } ?: return null
     val route = when (job.kind) {
         JobKind.Grade -> AppRoute.ReportDetail(job.targetId)
         JobKind.Answer -> sessionOf(job.targetId)?.let { AppRoute.ReportDetail(it) } ?: AppRoute.AnswerReport(job.targetId)
         JobKind.Cards -> return AnalysisOutcome(AppRoute.SpeakingSummary(job.targetId), failed = false, cards = cardsOf(job.targetId) ?: 0)
+        JobKind.Talk -> return null
     }
     return AnalysisOutcome(route, failed = job.state == JobState.Failed)
 }

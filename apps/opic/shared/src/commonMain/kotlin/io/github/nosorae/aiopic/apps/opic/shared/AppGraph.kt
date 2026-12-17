@@ -17,6 +17,7 @@ import io.github.nosorae.aiopic.engine.aigemini.GeminiQuestionWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiScriptWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiSpeakingLink
 import io.github.nosorae.aiopic.engine.aigemini.GeminiTalkLink
+import io.github.nosorae.aiopic.engine.aigemini.GeminiTalkWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiTranscriber
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisJobs
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisRequest
@@ -25,6 +26,7 @@ import io.github.nosorae.aiopic.engine.answer.analysis.JobWork
 import io.github.nosorae.aiopic.engine.answer.check.choose
 import io.github.nosorae.aiopic.engine.answer.model.Answer
 import io.github.nosorae.aiopic.engine.answer.model.Feedback
+import io.github.nosorae.aiopic.engine.answer.model.JobKind
 import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.UnscorableReason
 import io.github.nosorae.aiopic.engine.answer.port.AnalysisResult
@@ -59,6 +61,7 @@ import io.github.nosorae.aiopic.engine.speaking.SpeakingSetup
 import io.github.nosorae.aiopic.engine.speaking.SpeakingStore
 import io.github.nosorae.aiopic.engine.talk.TalkSession
 import io.github.nosorae.aiopic.engine.talk.TalkStore
+import io.github.nosorae.aiopic.engine.talk.TalkWrapJob
 import io.github.nosorae.aiopic.libs.debug.DebugLevel
 import io.github.nosorae.aiopic.libs.debug.DebugTools
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
@@ -266,13 +269,13 @@ interface AppGraph {
 
     @SingleIn(AppScope::class)
     @Provides
-    fun runningTalk(audio: DuplexAudio, keyVault: KeyVault, talkStore: TalkStore, clock: Clock, settings: AppSettings): RunningTalk = RunningTalk(
+    fun runningTalk(audio: DuplexAudio, keyVault: KeyVault, talkStore: TalkStore, clock: Clock, settings: AppSettings, jobs: AnalysisJobs): RunningTalk = RunningTalk(
         newSession = { scope ->
             val link = GeminiTalkLink(apiKey = { keyVault.get(GeminiModels.PROVIDER) }, voice = TALK_VOICE_NAME)
-            // 대화 정리 작업은 talk-wrapup 노드가 여기서 넣는다(F25.1).
-            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = {})
+            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = jobs::enqueueTalk)
         },
-        closeOpen = { talkStore.closeOpenTalks() },
+        // 앱이 죽어 남은 대화도 닫고 정리를 넣는다(F21.9, F25.1).
+        closeOpen = { talkStore.closeOpenTalks().forEach { jobs.enqueueTalk(it) } },
         audio = audio,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     )
@@ -525,7 +528,7 @@ interface AppGraph {
 
     @SingleIn(AppScope::class)
     @Provides
-    fun analysisJobs(store: OpicStore, queue: WorkQueue, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, recorder: Recorder, clock: Clock, database: OpicDatabase, speakingStore: SpeakingStore): AnalysisJobs = analysisJobs(
+    fun analysisJobs(store: OpicStore, queue: WorkQueue, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, recorder: Recorder, clock: Clock, database: OpicDatabase, speakingStore: SpeakingStore, talkStore: TalkStore): AnalysisJobs = analysisJobs(
         store = store,
         queue = queue,
         client = client,
@@ -534,7 +537,10 @@ interface AppGraph {
         answerRequest = { answer, model -> analysisRequest(answer, model, recorder) },
         gradeRequest = { answers, model -> gradeRequest(answers, model, recorder) },
         clock = clock,
-        cards = cardJob(database, speakingStore, client, keyVault, settings, clock),
+        works = mapOf(
+            JobKind.Cards to cardJob(database, speakingStore, client, keyVault, settings, clock),
+            JobKind.Talk to talkWrapJob(talkStore, client, keyVault, settings, clock),
+        ),
     )
 
     @DependencyGraph.Factory
@@ -665,7 +671,7 @@ internal fun analysisJobs(
     answerRequest: suspend (Answer, ModelInfo) -> AnalysisRequest,
     gradeRequest: suspend (List<Answer>, ModelInfo) -> GradeRequest,
     clock: Clock = Clock.System,
-    cards: JobWork? = null,
+    works: Map<JobKind, JobWork> = emptyMap(),
 ): AnalysisJobs {
     val gemini = GeminiAnalyzer(client) { keyVault.get(GeminiModels.PROVIDER) }
     return AnalysisJobs(
@@ -678,7 +684,7 @@ internal fun analysisJobs(
         gradeRequest = { answers -> gradeRequest(answers, GeminiModels.choose(settings.selectedModelId()).model) },
         wake = queue::wake,
         clock = clock,
-        cards = cards,
+        works = works,
     )
 }
 
@@ -692,6 +698,13 @@ internal fun cardJob(database: OpicDatabase, speaking: SpeakingStore, client: Ge
     writer = GeminiCardWriter(client, { keyVault.get(GeminiModels.PROVIDER) }, { GeminiModels.choose(settings.selectedModelId()).model }),
     clock = clock,
     timeZone = timeZone,
+)
+
+/** 대화 정리(F25.1). 대화 전문을 설정에서 고른 분석 모델로 보낸다. */
+internal fun talkWrapJob(talks: TalkStore, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, clock: Clock) = TalkWrapJob(
+    store = talks,
+    writer = GeminiTalkWriter(client, { keyVault.get(GeminiModels.PROVIDER) }, { GeminiModels.choose(settings.selectedModelId()).model }),
+    clock = clock,
 )
 
 /**
