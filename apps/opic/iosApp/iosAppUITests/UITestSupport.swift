@@ -49,11 +49,11 @@ extension XCUIApplication {
         XCTFail("\(id) 를 \(Int(timeout))초 안에 누를 수 없다")
     }
 
-    /** 첫 실행이면 가짜 키를 넣고 음성 전송에 동의한다. 모의고사 탭이 보이면 그대로 둔다. */
+    /** 첫 실행이면 가짜 키를 넣고 음성 전송에 동의한다. 탭 바가 보이면 그대로 둔다. */
     func passFirstLaunch() {
         let field = tag("key-field")
-        let examTab = tag("exam-start")
-        XCTAssertTrue(waitUntil(30) { field.exists || examTab.exists }, "키 입력과 모의고사 탭 둘 다 보이지 않는다")
+        let talkTab = tabBars.buttons["대화"]
+        XCTAssertTrue(waitUntil(30) { field.exists || talkTab.exists }, "키 입력과 대화 탭 둘 다 보이지 않는다")
         guard field.exists else { return }
         tapTag("key-provider-gemini")
         field.tap()

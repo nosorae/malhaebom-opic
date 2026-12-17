@@ -21,6 +21,10 @@ class RouteContentTest {
 
     /** 경로를 더하면 이 when 이 컴파일되지 않아 기대 문구를 함께 적게 된다. */
     private fun screenText(route: AppRoute): String = when (route) {
+        AppRoute.TalkTab -> "오늘의 패턴"
+        AppRoute.MistakesTab -> "아직 새 실수가 없어요"
+        AppRoute.Partner -> "원어민에게 바라는 점"
+        is AppRoute.TalkSummary -> "지운 대화예요"
         AppRoute.ExamTab -> "아직 마친 회차가 없습니다"
         AppRoute.PracticeTab -> "질문이 끝나면 바로 녹음돼요"
         AppRoute.History -> "아직 기록이 없습니다"
@@ -49,6 +53,14 @@ class RouteContentTest {
 
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(screenText(route), substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun talkTab() = assertDraws(AppRoute.TalkTab)
+
+    @Test fun mistakesTab() = assertDraws(AppRoute.MistakesTab)
+
+    @Test fun partner() = assertDraws(AppRoute.Partner)
+
+    @Test fun talkSummary() = assertDraws(AppRoute.TalkSummary("t"))
 
     @Test fun examTab() = assertDraws(AppRoute.ExamTab)
 
@@ -93,6 +105,19 @@ class RouteContentTest {
     @Test fun startKeyEntry() = assertDraws(AppRoute.StartKeyEntry)
 
     @Test fun startConsent() = assertDraws(AppRoute.StartConsent)
+
+    @Test
+    fun `F25_3 대화 정리의 다 봤어요는 한 칸 돌아가 대화 탭을 보인다`() {
+        val opened = mutableListOf<AppRoute>()
+        var backs = 0
+        val graph = testAppGraph()
+        rule.setContent { MontageTheme { RouteContent(AppRoute.TalkSummary("t"), graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("다 봤어요")).fetchSemanticsNodes().isNotEmpty() }
+
+        rule.onNodeWithText("다 봤어요").performClick()
+
+        assertEquals(emptyList<AppRoute>() to 1, opened to backs)
+    }
 
     @Test
     fun `F17_7 정리 화면의 다 봤어요는 들어온 곳과 상관없이 연습 탭을 연다`() {

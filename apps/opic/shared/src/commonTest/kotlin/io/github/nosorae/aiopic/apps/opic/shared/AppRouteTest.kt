@@ -6,25 +6,29 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class AppRouteTest {
-    private val subScreens = listOf(AppRoute.ReportDetail("s"), AppRoute.AnswerReport("a"), AppRoute.CoachScript("c", "q", "Tell me about a trip."), AppRoute.KeyEntry("gemini"), AppRoute.FreeTierNotice, AppRoute.Survey, AppRoute.FlagExport, AppRoute.AppInfo, AppRoute.Expression(1), AppRoute.Review, AppRoute.SpeakingSummary("p"))
-    private val everyRoute = AppRoute.tabs + subScreens + listOf(AppRoute.Exam("s"), AppRoute.Practice("a"), AppRoute.Coach("c", "q", "Tell me about a trip.", "IH"), AppRoute.Speaking, AppRoute.StartKeyEntry, AppRoute.StartConsent)
+    private val subScreens = listOf<AppRoute>(AppRoute.Partner, AppRoute.TalkSummary("t"), AppRoute.ReportDetail("s"), AppRoute.AnswerReport("a"), AppRoute.CoachScript("c", "q", "Tell me about a trip."), AppRoute.KeyEntry("gemini"), AppRoute.FreeTierNotice, AppRoute.Survey, AppRoute.FlagExport, AppRoute.AppInfo, AppRoute.Expression(1), AppRoute.Review, AppRoute.SpeakingSummary("p"))
+
+    /** 탭에서 빠졌지만 경로로 남은 오픽 탭 화면(ADR 0052). 탭 화면처럼 탭 바를 보인다. */
+    private val oldTabs = listOf<AppRoute>(AppRoute.ExamTab, AppRoute.PracticeTab, AppRoute.ExpressionsTab, AppRoute.History)
+    private val everyRoute = AppRoute.tabs + oldTabs + subScreens + listOf(AppRoute.Exam("s"), AppRoute.Practice("a"), AppRoute.Coach("c", "q", "Tell me about a trip.", "IH"), AppRoute.Speaking, AppRoute.StartKeyEntry, AppRoute.StartConsent)
 
     private fun tabBar(platform: Platform) = everyRoute.filter { it.showsTabBar(platform) }
 
     @Test
-    fun `F18_1 하단 탭은 모의고사 연습 표현 기록 설정 다섯이다`() {
-        assertEquals(listOf(AppRoute.ExamTab, AppRoute.PracticeTab, AppRoute.ExpressionsTab, AppRoute.History, AppRoute.Settings), AppRoute.tabs)
-        assertEquals(listOf("모의고사", "연습", "표현", "기록", "설정"), AppRoute.tabs.map { it.title })
+    fun `F24_1 하단 탭은 대화 실수 설정 셋이고 첫 탭은 대화다`() {
+        assertEquals(listOf(AppRoute.TalkTab, AppRoute.MistakesTab, AppRoute.Settings), AppRoute.tabs)
+        assertEquals(listOf("대화", "실수", "설정"), AppRoute.tabs.map { it.title })
+        assertEquals(AppRoute.TalkTab, AppRoute.home)
     }
 
     @Test
     fun `Android 는 최상위 탭 화면에서만 탭을 보인다`() {
-        assertEquals(AppRoute.tabs, tabBar(Platform.Android))
+        assertEquals(AppRoute.tabs + oldTabs, tabBar(Platform.Android))
     }
 
     @Test
     fun `iOS 는 리포트 상세 같은 하위 화면에도 탭을 남긴다`() {
-        assertEquals(AppRoute.tabs + subScreens, tabBar(Platform.Ios))
+        assertEquals(AppRoute.tabs + oldTabs + subScreens, tabBar(Platform.Ios))
     }
 
     @Test
@@ -47,7 +51,7 @@ class AppRouteTest {
     @Test
     fun `F1_0 시작 분기 결과마다 첫 화면이 정해진다`() {
         assertEquals(
-            listOf(AppRoute.StartKeyEntry, AppRoute.StartConsent, AppRoute.ExamTab),
+            listOf(AppRoute.StartKeyEntry, AppRoute.StartConsent, AppRoute.TalkTab),
             listOf(StartDestination.KeyEntry, StartDestination.Consent, StartDestination.Home).map(AppRoute::start),
         )
     }

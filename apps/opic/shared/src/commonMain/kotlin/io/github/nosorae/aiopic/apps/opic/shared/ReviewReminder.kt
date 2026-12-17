@@ -58,11 +58,17 @@ fun reminderTimes(now: Instant, time: LocalTime, timeZone: TimeZone, count: Int)
  */
 fun upcomingReviewReminders(cards: List<ExpressionCard>, reviewDays: Set<Long>, now: Instant, time: LocalTime, timeZone: TimeZone, days: Int): List<ReviewReminder> = reminderTimes(now, time, timeZone, days).mapNotNull { reviewReminderAt(it, cards, reviewDays, timeZone) }
 
+/**
+ * 복습 알림을 새로 예약하지 않는다(F24.2, ADR 0052). 복습 화면이 탭에서 빠졌다. 켜 두었던 사람의 예약은 앱을 켤 때 지운다.
+ * 복습을 탭에 되돌리면 이 값만 true 로 바꾼다.
+ */
+internal val reviewRemindersOn = false
+
 /** 지금 보낼 복습 알림. Android 는 알림 시각에 앱을 깨워 이 값으로 보낼지 정한다. */
-suspend fun AppGraph.reviewReminderNow(): ReviewReminder? = reviewReminderAt(clock.now(), cardStore.cards().first(), cardStore.reviewDays().first(), timeZone)
+suspend fun AppGraph.reviewReminderNow(): ReviewReminder? = if (!reviewRemindersOn) null else reviewReminderAt(clock.now(), cardStore.cards().first(), cardStore.reviewDays().first(), timeZone)
 
 /** 다음 복습 알림 시각. 알림이 꺼져 있으면 null 이다. */
-fun AppGraph.nextReviewReminderTime(): Instant? = settings.speaking.value.takeIf { it.reminderOn }?.let { reminderTimes(clock.now(), it.reminderAt, timeZone, count = 1).first() }
+fun AppGraph.nextReviewReminderTime(): Instant? = settings.speaking.value.takeIf { reviewRemindersOn && it.reminderOn }?.let { reminderTimes(clock.now(), it.reminderAt, timeZone, count = 1).first() }
 
 /** 복습 알림을 켜고 끄거나 시각을 바꿀 때마다 다음 알림 시각을 낸다. Android 는 이 값으로 알람을 다시 건다. */
 fun AppGraph.reviewReminderSchedule(): Flow<Instant?> = settings.speaking.map { it.reminderOn to it.reminderAt }.distinctUntilChanged().map { nextReviewReminderTime() }

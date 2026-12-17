@@ -58,53 +58,72 @@ class AppShellTest {
         assertTrue(rule.activity.animationsOff())
     }
 
-    @Test
-    fun `최상위 탭 화면에서는 하단 탭이 보인다`() {
-        start(AppRoute.ExamTab)
+    private fun waitForText(text: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
-        rule.onNodeWithText("기록").assertIsDisplayed()
+    @Test
+    fun `F24_1 앱을 켜면 대화 탭이 먼저 보이고 하단 탭은 대화 실수 설정 셋이다`() {
+        rule.setContent { AppShell(graph) }
+
+        waitForText("오늘의 패턴")
+        listOf("대화", "실수", "설정").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
     }
 
     @Test
     fun `Android 하위 화면에서는 하단 탭을 숨긴다`() {
-        start(AppRoute.ExamTab, AppRoute.ReportDetail("s"))
+        start(AppRoute.TalkTab, AppRoute.ReportDetail("s"))
 
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
     }
 
     @Test
-    fun `하위 화면에서 뒤로가기를 누르면 모의고사 탭으로 돌아가고 탭이 다시 보인다`() {
-        start(AppRoute.ExamTab, AppRoute.ReportDetail("s"))
+    fun `하위 화면에서 뒤로가기를 누르면 대화 탭으로 돌아가고 탭이 다시 보인다`() {
+        start(AppRoute.TalkTab, AppRoute.ReportDetail("s"))
 
         pressBack()
 
-        rule.onNodeWithText("기록").assertIsDisplayed()
+        rule.onNodeWithText("실수").assertIsDisplayed()
     }
 
     @Test
-    fun `탭을 누르면 그 탭 화면으로 가고 뒤로가기로 모의고사 탭에 돌아온다`() {
-        start(AppRoute.ExamTab)
+    fun `탭을 누르면 그 탭 화면으로 가고 뒤로가기로 대화 탭에 돌아온다`() {
+        start(AppRoute.TalkTab)
+        waitForText("오늘의 패턴")
         rule.onNodeWithText("설정").performClick()
-        rule.onNodeWithTag("exam-start").assertDoesNotExist()
+        rule.onNodeWithText("오늘의 패턴").assertDoesNotExist()
 
         pressBack()
 
-        rule.onNodeWithTag("exam-start").assertIsDisplayed()
+        waitForText("오늘의 패턴")
     }
 
     @Test
-    fun `네 탭을 차례로 누르면 탭마다 제 화면이 보인다`() {
-        start(AppRoute.ExamTab)
+    fun `세 탭을 차례로 누르면 탭마다 제 화면이 보인다`() {
+        start(AppRoute.TalkTab)
 
-        rule.onNodeWithText("연습").performClick()
-        // 탭 맨 위에 말하기 연습 카드와 오늘 복습 카드가 있어 Play 는 스크롤 아래에 있다(F16.1).
-        rule.onNodeWithText("Play").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("기록").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("아직 기록이 없습니다", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("실수").performClick()
+        waitForText("아직 새 실수가 없어요")
         rule.onNodeWithText("설정").performClick()
         rule.onNodeWithText("분석 모델").assertIsDisplayed()
-        rule.onNodeWithText("모의고사").performClick()
-        rule.onNodeWithTag("exam-start").assertIsDisplayed()
+        rule.onNodeWithText("대화").performClick()
+        waitForText("오늘의 패턴")
+    }
+
+    @Test
+    fun `F24_2 설정 맨 위 내 원어민 줄을 누르면 내 원어민 화면이 열리고 뒤로가기로 설정에 돌아온다`() {
+        start(AppRoute.TalkTab, AppRoute.Settings)
+
+        rule.onNodeWithTag("settings-partner").performClick()
+        waitForText("원어민에게 바라는 점")
+        pressBack()
+
+        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+    }
+
+    @Test
+    fun `F24_2 설정에 말하기 연습 묶음과 복습 묶음이 없다`() {
+        start(AppRoute.TalkTab, AppRoute.Settings)
+
+        rule.onNodeWithTag("settings-review-reminder").assertDoesNotExist()
     }
 
     @Test
@@ -114,9 +133,9 @@ class AppShellTest {
         rule.onNodeWithText("Play").performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("한 문항 연습")).fetchSemanticsNodes().isNotEmpty() }
 
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
         pressBack()
-        rule.onNodeWithText("기록").assertIsDisplayed()
+        rule.onNodeWithText("실수").assertIsDisplayed()
     }
 
     @Test
@@ -126,7 +145,7 @@ class AppShellTest {
         rule.onNodeWithTag("exam-start").performClick()
         waitForExam()
 
-        rule.onNodeWithText("기록").assertDoesNotExist()
+        rule.onNodeWithText("실수").assertDoesNotExist()
         rule.onNodeWithContentDescription("나가기").assertIsDisplayed()
     }
 
@@ -179,15 +198,15 @@ class AppShellTest {
     }
 
     @Test
-    fun `F17_7 표현 탭에서 시작한 연습의 정리 화면에서 다 봤어요를 누르면 연습 탭으로 가고 뒤로가기로 모의고사 탭에 돌아온다`() {
-        start(AppRoute.ExamTab, AppRoute.ExpressionsTab, AppRoute.SpeakingSummary("p"))
+    fun `F17_7 표현 탭에서 시작한 연습의 정리 화면에서 다 봤어요를 누르면 연습 탭으로 가고 뒤로가기로 대화 탭에 돌아온다`() {
+        start(AppRoute.TalkTab, AppRoute.ExpressionsTab, AppRoute.SpeakingSummary("p"))
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("다 봤어요")).fetchSemanticsNodes().isNotEmpty() }
 
         rule.onNodeWithText("다 봤어요").performClick()
 
         rule.onNodeWithText("Play").performScrollTo().assertIsDisplayed()
         pressBack()
-        rule.onNodeWithTag("exam-start").assertIsDisplayed()
+        waitForText("오늘의 패턴")
     }
 
     @Test

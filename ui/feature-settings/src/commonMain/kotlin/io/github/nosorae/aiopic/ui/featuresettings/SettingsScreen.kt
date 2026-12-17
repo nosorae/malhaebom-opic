@@ -76,6 +76,7 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     onOpenSurvey: () -> Unit = {},
     onOpenDeveloperTools: (() -> Unit)? = null,
+    onOpenPartner: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(SettingsIntent.Reload) }
@@ -91,12 +92,14 @@ fun SettingsRoute(
         modifier = modifier,
         onOpenSurvey = onOpenSurvey,
         onOpenDeveloperTools = onOpenDeveloperTools,
+        onOpenPartner = onOpenPartner,
     )
 }
 
 /**
  * 상태만 받아 그리는 안쪽 겹. 미리보기와 스크린샷 테스트가 이 함수를 쓴다.
  * [onOpenDeveloperTools] 는 디버그 빌드에서만 앱이 넘긴다. null 이면 "개발자 도구" 줄이 없다.
+ * [onOpenPartner] 를 넘기면 맨 위에 "내 원어민" 줄이 생긴다(F24.2). 말하기 연습과 복습 묶음은 탭에서 빠져 두지 않는다(ADR 0052).
  */
 @Composable
 fun SettingsScreen(
@@ -110,9 +113,20 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenSurvey: () -> Unit = {},
     onOpenDeveloperTools: (() -> Unit)? = null,
+    onOpenPartner: (() -> Unit)? = null,
 ) {
     MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.settings_title)) }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = MontageSpacing.spacing16)) {
+            // 원어민 대화 설정이 맨 위다(F24.2). 앱이 넘길 때만 줄이 있다.
+            onOpenPartner?.let {
+                MontageListCell(
+                    title = stringResource(Res.string.settings_partner),
+                    caption = stringResource(Res.string.settings_partner_caption),
+                    chevron = true,
+                    onClick = it,
+                    modifier = Modifier.testTag("settings-partner"),
+                )
+            }
             SectionLabel(Res.string.settings_model_section)
             state.fellBackFrom?.let { removed ->
                 Notice(stringResource(Res.string.settings_model_fell_back, removed, state.selectedModel?.displayName.orEmpty()))
@@ -199,9 +213,6 @@ fun SettingsScreen(
             )
             state.questionImport?.let { QuestionImportNotice(it) }
 
-            SpeakingSection(state.speaking, onIntent)
-            ReviewSection(state.speaking, onIntent)
-
             SectionLabel(Res.string.settings_target_grade_section)
             TargetGradeChips(
                 grades = state.targetGrades,
@@ -278,144 +289,6 @@ fun SettingsScreen(
             onCancel = { onIntent(SettingsIntent.CancelConsentRevoke) },
         )
     }
-}
-
-/** 말하기 연습 묶음(F19.1). 시작 시트의 처음 값과 연습 중 코치의 말 끝 판정, 끊기, 문법 짚기, 말로 복습을 정한다. */
-@Composable
-private fun SpeakingSection(prefs: SpeakingPrefs, onIntent: (SettingsIntent) -> Unit) {
-    Column {
-        SectionLabel(Res.string.settings_speaking_section)
-        Choices(
-            title = stringResource(Res.string.settings_speaking_minutes),
-            options = PRACTICE_MINUTES,
-            selected = prefs.minutes,
-            label = { stringResource(Res.string.settings_speaking_minutes_value, it) },
-            onSelect = { onIntent(SettingsIntent.SetPracticeMinutes(it)) },
-        )
-        Choices(
-            title = stringResource(Res.string.settings_speaking_end_wait),
-            options = EndWait.entries,
-            selected = prefs.endWait,
-            label = { stringResource(endWaitLabel(it)) },
-            onSelect = { onIntent(SettingsIntent.SetEndWait(it)) },
-            caption = stringResource(Res.string.settings_speaking_end_wait_caption),
-        )
-        Toggle(Res.string.settings_speaking_barge_in, Res.string.settings_speaking_barge_in_caption, prefs.bargeIn, onChange = { onIntent(SettingsIntent.SetBargeIn(it)) })
-        Choices(
-            title = stringResource(Res.string.settings_speaking_grammar),
-            options = listOf(false, true),
-            selected = prefs.grammarNudge,
-            label = { stringResource(if (it) Res.string.settings_speaking_grammar_once else Res.string.settings_speaking_grammar_off) },
-            onSelect = { onIntent(SettingsIntent.SetGrammarNudge(it)) },
-            caption = stringResource(Res.string.settings_speaking_grammar_caption),
-        )
-        Toggle(Res.string.settings_speaking_oral_review, Res.string.settings_speaking_oral_review_caption, prefs.oralReview, onChange = { onIntent(SettingsIntent.SetOralReview(it)) })
-    }
-}
-
-/** 복습 묶음(F19.1, F19.2). 알림이 꺼져 있으면 알림 시각을 흐리게 두고 누를 수 없다. */
-@Composable
-private fun ReviewSection(prefs: SpeakingPrefs, onIntent: (SettingsIntent) -> Unit) {
-    Column {
-        SectionLabel(Res.string.settings_review_section)
-        Choices(
-            title = stringResource(Res.string.settings_review_amount),
-            options = ReviewAmount.entries,
-            selected = prefs.amount,
-            label = { stringResource(amountLabel(it)) },
-            onSelect = { onIntent(SettingsIntent.SetReviewAmount(it)) },
-            caption = stringResource(Res.string.settings_review_amount_caption),
-        )
-        Toggle(
-            Res.string.settings_review_reminder,
-            Res.string.settings_review_reminder_caption,
-            prefs.reminderOn,
-            onChange = { onIntent(SettingsIntent.SetReviewReminder(it)) },
-            modifier = Modifier.testTag("settings-review-reminder"),
-        )
-        var picking by rememberSaveable { mutableStateOf(false) }
-        MontageListCell(
-            title = stringResource(Res.string.settings_review_reminder_time),
-            caption = clockLabel(prefs.reminderAt),
-            enabled = prefs.reminderOn,
-            chevron = true,
-            onClick = { picking = true },
-            modifier = Modifier.testTag("settings-review-reminder-time"),
-        )
-        if (picking) {
-            ReminderTimeSheet(
-                prefs.reminderAt,
-                onDismiss = { picking = false },
-                onSave = {
-                    picking = false
-                    onIntent(SettingsIntent.SetReminderTime(it))
-                },
-            )
-        }
-    }
-}
-
-/** 시각 고르기. 시계 판 고르기는 두 플랫폼 모두 Material 3 시계를 쓰고, 저장을 눌러야 바뀐다. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ReminderTimeSheet(initial: LocalTime, onDismiss: () -> Unit, onSave: (LocalTime) -> Unit, modifier: Modifier = Modifier) {
-    val picker = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = false)
-    MontageBottomSheet(onDismissRequest = onDismiss) { close ->
-        Column(
-            modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20).padding(bottom = MontageSpacing.spacing24),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
-        ) {
-            Text(stringResource(Res.string.settings_review_reminder_time), style = MontageTheme.typography.heading2.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
-            TimePicker(picker)
-            MontageButton(
-                text = stringResource(Res.string.settings_review_reminder_time_save),
-                onClick = { close { onSave(LocalTime(picker.hour, picker.minute)) } },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-/** 제목 아래 칩으로 하나를 고르는 줄. 고를 값이 서너 개라 목록 행보다 한눈에 보인다. */
-@Composable
-private fun <T> Choices(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, caption: String? = null) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
-    ) {
-        Text(title, style = MontageTheme.typography.body2.medium, color = MontageTheme.colors.foregroundNeutralPrimary)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-            options.forEach { MontageChip(text = label(it), onClick = { onSelect(it) }, active = it == selected, variant = MontageChipVariant.Outlined) }
-        }
-        caption?.let { Text(it, style = MontageTheme.typography.label2.regular, color = MontageTheme.colors.foregroundNeutralTertiary) }
-    }
-}
-
-@Composable
-private fun Toggle(title: StringResource, caption: StringResource, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    MontageListCell(title = stringResource(title), caption = stringResource(caption), onClick = { onChange(!checked) }, modifier = modifier) {
-        MontageCheckbox(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun clockLabel(time: LocalTime): String {
-    val hour = (time.hour + 11) % 12 + 1
-    val minute = time.minute.toString().padStart(2, '0')
-    return stringResource(if (time.hour < 12) Res.string.settings_time_am else Res.string.settings_time_pm, hour, minute)
-}
-
-private fun endWaitLabel(wait: EndWait) = when (wait) {
-    EndWait.Short -> Res.string.settings_speaking_end_wait_short
-    EndWait.Normal -> Res.string.settings_speaking_end_wait_normal
-    EndWait.Long -> Res.string.settings_speaking_end_wait_long
-}
-
-private fun amountLabel(amount: ReviewAmount) = when (amount) {
-    ReviewAmount.Less -> Res.string.settings_review_amount_less
-    ReviewAmount.Normal -> Res.string.settings_review_amount_normal
-    ReviewAmount.More -> Res.string.settings_review_amount_more
 }
 
 /** 서버가 없어 방침 문서는 저장소에 둔다. 스토어 등록 화면에도 같은 주소를 넣는다. */
@@ -546,10 +419,6 @@ internal object SettingsSamples {
     /** 기기 음성을 골랐는데 고품질 기기 음성이 없다. */
     val deviceVoice = default.copy(naturalVoiceOn = false, highQualityDeviceVoice = false)
 
-    /** 말하기 연습과 복습 설정을 처음 값에서 모두 바꾸고 복습 알림을 켰다(F19.1, F19.2). */
-    val speakingSet = default.copy(
-        speaking = SpeakingPrefs(minutes = 30, endWait = EndWait.Long, bargeIn = false, grammarNudge = true, oralReview = false, amount = ReviewAmount.More, reminderOn = true, reminderAt = LocalTime(7, 30)),
-    )
     val imported = default.copy(answerTimerOn = true, importedQuestionCount = 12, questionImport = QuestionImportResult.Imported(12))
 }
 

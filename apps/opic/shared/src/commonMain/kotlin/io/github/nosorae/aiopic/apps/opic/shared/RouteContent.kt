@@ -37,6 +37,11 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCardsRoute
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingRoute
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingStartRoute
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryRoute
+import io.github.nosorae.aiopic.ui.featuretalk.MistakesRoute
+import io.github.nosorae.aiopic.ui.featuretalk.PartnerRoute
+import io.github.nosorae.aiopic.ui.featuretalk.PlaceholderAvatar
+import io.github.nosorae.aiopic.ui.featuretalk.TalkRoute
+import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryRoute
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -100,6 +105,26 @@ internal fun RouteContent(
     }
     val openSpeakingSheet = { speakingSheet = "speaking-start-${newId()}" }
     when (route) {
+        // ponytail: 캐릭터 렌더러(ADR 0050)가 아직 없어 빈 자리를 넘긴다. 렌더러 노드가 이 람다만 바꾼다.
+        AppRoute.TalkTab -> TalkRoute(
+            viewModel = viewModel { graph.talkViewModel },
+            avatar = PlaceholderAvatar,
+            onOpenKeySettings = { onOpen(AppRoute.KeyEntry(KeyProvider.Gemini.id)) },
+            // 정리 화면은 대화 탭 위에 쌓는다. 뒤로가기나 "다 봤어요" 로 대화 탭에 돌아온다(F25.3).
+            onFinish = { onOpen(AppRoute.TalkSummary(it)) },
+            modifier = modifier,
+        )
+
+        is AppRoute.TalkSummary -> TalkSummaryRoute(
+            viewModel = viewModel(key = route.toString()) { graph.talkSummaryViewModelFactory.create(route.talkId) },
+            onDone = onBack,
+            modifier = modifier,
+        )
+
+        AppRoute.MistakesTab -> MistakesRoute(viewModel = viewModel { graph.mistakesViewModel }, modifier = modifier)
+
+        AppRoute.Partner -> PartnerRoute(viewModel = viewModel { graph.partnerViewModel }, modifier = modifier)
+
         AppRoute.ExamTab -> HomeRoute(
             viewModel = viewModel { graph.homeViewModel },
             // 이어 보기는 진행 중인 회차 id 를 넘기고, 시작은 null 이라 새 회차를 연다(F3).
@@ -179,6 +204,7 @@ internal fun RouteContent(
             onOpenSurvey = { onOpen(AppRoute.Survey) },
             // 실제 디버깅 도구는 디버그 빌드에만 실린다. 릴리스의 빈 모듈은 installed 가 늘 false 라 줄이 없다.
             onOpenDeveloperTools = if (DebugTools.installed) DebugTools::open else null,
+            onOpenPartner = { onOpen(AppRoute.Partner) },
         )
 
         AppRoute.Survey -> SurveyRoute(viewModel = viewModel { graph.surveyViewModel }, onDone = onBack, modifier = modifier)
