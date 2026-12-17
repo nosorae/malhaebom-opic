@@ -27,7 +27,11 @@ internal class Mfcc(
     private val filters: Array<FloatArray> = melFilters()
 
     /** [samples] 의 [from] 부터 [windowSize] 개를 잰다. 반환값의 앞 [coefficients] 개가 MFCC 다. */
-    fun analyze(samples: FloatArray, from: Int, out: FloatArray): Float {
+    fun analyze(
+        samples: FloatArray,
+        from: Int,
+        out: FloatArray,
+    ): Float {
         var sum = 0f
         var prev = if (from > 0) samples[from - 1] else 0f
         for (i in 0 until windowSize) {
@@ -57,15 +61,19 @@ internal class Mfcc(
 
     private fun melFilters(): Array<FloatArray> {
         fun toMel(f: Double) = 2595 * log10(1 + f / 700)
+
         fun fromMel(m: Double) = 700 * (10.0.pow(m / 2595) - 1)
         val low = toMel(80.0)
         val high = toMel(8_000.0)
-        val bins = IntArray(melBands + 2) {
-            (fromMel(low + (high - low) * it / (melBands + 1)) * windowSize / sampleRate).toInt()
-        }
+        val bins =
+            IntArray(melBands + 2) {
+                (fromMel(low + (high - low) * it / (melBands + 1)) * windowSize / sampleRate).toInt()
+            }
         return Array(melBands) { b ->
             FloatArray(windowSize / 2 + 1) { k ->
-                val l = bins[b]; val c = bins[b + 1]; val r = bins[b + 2]
+                val l = bins[b]
+                val c = bins[b + 1]
+                val r = bins[b + 2]
                 when {
                     k in l until c -> (k - l).toFloat() / max(c - l, 1)
                     k in c..r -> (r - k).toFloat() / max(r - c, 1)
@@ -77,33 +85,49 @@ internal class Mfcc(
 }
 
 /** 제자리 radix-2 FFT. 길이는 2의 거듭제곱이어야 한다. */
-internal fun fft(re: FloatArray, im: FloatArray) {
+internal fun fft(
+    re: FloatArray,
+    im: FloatArray,
+) {
     val n = re.size
     var j = 0
     for (i in 1 until n) {
         var bit = n shr 1
-        while (j and bit != 0) { j = j xor bit; bit = bit shr 1 }
+        while (j and bit != 0) {
+            j = j xor bit
+            bit = bit shr 1
+        }
         j = j xor bit
         if (i < j) {
-            var t = re[i]; re[i] = re[j]; re[j] = t
-            t = im[i]; im[i] = im[j]; im[j] = t
+            var t = re[i]
+            re[i] = re[j]
+            re[j] = t
+            t = im[i]
+            im[i] = im[j]
+            im[j] = t
         }
     }
     var len = 2
     while (len <= n) {
         val ang = -2 * PI / len
-        val wr = cos(ang).toFloat(); val wi = sin(ang).toFloat()
+        val wr = cos(ang).toFloat()
+        val wi = sin(ang).toFloat()
         var i = 0
         while (i < n) {
-            var cr = 1f; var ci = 0f
+            var cr = 1f
+            var ci = 0f
             for (k in 0 until len / 2) {
-                val a = i + k; val b = a + len / 2
+                val a = i + k
+                val b = a + len / 2
                 val tr = re[b] * cr - im[b] * ci
                 val ti = re[b] * ci + im[b] * cr
-                re[b] = re[a] - tr; im[b] = im[a] - ti
-                re[a] += tr; im[a] += ti
+                re[b] = re[a] - tr
+                im[b] = im[a] - ti
+                re[a] += tr
+                im[a] += ti
                 val ncr = cr * wr - ci * wi
-                ci = cr * wi + ci * wr; cr = ncr
+                ci = cr * wi + ci * wr
+                cr = ncr
             }
             i += len
         }
@@ -111,8 +135,14 @@ internal fun fft(re: FloatArray, im: FloatArray) {
     }
 }
 
-internal fun distance(a: FloatArray, b: FloatArray): Float {
+internal fun distance(
+    a: FloatArray,
+    b: FloatArray,
+): Float {
     var s = 0f
-    for (i in a.indices) { val d = a[i] - b[i]; s += d * d }
+    for (i in a.indices) {
+        val d = a[i] - b[i]
+        s += d * d
+    }
     return sqrt(s)
 }

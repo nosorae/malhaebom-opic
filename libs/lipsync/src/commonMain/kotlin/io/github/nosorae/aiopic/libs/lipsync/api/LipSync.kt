@@ -15,9 +15,19 @@ public data class Mouth(
     public val oh: Float = 0f,
 ) {
     public val open: Float get() = aa + ih + ou + ee + oh
-    public operator fun get(v: Vowel): Float = when (v) { Vowel.Aa -> aa; Vowel.Ih -> ih; Vowel.Ou -> ou; Vowel.Ee -> ee; Vowel.Oh -> oh }
+
+    public operator fun get(v: Vowel): Float =
+        when (v) {
+            Vowel.Aa -> aa
+            Vowel.Ih -> ih
+            Vowel.Ou -> ou
+            Vowel.Ee -> ee
+            Vowel.Oh -> oh
+        }
+
     public companion object {
         public val Closed: Mouth = Mouth()
+
         internal fun of(w: FloatArray): Mouth = Mouth(w[0], w[1], w[2], w[3], w[4])
     }
 }
@@ -26,7 +36,9 @@ public data class Mouth(
  * 고른 원어민 목소리로 미리 뽑은 모음별 MFCC 평균. 목소리가 하나로 고정이라 기준값 몇 개로 충분하다.
  * 모음마다 여러 개를 두면 같은 모음의 높낮이 차이를 받아 준다.
  */
-public class VowelProfile(public val templates: Map<Vowel, List<FloatArray>>)
+public class VowelProfile(
+    public val templates: Map<Vowel, List<FloatArray>>,
+)
 
 /**
  * 재생할 PCM 을 받아 입 모양 시간표를 만든다. 재생보다 먼저 분석해 두고, 그리는 쪽이 재생 위치로 [mouthAt] 을 묻는다.
@@ -59,9 +71,10 @@ public class LipSync(
 
     /** 재생 대기열에 넣는 것과 같은 16bit 리틀 엔디언 모노 PCM 을 넣는다. */
     public fun push(pcm: ByteArray) {
-        val add = FloatArray(pcm.size / 2) {
-            ((pcm[2 * it].toInt() and 0xFF) or (pcm[2 * it + 1].toInt() shl 8)).toShort() / 32768f
-        }
+        val add =
+            FloatArray(pcm.size / 2) {
+                ((pcm[2 * it].toInt() and 0xFF) or (pcm[2 * it + 1].toInt() shl 8)).toShort() / 32768f
+            }
         push(add)
     }
 
@@ -75,14 +88,21 @@ public class LipSync(
             nextFrame += hop
         }
         val drop = (nextFrame - bufStart).toInt().coerceAtMost(buf.size)
-        if (drop > 0) { buf = buf.copyOfRange(drop, buf.size); bufStart += drop }
+        if (drop > 0) {
+            buf = buf.copyOfRange(drop, buf.size)
+            bufStart += drop
+        }
         while (frames.size > 3000) frames.removeFirst()
     }
 
     /** 끼어들기로 재생을 버릴 때 같이 비운다. 입은 바로 닫힌다. */
     public fun flush(atSample: Long) {
-        buf = FloatArray(0); bufStart = atSample; nextFrame = atSample
-        frames.clear(); state = FloatArray(5); gateOpen = false
+        buf = FloatArray(0)
+        bufStart = atSample
+        nextFrame = atSample
+        frames.clear()
+        state = FloatArray(5)
+        gateOpen = false
     }
 
     /**
@@ -91,7 +111,10 @@ public class LipSync(
      */
     public fun mouthAt(sample: Long): Mouth {
         var best: Mouth = Mouth.Closed
-        for ((t, m) in frames) { if (t > sample) break; best = m }
+        for ((t, m) in frames) {
+            if (t > sample) break
+            best = m
+        }
         return best
     }
 
@@ -103,12 +126,18 @@ public class LipSync(
         return FloatArray(5) { e[it] / s }
     }
 
-    private fun shape(db: Float, c: FloatArray): Mouth {
+    private fun shape(
+        db: Float,
+        c: FloatArray,
+    ): Mouth {
         if (gateOpen) {
             if (db < gateDb - 6) quietFrames++ else quietFrames = 0
             // 70ms 넘게 조용하면 말이 끊긴 것이다. 짧은 끊김(ㅂ, ㅁ, ㅍ)은 아래 dip 처리로 한두 프레임만 닫는다.
             if (quietFrames >= 7) gateOpen = false
-        } else if (db >= gateDb) { gateOpen = true; quietFrames = 0 }
+        } else if (db >= gateDb) {
+            gateOpen = true
+            quietFrames = 0
+        }
 
         val target = FloatArray(5)
         if (gateOpen && db >= gateDb - 6) {
@@ -119,7 +148,14 @@ public class LipSync(
         val dt = hop.toFloat() / sampleRate
         for (i in 0..4) {
             // 말이 끊기면(게이트 닫힘) 빨리 다문다. 말하는 중에는 천천히 닫아 입이 떨지 않게 한다.
-            val tau = if (target[i] > state[i]) attack else if (gateOpen) release else attack
+            val tau =
+                if (target[i] > state[i]) {
+                    attack
+                } else if (gateOpen) {
+                    release
+                } else {
+                    attack
+                }
             state[i] += (target[i] - state[i]) * (1 - exp(-dt / tau))
         }
         val sum = state.sum()
@@ -134,17 +170,26 @@ public class LipSync(
 }
 
 /** 모음별 녹음(또는 합성)으로 기준값을 만든다. 앱에는 결과만 JSON 으로 넣는다. */
-public fun calibrate(clips: Map<Vowel, List<FloatArray>>, sampleRate: Int = 24_000): VowelProfile {
+public fun calibrate(
+    clips: Map<Vowel, List<FloatArray>>,
+    sampleRate: Int = 24_000,
+): VowelProfile {
     val m = Mfcc(sampleRate)
     val out = FloatArray(m.coefficients)
-    val t = clips.mapValues { (_, list) ->
-        list.map { s ->
-            val acc = FloatArray(m.coefficients); var n = 0
-            var i = 0
-            while (i + m.windowSize <= s.size) { m.analyze(s, i, out); for (k in acc.indices) acc[k] += out[k]; n++; i += sampleRate / 100 }
-            FloatArray(m.coefficients) { acc[it] / max(n, 1) }
+    val t =
+        clips.mapValues { (_, list) ->
+            list.map { s ->
+                val acc = FloatArray(m.coefficients)
+                var n = 0
+                var i = 0
+                while (i + m.windowSize <= s.size) {
+                    m.analyze(s, i, out)
+                    for (k in acc.indices) acc[k] += out[k]
+                    n++
+                    i += sampleRate / 100
+                }
+                FloatArray(m.coefficients) { acc[it] / max(n, 1) }
+            }
         }
-    }
     return VowelProfile(t)
 }
-
