@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -58,13 +59,13 @@ class AppShellTest {
         assertTrue(rule.activity.animationsOff())
     }
 
-    private fun waitForText(text: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForText(text: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasText(text, substring = true) or hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun `F24_1 앱을 켜면 대화 탭이 먼저 보이고 하단 탭은 대화 실수 설정 셋이다`() {
         rule.setContent { AppShell(graph) }
 
-        waitForText("오늘의 패턴")
+        waitForText("채팅만 보기")
         listOf("대화", "실수", "설정").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
     }
 
@@ -87,13 +88,13 @@ class AppShellTest {
     @Test
     fun `탭을 누르면 그 탭 화면으로 가고 뒤로가기로 대화 탭에 돌아온다`() {
         start(AppRoute.TalkTab)
-        waitForText("오늘의 패턴")
+        waitForText("채팅만 보기")
         rule.onNodeWithText("설정").performClick()
-        rule.onNodeWithText("오늘의 패턴").assertDoesNotExist()
+        rule.onNodeWithContentDescription("채팅만 보기").assertDoesNotExist()
 
         pressBack()
 
-        waitForText("오늘의 패턴")
+        waitForText("채팅만 보기")
     }
 
     @Test
@@ -105,7 +106,7 @@ class AppShellTest {
         rule.onNodeWithText("설정").performClick()
         rule.onNodeWithText("분석 모델").assertIsDisplayed()
         rule.onNodeWithText("대화").performClick()
-        waitForText("오늘의 패턴")
+        waitForText("채팅만 보기")
     }
 
     @Test
@@ -208,7 +209,7 @@ class AppShellTest {
 
         rule.onNodeWithText("Play").performScrollTo().assertIsDisplayed()
         pressBack()
-        waitForText("오늘의 패턴")
+        waitForText("채팅만 보기")
     }
 
     @Test

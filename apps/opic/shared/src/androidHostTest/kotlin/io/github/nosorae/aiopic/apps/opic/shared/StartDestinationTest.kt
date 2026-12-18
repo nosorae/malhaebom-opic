@@ -56,7 +56,7 @@ class StartDestinationTest {
 
         start(savedKey())
 
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("오늘의 패턴")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("캐릭터를 누르면 대화가 시작돼요")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("실수").assertIsDisplayed()
     }
 
@@ -66,7 +66,7 @@ class StartDestinationTest {
 
         rule.onNodeWithText("동의하고 계속하기").performClick()
 
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("오늘의 패턴")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("캐릭터를 누르면 대화가 시작돼요")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -84,7 +84,7 @@ class StartDestinationTest {
 
         assertTrue(startViewModel.uiState.value.keepSplash)
         rule.onNodeWithText("키 확인하고 저장").assertDoesNotExist()
-        rule.onNodeWithText("오늘의 패턴").assertDoesNotExist()
+        rule.onNodeWithText("캐릭터를 누르면 대화가 시작돼요").assertDoesNotExist()
 
         opened.complete(Unit)
         rule.waitForIdle()

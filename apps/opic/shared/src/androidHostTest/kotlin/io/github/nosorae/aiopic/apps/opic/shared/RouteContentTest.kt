@@ -1,6 +1,7 @@
 package io.github.nosorae.aiopic.apps.opic.shared
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -21,7 +22,7 @@ class RouteContentTest {
 
     /** 경로를 더하면 이 when 이 컴파일되지 않아 기대 문구를 함께 적게 된다. */
     private fun screenText(route: AppRoute): String = when (route) {
-        AppRoute.TalkTab -> "오늘의 패턴"
+        AppRoute.TalkTab -> "채팅만 보기"
         AppRoute.MistakesTab -> "아직 새 실수가 없어요"
         AppRoute.Partner -> "원어민에게 바라는 점"
         is AppRoute.TalkSummary -> "지운 대화예요"
@@ -51,7 +52,7 @@ class RouteContentTest {
         val graph = testAppGraph()
         rule.setContent { MontageTheme { RouteContent(route, graph, onOpen = {}, onExit = {}, onBack = {}, onRestart = {}) } }
 
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(screenText(route), substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(screenText(route), substring = true) or hasContentDescription(screenText(route))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun talkTab() = assertDraws(AppRoute.TalkTab)
