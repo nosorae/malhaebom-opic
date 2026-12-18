@@ -150,12 +150,12 @@
 
 ### 9.2 디자인 시스템
 
-SEED Design(Apache-2.0, 당근)의 토큰 값을 Compose 공통 코드로 옮겨 `ui/design` 에 둔다(ADR 0058). 컴포넌트 구조와 아이콘은 처음 옮긴 Montage(MIT, v4.0.0) 것을 쓴다(ADR 0018).
+SEED Design(Apache-2.0, 당근)의 토큰 구조와 크기 값에 애플 스타일 색과 IBM Plex Sans KR 을 얹어 `ui/design` 에 둔다(ADR 0058). 컴포넌트 구조와 아이콘은 처음 옮긴 Montage(MIT, v4.0.0) 것을 쓴다(ADR 0018).
 
-- 옮기는 것: SEED 의 중립, 위험, 경고, 성공, 정보 시맨틱 색, 글자 스케일 t1~t14, 버튼, 칩, 입력칸, 알림 대화상자의 크기와 모서리. Pretendard 글꼴 3종
+- 옮기는 것: SEED 의 시맨틱 색 이름, 글자 스케일 t1~t14, 버튼, 칩, 입력칸, 알림 대화상자의 크기와 모서리. 색 값은 iOS 시스템 색. IBM Plex Sans KR 글꼴 3종
 - 안 옮기는 것: 당근 로고, 상호, 캐릭터, 당근 주황. 원티드 로고, 워드마크, 로딩 애니메이션
-- 고지: SEED 의 NOTICE 와 Apache-2.0 전문, Montage MIT 전문, Pretendard SIL OFL 1.1 을 `THIRD_PARTY_LICENSES.md` 에, "디자인 시스템: SEED Design by 당근마켓 (Apache-2.0), Montage by Wantedlab (MIT)" 를 앱 정보 화면에
-- 강조색: brand 계열만 인디고로 둔다. 라이트 `#4F46E5`(버튼, 글자), 장식 `#7C7CF5`(그래프, 진행 막대. 글자 배경에는 쓰지 않는다), 다크 `#A5A0FF`(위 글자는 검정 계열). 값과 대비는 ADR 0058 에 있다
+- 고지: SEED 의 NOTICE 와 Apache-2.0 전문, Montage MIT 전문, IBM Plex Sans KR SIL OFL 1.1 을 `THIRD_PARTY_LICENSES.md` 에, "디자인 시스템: SEED Design by 당근마켓 (Apache-2.0), Montage by Wantedlab (MIT)" 를 앱 정보 화면에
+- 강조색: 애플 파랑. 버튼 면 `#0071E3`, 강조 글자 라이트 `#0066CC`, 다크 `#409CFF`, 장식 `#007AFF`(그래프, 진행 막대. 글자 배경에는 쓰지 않는다). 값과 대비는 ADR 0058 에 있다
 
 네이티브로 그리는 곳은 하단 탭(Android Material 3 Expressive NavigationBar 계열, iOS SwiftUI TabView 와 Liquid Glass)과 뒤로가기(Android 예측 뒤로가기, iOS 뒤로 버튼과 가장자리 스와이프)다. 이 두 곳은 사용자가 OS 마다 손에 익은 동작이라 플랫폼 것을 쓴다. 하위 화면의 탭 표시도 플랫폼을 따른다. Android 는 최상위 탭 화면(모의고사, 연습, 표현, 기록, 설정)에서만 탭을 보이고 하위 화면에서 숨기고, iOS 는 리포트 상세 같은 하위 화면에도 탭을 남긴다. 시험 진행과 녹음 화면은 두 플랫폼 모두 탭 없는 전체 화면이다. 이 차이는 앱 틀의 화면 경로 표 하나에 두고 화면 모듈은 모른다. 나머지 화면 안 요소는 모두 `ui/design` 으로 그린다. 공유 시트와 파일 고르기는 네이티브 후보로만 둔다.
 

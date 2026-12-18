@@ -5,8 +5,8 @@
 ## SEED Design (당근 디자인 시스템)
 
 - 출처: https://github.com/daangn/seed-design, 커밋 `dfbc15fc0de65eec48a7b4ad7435c10c106296e8` 의 `packages/rootage`
-- 쓴 것: 색(color.yaml)의 중립, 위험, 경고, 성공, 정보 시맨틱 색 값, 글자 스케일(font-size, line-height, font-weight), 버튼, 칩, 입력칸, 알림 대화상자의 크기와 모서리 값을 `ui/design` 으로 옮겼다
-- 바꾼 것: brand 계열 색은 SEED 의 당근 주황 대신 이 앱의 인디고로 바꿨다. 위험 글자색 라이트는 흰 바탕 대비를 맞추려고 한 단계 진한 값을 쓴다. 긴 본문용 줄 간격 스타일 하나를 더했다
+- 쓴 것: 색(color.yaml)의 시맨틱 색 이름과 역할, 글자 스케일(font-size, line-height, font-weight), 버튼, 칩, 입력칸, 알림 대화상자의 크기와 모서리 값을 `ui/design` 으로 옮겼다
+- 바꾼 것: 색 값은 SEED 값 대신 iOS 시스템 색(애플 스타일)을 쓴다. 당근 주황은 쓰지 않는다. 긴 본문용 줄 간격 스타일 하나를 더했다
 - 넣지 않은 것: 당근 로고, 상호, 캐릭터 같은 브랜드 리소스. 아래 NOTICE 대로 이 앱은 당근과 관련이 없다
 - 라이선스: Apache License 2.0. 원본 저장소의 NOTICE 와 LICENSE 전문은 다음과 같다
 
@@ -267,28 +267,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Pretendard
+## IBM Plex Sans KR
 
-- 출처: https://github.com/orioncactus/pretendard (릴리스 v1.3.9 의 `public/static` 에 있는 Pretendard Regular, Medium, Bold otf 파일. 앱이 한국어와 영어만 써서 일본어 글자가 든 Pretendard JP 대신 이 판을 쓴다)
+- 출처: npm 패키지 `@ibm/plex-sans-kr` 1.1.0 의 `fonts/complete/woff2/hinted` 에 있는 Regular, Medium, Bold. Compose 리소스가 woff2 를 읽지 못해 글리프와 이름은 그대로 두고 파일 형식만 ttf 로 바꿨다
 - 위치: `ui/design/src/commonMain/composeResources/font/`
 
 ```
-Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
-with Reserved Font Name 'Pretendard'.
-
-Copyright 2014-2021 Adobe (http://www.adobe.com/),
-with Reserved Font Name 'Source'.
-Source is a trademark of Adobe in the United States and/or other countries.
-
-Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter),
-with Reserved Font Name 'Inter'.
-
-Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS),
-with Reserved Font Name 'M PLUS 1'.
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------
