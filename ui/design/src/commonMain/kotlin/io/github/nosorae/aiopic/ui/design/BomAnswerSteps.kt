@@ -44,10 +44,10 @@ private val ICON = 20.dp
  */
 // ponytail: 단계 이름은 앱이 한국어 하나라 여기 둔다. 언어를 더하면 리소스로 옮긴다.
 @Composable
-fun MontageAnswerSteps(current: AnswerStep, withFeedback: Boolean, modifier: Modifier = Modifier) {
+fun BomAnswerSteps(current: AnswerStep, withFeedback: Boolean, modifier: Modifier = Modifier) {
     val steps = if (withFeedback) AnswerStep.entries else AnswerStep.entries - AnswerStep.Feedback
-    val reached by animateFloatAsState(current.ordinal.toFloat(), MontageMotion.spec(MontageMotion.LONG_MILLIS))
-    val colors = MontageTheme.colors
+    val reached by animateFloatAsState(current.ordinal.toFloat(), BomMotion.spec(BomMotion.LONG_MILLIS))
+    val colors = BomTheme.colors
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         steps.forEachIndexed { index, step ->
             // 선은 앞 절반, 원은 뒤 절반 동안 찬다.
@@ -67,7 +67,7 @@ fun MontageAnswerSteps(current: AnswerStep, withFeedback: Boolean, modifier: Mod
 
 @Composable
 private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: () -> Float) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     Column(
         modifier = Modifier.semantics(mergeDescendants = true) {
             when {
@@ -76,7 +76,7 @@ private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: 
             }
         },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing6),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing6),
     ) {
         val icon = painterResource(if (done) Res.drawable.icon_normal_check_thick else step.icon)
         Canvas(Modifier.size(NODE)) {
@@ -97,7 +97,7 @@ private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: 
         }
         Text(
             text = step.label,
-            style = if (isCurrent) MontageTheme.typography.label1.bold else MontageTheme.typography.label1.medium,
+            style = if (isCurrent) BomTheme.typography.label1.bold else BomTheme.typography.label1.medium,
             color = if (isCurrent) colors.foregroundNeutralPrimary else colors.foregroundNeutralSecondary,
         )
     }

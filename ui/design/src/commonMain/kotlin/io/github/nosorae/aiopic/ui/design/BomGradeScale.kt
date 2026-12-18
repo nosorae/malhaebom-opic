@@ -34,14 +34,14 @@ private const val SPARKS = 10
  * 같은 등급을 다시 보는 것은 상태가 바뀐 게 아니어서다. 키에는 무엇의 어떤 등급인지(회차 id 와 범위)를 넣는다.
  */
 @Composable
-fun MontageGradeScale(grades: List<String>, low: Int, high: Int, description: String, modifier: Modifier = Modifier, playOnceKey: String? = null) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    val reduceMotion = MontageMotion.reduceMotion
+fun BomGradeScale(grades: List<String>, low: Int, high: Int, description: String, modifier: Modifier = Modifier, playOnceKey: String? = null) {
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    val reduceMotion = BomMotion.reduceMotion
     val target = (low + high) / 2f
-    val slideSpec = MontageMotion.settle<Float>()
-    val burstSpec = MontageMotion.spec<Float>(MontageMotion.LONG_MILLIS)
-    val played = MontageMotion.played
+    val slideSpec = BomMotion.settle<Float>()
+    val burstSpec = BomMotion.spec<Float>(BomMotion.LONG_MILLIS)
+    val played = BomMotion.played
     val still = remember { reduceMotion || (playOnceKey != null && playOnceKey in played) }
     val orb = remember { Animatable(if (still) target else 0f) }
     val burst = remember { Animatable(if (still) 1f else 0f) }
@@ -82,7 +82,7 @@ fun MontageGradeScale(grades: List<String>, low: Int, high: Int, description: St
             val glow = core * 2.6f
             drawCircle(Brush.radialGradient(listOf(colors.brandDecoration.copy(alpha = 0.45f), colors.brandDecoration.copy(alpha = 0f)), Offset(center, y), glow), glow, Offset(center, y))
             drawCircle(colors.foregroundBrandPrimary, core, Offset(center, y))
-            drawCircle(MontagePalette.Common100.copy(alpha = 0.55f), core * 0.3f, Offset(center - core * 0.32f, y - core * 0.32f))
+            drawCircle(BomPalette.Common100.copy(alpha = 0.55f), core * 0.3f, Offset(center - core * 0.32f, y - core * 0.32f))
         }
         Row(Modifier.fillMaxWidth()) {
             grades.forEachIndexed { index, grade ->

@@ -19,12 +19,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
  * 목록 안에 두면 스크롤로 화면 밖에 나갔다 돌아올 때 다시 그려진다. 그때는 [playOnceKey] 를 줘서 한 번 그린 뒤에는 다 그려진 체크부터 보인다.
  */
 @Composable
-fun MontageCheckMark(modifier: Modifier = Modifier, playOnceKey: String? = null) {
-    val colors = MontageTheme.colors
-    val reduceMotion = MontageMotion.reduceMotion
-    val drawSpec = MontageMotion.spec<Float>(MontageMotion.LONG_MILLIS)
-    val rippleSpec = MontageMotion.spec<Float>(MontageMotion.LONG_MILLIS)
-    val played = MontageMotion.played
+fun BomCheckMark(modifier: Modifier = Modifier, playOnceKey: String? = null) {
+    val colors = BomTheme.colors
+    val reduceMotion = BomMotion.reduceMotion
+    val drawSpec = BomMotion.spec<Float>(BomMotion.LONG_MILLIS)
+    val rippleSpec = BomMotion.spec<Float>(BomMotion.LONG_MILLIS)
+    val played = BomMotion.played
     val still = remember { reduceMotion || (playOnceKey != null && playOnceKey in played) }
     val drawn = remember { Animatable(if (still) 1f else 0f) }
     val ripple = remember { Animatable(if (still) 1f else 0f) }

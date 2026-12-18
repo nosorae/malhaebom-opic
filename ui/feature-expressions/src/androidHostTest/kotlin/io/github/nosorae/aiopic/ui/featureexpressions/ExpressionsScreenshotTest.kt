@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,7 +52,7 @@ class ExpressionsScreenshotTest {
     /** 삭제 확인은 따로 뜨는 창이라 화면 전체를 찍는다. */
     @Test
     fun detailDelete() {
-        rule.setContent { MontageTheme(reduceMotion = true) { detail(ExpressionDetailSamples.detail.copy(confirmingDelete = true)) } }
+        rule.setContent { BomTheme(reduceMotion = true) { detail(ExpressionDetailSamples.detail.copy(confirmingDelete = true)) } }
         rule.onNodeWithText("이 표현을 지울까요?").assertExists()
         captureScreenRoboImage()
     }
@@ -100,5 +100,5 @@ class ExpressionsScreenshotTest {
     @Composable
     private fun review(state: ReviewUiState) = ReviewScreen(state, {}, {})
 
-    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { MontageTheme(darkTheme = dark, reduceMotion = true) { content() } }
+    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { BomTheme(darkTheme = dark, reduceMotion = true) { content() } }
 }

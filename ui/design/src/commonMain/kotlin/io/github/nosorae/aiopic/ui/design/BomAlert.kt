@@ -26,7 +26,7 @@ import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
  * 작게 시작해 한 번 살짝 지나쳤다 제 크기로 멈추며 떠서, 화면 위에 새 질문이 올라왔다는 것이 보인다. 동작 줄이기면 처음부터 제 크기다.
  */
 @Composable
-internal fun MontageAlert(
+internal fun BomAlert(
     message: String,
     confirm: String,
     onConfirm: () -> Unit,
@@ -37,11 +37,11 @@ internal fun MontageAlert(
     negative: Boolean = false,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
-        val reduceMotion = MontageMotion.reduceMotion
-        val spec = MontageMotion.settle<Float>()
+        val reduceMotion = BomMotion.reduceMotion
+        val spec = BomMotion.settle<Float>()
         val appear = remember { Animatable(if (reduceMotion) 1f else 0f) }
         LaunchedEffect(Unit) { appear.animateTo(1f, spec) }
-        MontageAlertContent(
+        BomAlertContent(
             message,
             confirm,
             onConfirm,
@@ -67,7 +67,7 @@ private const val APPEAR_FROM = 0.9f
  * 바깥을 누르거나 뒤로가기를 누르면 취소와 같다.
  */
 @Composable
-fun MontageConfirmDialog(
+fun BomConfirmDialog(
     title: String,
     message: String,
     confirm: String,
@@ -76,7 +76,7 @@ fun MontageConfirmDialog(
     onCancel: () -> Unit,
 ) {
     val haptics = LocalHaptics.current
-    MontageAlert(
+    BomAlert(
         message = message,
         confirm = confirm,
         onConfirm = {
@@ -94,21 +94,21 @@ fun MontageConfirmDialog(
  * 되돌릴 수 있는 일을 묻는 대화상자(동의 받기 등). 확인 버튼은 파랑이다. 바깥을 누르거나 뒤로가기를 누르면 취소와 같다.
  */
 @Composable
-fun MontageDialog(
+fun BomDialog(
     title: String,
     message: String,
     confirm: String,
     cancel: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-) = MontageAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel)
+) = BomAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel)
 
 /**
  * 대화상자 창 없이 내용만 그린다. 스크린샷과 미리보기가 쓴다.
  * 큰 모서리 카드에 굵은 제목과 회색 본문, 아래에 채운 버튼을 같은 너비로 나란히 둔다. 시스템 대화상자 모양을 쓰지 않아 Android 와 iOS 에서 같게 보인다.
  */
 @Composable
-internal fun MontageAlertContent(
+internal fun BomAlertContent(
     message: String,
     confirm: String,
     onConfirm: () -> Unit,
@@ -118,29 +118,29 @@ internal fun MontageAlertContent(
     onCancel: () -> Unit = {},
     negative: Boolean = false,
 ) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     Column(
         modifier
-            .clip(RoundedCornerShape(MontageRadius.radius24))
+            .clip(RoundedCornerShape(BomRadius.radius24))
             .background(colors.surfaceElevatedPrimary)
-            .padding(MontageSpacing.spacing24),
+            .padding(BomSpacing.spacing24),
     ) {
         if (title != null) {
             Text(title, style = typography.heading1.bold, color = colors.foregroundNeutralPrimary)
-            Spacer(Modifier.height(MontageSpacing.spacing8))
+            Spacer(Modifier.height(BomSpacing.spacing8))
         }
         Text(message, style = typography.body1.regular, color = colors.foregroundNeutralTertiary)
-        Spacer(Modifier.height(MontageSpacing.spacing24))
+        Spacer(Modifier.height(BomSpacing.spacing24))
         AlertButtons {
-            MontageButton(
+            BomButton(
                 text = confirm,
                 onClick = onConfirm,
                 modifier = Modifier.testTag("alert-confirm"),
-                type = if (negative) MontageButtonType.Negative else MontageButtonType.Primary,
+                type = if (negative) BomButtonType.Negative else BomButtonType.Primary,
             )
             if (cancel != null) {
-                MontageButton(cancel, onCancel, Modifier.testTag("alert-cancel"), type = MontageButtonType.Assistive)
+                BomButton(cancel, onCancel, Modifier.testTag("alert-cancel"), type = BomButtonType.Assistive)
             }
         }
     }
@@ -153,7 +153,7 @@ internal fun MontageAlertContent(
 @Composable
 private fun AlertButtons(content: @Composable () -> Unit) {
     Layout(content) { measurables, constraints ->
-        val gap = MontageSpacing.spacing8.roundToPx()
+        val gap = BomSpacing.spacing8.roundToPx()
         val width = constraints.maxWidth
         val cell = (width - gap * (measurables.size - 1)) / measurables.size
         val side = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= cell }

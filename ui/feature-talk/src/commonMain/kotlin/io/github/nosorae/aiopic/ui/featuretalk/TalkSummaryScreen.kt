@@ -21,14 +21,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.engine.talk.WrapStatus
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -46,14 +46,14 @@ fun TalkSummaryRoute(viewModel: TalkSummaryViewModel, onDone: () -> Unit, modifi
  */
 @Composable
 fun TalkSummaryScreen(state: TalkSummaryUiState, onIntent: (TalkSummaryIntent) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.summary_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.summary_title)) },
         bottomBar = {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.summary_done),
                 onClick = onDone,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
             )
         },
     ) {
@@ -63,9 +63,9 @@ fun TalkSummaryScreen(state: TalkSummaryUiState, onIntent: (TalkSummaryIntent) -
 
             state.loaded -> Text(
                 stringResource(Res.string.summary_gone),
-                style = MontageTheme.typography.body1.regular,
-                color = MontageTheme.colors.foregroundNeutralSecondary,
-                modifier = Modifier.padding(MontageSpacing.spacing20),
+                style = BomTheme.typography.body1.regular,
+                color = BomTheme.colors.foregroundNeutralSecondary,
+                modifier = Modifier.padding(BomSpacing.spacing20),
             )
         }
     }
@@ -73,11 +73,11 @@ fun TalkSummaryScreen(state: TalkSummaryUiState, onIntent: (TalkSummaryIntent) -
 
 @Composable
 private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
     ) {
         val seconds = talk.userTalk.inWholeSeconds
         Stat(stringResource(Res.string.summary_talk_time), stringResource(Res.string.summary_minutes, seconds / 60, seconds % 60))
@@ -88,13 +88,13 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
                 Stat(stringResource(Res.string.summary_new_facts), stringResource(Res.string.summary_count, talk.newFacts))
             }
 
-            WrapStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
+            WrapStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
                 Text(stringResource(Res.string.summary_failed), style = typography.body1.regular, color = colors.foregroundNeutralPrimary)
-                MontageButton(
+                BomButton(
                     text = stringResource(Res.string.summary_retry),
                     onClick = { onIntent(TalkSummaryIntent.Retry) },
-                    variant = MontageButtonVariant.Outlined,
-                    type = MontageButtonType.Assistive,
+                    variant = BomButtonVariant.Outlined,
+                    type = BomButtonType.Assistive,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -102,10 +102,10 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
             WrapStatus.Pending, WrapStatus.Running -> Column(
                 Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+                verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
             ) {
                 val writing = stringResource(Res.string.summary_writing)
-                MontageGatheringDots(writing)
+                BomGatheringDots(writing)
                 Text(writing, style = typography.body1.regular, color = colors.foregroundNeutralPrimary)
             }
         }
@@ -115,8 +115,8 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
 @Composable
 private fun Stat(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MontageTheme.typography.body1.medium, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = MontageTheme.typography.heading2.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+        Text(label, style = BomTheme.typography.body1.medium, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.weight(1f))
+        Text(value, style = BomTheme.typography.heading2.bold, color = BomTheme.colors.foregroundNeutralPrimary)
     }
 }
 
@@ -132,5 +132,5 @@ internal object TalkSummarySamples {
 @Preview
 @Composable
 private fun TalkSummaryScreenPreview() {
-    MontageTheme { TalkSummaryScreen(TalkSummarySamples.done, {}, {}) }
+    BomTheme { TalkSummaryScreen(TalkSummarySamples.done, {}, {}) }
 }

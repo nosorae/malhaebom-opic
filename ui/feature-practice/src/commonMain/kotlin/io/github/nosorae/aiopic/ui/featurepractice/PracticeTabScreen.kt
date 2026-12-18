@@ -20,12 +20,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.ui.design.AnswerStep
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageAnswerSteps
-import io.github.nosorae.aiopic.ui.design.MontagePlayButton
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomAnswerSteps
+import io.github.nosorae.aiopic.ui.design.BomPlayButton
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featurelive.CoachStartButton
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,21 +46,21 @@ fun PracticeTabRoute(viewModel: PracticeTabViewModel, onStart: () -> Unit, onOpe
 @Composable
 fun PracticeTabScreen(state: PracticeTabUiState, onStart: () -> Unit, onOpenCoach: () -> Unit, modifier: Modifier = Modifier, header: @Composable () -> Unit = {}) {
     val haptics = LocalHaptics.current
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.practice_tab_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.practice_tab_title)) }) {
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = MontageSpacing.spacing16),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing16),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
         ) {
             Box(Modifier.padding(horizontal = Gutter)) { header() }
-            MontageAnswerSteps(current = AnswerStep.Listen, withFeedback = true, modifier = Modifier.padding(horizontal = Gutter + MontageSpacing.spacing8))
+            BomAnswerSteps(current = AnswerStep.Listen, withFeedback = true, modifier = Modifier.padding(horizontal = Gutter + BomSpacing.spacing8))
             // 읽기 전에 "모든 유형" 을 보였다가 약한 유형으로 바꾸지 않는다.
             if (state.loaded) {
                 WhyThisQuestion(state.weakness)
                 CoachStartButton(onClick = onOpenCoach)
             }
-            Spacer(Modifier.height(MontageSpacing.spacing16))
-            MontagePlayButton(
+            Spacer(Modifier.height(BomSpacing.spacing16))
+            BomPlayButton(
                 text = stringResource(Res.string.practice_play),
                 busy = false,
                 onClick = {
@@ -70,8 +70,8 @@ fun PracticeTabScreen(state: PracticeTabUiState, onStart: () -> Unit, onOpenCoac
             )
             Text(
                 text = stringResource(Res.string.practice_hint),
-                style = MontageTheme.typography.body2.regular,
-                color = MontageTheme.colors.foregroundNeutralSecondary,
+                style = BomTheme.typography.body2.regular,
+                color = BomTheme.colors.foregroundNeutralSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Gutter),
             )
@@ -88,5 +88,5 @@ internal object PracticeTabSamples {
 @Preview
 @Composable
 private fun PracticeTabScreenPreview() {
-    MontageTheme { PracticeTabScreen(state = PracticeTabSamples.weak, onStart = {}, onOpenCoach = {}) }
+    BomTheme { PracticeTabScreen(state = PracticeTabSamples.weak, onStart = {}, onOpenCoach = {}) }
 }

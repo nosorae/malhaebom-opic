@@ -11,7 +11,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -85,7 +85,7 @@ class HistoryCelebrationTest {
     private fun show(state: HistoryUiState, dark: Boolean = false, reduceMotion: Boolean = false) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) {
+            BomTheme(darkTheme = dark, reduceMotion = reduceMotion) {
                 CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { HistoryScreen(state = state, onOpenSession = {}, onOpenAnswer = {}, onOpenCoach = {}, onIntent = { intents += it }) }
             }
         }

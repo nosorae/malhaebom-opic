@@ -18,14 +18,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.speaking.AudioRoute
-import io.github.nosorae.aiopic.ui.design.MontageBottomSheet
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomBottomSheet
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.rememberMicPermission
 import io.github.nosorae.aiopic.ui.design.rememberOpenAppSettings
 import io.github.nosorae.aiopic.ui.featurelive.usd
@@ -55,75 +55,75 @@ fun SpeakingStartRoute(viewModel: SpeakingStartViewModel, onStart: () -> Unit, o
 /** 연습 시작 시트(F16.2, F16.3). 시간, 소리 환경, 말로 하는 조작 안내, 대략 비용, 시작 버튼이다. */
 @Composable
 fun SpeakingStartSheet(state: SpeakingStartUiState, onIntent: (SpeakingStartIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
-    MontageBottomSheet(onDismissRequest = onDismiss) {
+    BomBottomSheet(onDismissRequest = onDismiss) {
         SpeakingStartContent(state, onIntent, onOpenKeySettings, onOpenSettings)
     }
 }
 
 @Composable
 private fun SpeakingStartContent(state: SpeakingStartUiState, onIntent: (SpeakingStartIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     // 큰 글자에서 안내가 길어져도 시작 버튼은 스크롤 밖 아래에 늘 보인다.
-    Column(Modifier.padding(horizontal = MontageSpacing.spacing20).padding(bottom = MontageSpacing.spacing16)) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.padding(horizontal = BomSpacing.spacing20).padding(bottom = BomSpacing.spacing16)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
             Text(stringResource(Res.string.start_title), style = typography.heading2.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
             Label(stringResource(Res.string.start_minutes))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                 PRACTICE_MINUTES.forEach { minutes ->
-                    MontageChip(stringResource(Res.string.start_minutes_value, minutes), onClick = { onIntent(SpeakingStartIntent.SelectMinutes(minutes)) }, active = minutes == state.minutes, variant = MontageChipVariant.Outlined)
+                    BomChip(stringResource(Res.string.start_minutes_value, minutes), onClick = { onIntent(SpeakingStartIntent.SelectMinutes(minutes)) }, active = minutes == state.minutes, variant = BomChipVariant.Outlined)
                 }
             }
             Label(stringResource(Res.string.start_route))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                 AudioRoute.entries.forEach { route ->
-                    MontageChip(stringResource(route.label), onClick = { onIntent(SpeakingStartIntent.SelectRoute(route)) }, active = route == state.route, variant = MontageChipVariant.Outlined)
+                    BomChip(stringResource(route.label), onClick = { onIntent(SpeakingStartIntent.SelectRoute(route)) }, active = route == state.route, variant = BomChipVariant.Outlined)
                 }
             }
             if (state.route == AudioRoute.Speaker) Body(stringResource(Res.string.start_speaker_hint))
-            Text(stringResource(Res.string.start_commands), style = typography.body2.regular, color = colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = MontageSpacing.spacing16))
-            Text(stringResource(Res.string.start_cost, usd(state.costUsd)), style = typography.body2.medium, color = colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = MontageSpacing.spacing8))
+            Text(stringResource(Res.string.start_commands), style = typography.body2.regular, color = colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = BomSpacing.spacing16))
+            Text(stringResource(Res.string.start_cost, usd(state.costUsd)), style = typography.body2.medium, color = colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = BomSpacing.spacing8))
             Body(stringResource(Res.string.start_cost_help))
-            if (!state.consented) Body(stringResource(Res.string.start_consent), Modifier.padding(top = MontageSpacing.spacing8))
-            if (state.micDenied) Body(stringResource(Res.string.start_mic_denied), Modifier.padding(top = MontageSpacing.spacing8))
-            if (!state.hasKey) Body(stringResource(Res.string.start_no_key), Modifier.padding(top = MontageSpacing.spacing8))
+            if (!state.consented) Body(stringResource(Res.string.start_consent), Modifier.padding(top = BomSpacing.spacing8))
+            if (state.micDenied) Body(stringResource(Res.string.start_mic_denied), Modifier.padding(top = BomSpacing.spacing8))
+            if (!state.hasKey) Body(stringResource(Res.string.start_no_key), Modifier.padding(top = BomSpacing.spacing8))
         }
         when {
-            !state.hasKey -> MontageButton(
+            !state.hasKey -> BomButton(
                 text = stringResource(Res.string.start_open_key),
                 onClick = onOpenKeySettings,
-                variant = MontageButtonVariant.Outlined,
-                size = MontageButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing16),
+                variant = BomButtonVariant.Outlined,
+                size = BomButtonSize.Medium,
+                modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing16),
             )
 
-            state.micDenied -> MontageButton(
+            state.micDenied -> BomButton(
                 text = stringResource(Res.string.start_open_settings),
                 onClick = onOpenSettings,
-                variant = MontageButtonVariant.Outlined,
-                size = MontageButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing16),
+                variant = BomButtonVariant.Outlined,
+                size = BomButtonSize.Medium,
+                modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing16),
             )
         }
         // 키가 없으면 흐리게 둔다(F16.3).
-        MontageButton(
+        BomButton(
             text = stringResource(if (state.consented) Res.string.start_button else Res.string.start_agree),
             onClick = { onIntent(SpeakingStartIntent.Start) },
             enabled = state.canStart,
             loading = state.starting,
-            modifier = Modifier.fillMaxWidth().padding(top = if (state.hasKey && !state.micDenied) MontageSpacing.spacing16 else MontageSpacing.spacing8),
+            modifier = Modifier.fillMaxWidth().padding(top = if (state.hasKey && !state.micDenied) BomSpacing.spacing16 else BomSpacing.spacing8),
         )
     }
 }
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = MontageTheme.typography.label1.bold, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(top = MontageSpacing.spacing16))
+    Text(text, style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(top = BomSpacing.spacing16))
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = modifier)
+    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = modifier)
 }
 
 private val AudioRoute.label
@@ -142,5 +142,5 @@ internal object SpeakingStartSamples {
 @Preview
 @Composable
 private fun SpeakingStartContentPreview() {
-    MontageTheme { SpeakingStartContent(SpeakingStartSamples.speaker, {}, {}, {}) }
+    BomTheme { SpeakingStartContent(SpeakingStartSamples.speaker, {}, {}, {}) }
 }

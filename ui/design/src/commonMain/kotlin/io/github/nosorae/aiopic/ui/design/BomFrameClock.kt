@@ -17,7 +17,7 @@ private const val MAX_STEP_SECONDS = 0.05f
 @Composable
 internal fun rememberFrameSeconds(): State<Float> {
     val seconds = remember { mutableFloatStateOf(0f) }
-    if (!MontageMotion.reduceMotion) {
+    if (!BomMotion.reduceMotion) {
         LaunchedEffect(Unit) {
             var last = withFrameNanos { it }
             while (true) {

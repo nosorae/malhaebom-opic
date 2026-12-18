@@ -27,16 +27,16 @@ import io.github.nosorae.aiopic.engine.question.model.SurveyQuestion
 import io.github.nosorae.aiopic.engine.question.model.TopicGroup
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageCheckMark
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageCountUp
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageMotion
-import io.github.nosorae.aiopic.ui.design.MontageProgressBar
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomCheckMark
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomCountUp
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomMotion
+import io.github.nosorae.aiopic.ui.design.BomProgressBar
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -46,9 +46,9 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun SurveyFlow(state: SurveyState, onChoose: (String) -> Unit, onToggle: (String) -> Unit, modifier: Modifier = Modifier) {
-    val slide = MontageMotion.spec<IntOffset>()
+    val slide = BomMotion.spec<IntOffset>()
     Column(modifier.fillMaxSize()) {
-        MontageProgressBar(state.progress, Modifier.testTag("survey-progress"))
+        BomProgressBar(state.progress, Modifier.testTag("survey-progress"))
         AnimatedContent(
             targetState = state.screen,
             transitionSpec = {
@@ -59,7 +59,7 @@ fun SurveyFlow(state: SurveyState, onChoose: (String) -> Unit, onToggle: (String
             label = "survey-screen",
         ) { screen ->
             val shown = state.copy(screen = screen)
-            val scrolling = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = MontageSpacing.spacing24)
+            val scrolling = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing24)
             shown.question?.let { QuestionScreen(it, shown.choices[it.id], onChoose, scrolling) }
             shown.group?.let { GroupScreen(shown, it, onToggle, scrolling) }
         }
@@ -79,17 +79,17 @@ fun SurveyButtons(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (state.screen > 0) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.survey_previous),
                 onClick = onPrevious,
-                type = MontageButtonType.Assistive,
+                type = BomButtonType.Assistive,
                 modifier = Modifier.weight(1f).testTag("survey-previous"),
             )
         }
         if (state.group != null) {
-            MontageButton(
+            BomButton(
                 text = if (state.isLast) submitText else stringResource(Res.string.survey_next),
                 onClick = if (state.isLast) onSubmit else onNext,
                 enabled = state.canNext,
@@ -103,11 +103,11 @@ fun SurveyButtons(
 @Composable
 private fun QuestionScreen(question: SurveyQuestion, chosen: String?, onChoose: (String) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHaptics.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
         Title(question.text)
         Column {
             question.options.forEachIndexed { index, option ->
-                MontageListCell(
+                BomListCell(
                     title = option.label,
                     selected = option.id == chosen,
                     onClick = {
@@ -124,16 +124,16 @@ private fun QuestionScreen(question: SurveyQuestion, chosen: String?, onChoose: 
 @Composable
 private fun GroupScreen(state: SurveyState, group: TopicGroup, onToggle: (String) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHaptics.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
         Title(group.title)
         Help(stringResource(Res.string.survey_group_help))
         FlowRow(
             modifier = Modifier.padding(horizontal = Gutter),
-            horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         ) {
             group.topics.forEach { topic ->
-                MontageChip(
+                BomChip(
                     text = topic.label,
                     onClick = {
                         haptics.play(HapticEffect.Selection)
@@ -156,7 +156,7 @@ private fun Needs(state: SurveyState, group: TopicGroup) {
     val inGroup = state.selectedIn(group)
     val total = state.topics.size
     val enough = total >= state.survey.minTopics
-    Column(Modifier.padding(vertical = MontageSpacing.spacing8)) {
+    Column(Modifier.padding(vertical = BomSpacing.spacing8)) {
         Need(stringResource(Res.string.survey_need_group, group.min), inGroup, inGroup >= group.min, "survey-group")
         Need(stringResource(Res.string.survey_need_total, state.survey.minTopics), total, enough, "survey-total")
         if (state.isLast && !enough) Help(stringResource(Res.string.survey_total_short))
@@ -166,23 +166,23 @@ private fun Needs(state: SurveyState, group: TopicGroup) {
 /** 조건 한 줄. 채우면 왼쪽에 체크가 그려지고 숫자가 강조색이 된다. 숫자에는 [tag] 를, 체크에는 `[tag]-met` 를 붙인다. */
 @Composable
 private fun Need(label: String, count: Int, met: Boolean, tag: String) {
-    val color = if (met) MontageTheme.colors.foregroundBrandPrimary else MontageTheme.colors.foregroundNeutralSecondary
+    val color = if (met) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralSecondary
     Row(
         modifier = Modifier.padding(horizontal = Gutter),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Box(Modifier.size(MontageSpacing.spacing32)) { if (met) MontageCheckMark(Modifier.fillMaxSize().testTag("$tag-met")) }
+        Box(Modifier.size(BomSpacing.spacing32)) { if (met) BomCheckMark(Modifier.fillMaxSize().testTag("$tag-met")) }
         Text(
             text = label,
-            style = MontageTheme.typography.body2.medium,
-            color = MontageTheme.colors.foregroundNeutralPrimary,
+            style = BomTheme.typography.body2.medium,
+            color = BomTheme.colors.foregroundNeutralPrimary,
             modifier = Modifier.weight(1f),
         )
-        Text(stringResource(Res.string.survey_need_now), style = MontageTheme.typography.body2.medium, color = color)
+        Text(stringResource(Res.string.survey_need_now), style = BomTheme.typography.body2.medium, color = color)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MontageCountUp(count, Modifier.testTag(tag), style = MontageTheme.typography.headline2.bold, color = color)
-            Text(stringResource(Res.string.survey_need_unit), style = MontageTheme.typography.body2.medium, color = color)
+            BomCountUp(count, Modifier.testTag(tag), style = BomTheme.typography.headline2.bold, color = color)
+            Text(stringResource(Res.string.survey_need_unit), style = BomTheme.typography.body2.medium, color = color)
         }
     }
 }
@@ -191,8 +191,8 @@ private fun Need(label: String, count: Int, met: Boolean, tag: String) {
 private fun Title(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.title3.bold,
-        color = MontageTheme.colors.foregroundNeutralPrimary,
+        style = BomTheme.typography.title3.bold,
+        color = BomTheme.colors.foregroundNeutralPrimary,
         modifier = Modifier.padding(horizontal = Gutter).semantics { heading() },
     )
 }
@@ -201,10 +201,10 @@ private fun Title(text: String) {
 private fun Help(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.body1.regular,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.body1.regular,
+        color = BomTheme.colors.foregroundNeutralSecondary,
         modifier = Modifier.padding(horizontal = Gutter),
     )
 }
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20

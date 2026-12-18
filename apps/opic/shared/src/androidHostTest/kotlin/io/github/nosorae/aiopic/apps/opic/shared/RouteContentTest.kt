@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -50,7 +50,7 @@ class RouteContentTest {
 
     private fun assertDraws(route: AppRoute) {
         val graph = testAppGraph()
-        rule.setContent { MontageTheme { RouteContent(route, graph, onOpen = {}, onExit = {}, onBack = {}, onRestart = {}) } }
+        rule.setContent { BomTheme { RouteContent(route, graph, onOpen = {}, onExit = {}, onBack = {}, onRestart = {}) } }
 
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(screenText(route), substring = true) or hasContentDescription(screenText(route))).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -112,7 +112,7 @@ class RouteContentTest {
         val opened = mutableListOf<AppRoute>()
         var backs = 0
         val graph = testAppGraph()
-        rule.setContent { MontageTheme { RouteContent(AppRoute.TalkSummary("t"), graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
+        rule.setContent { BomTheme { RouteContent(AppRoute.TalkSummary("t"), graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("다 봤어요")).fetchSemanticsNodes().isNotEmpty() }
 
         rule.onNodeWithText("다 봤어요").performClick()
@@ -125,7 +125,7 @@ class RouteContentTest {
         val opened = mutableListOf<AppRoute>()
         var backs = 0
         val graph = testAppGraph()
-        rule.setContent { MontageTheme { RouteContent(AppRoute.SpeakingSummary("p"), graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
+        rule.setContent { BomTheme { RouteContent(AppRoute.SpeakingSummary("p"), graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("다 봤어요")).fetchSemanticsNodes().isNotEmpty() }
 
         rule.onNodeWithText("다 봤어요").performClick()
@@ -139,7 +139,7 @@ class RouteContentTest {
         val opened = mutableListOf<AppRoute>()
         var backs = 0
         val graph = testAppGraph()
-        rule.setContent { MontageTheme { RouteContent(AppRoute.Speaking, graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
+        rule.setContent { BomTheme { RouteContent(AppRoute.Speaking, graph, onOpen = { opened += it }, onExit = {}, onBack = { backs++ }, onRestart = {}) } }
 
         // 도는 연습이 없으면 화면이 스스로 닫는다. 닫기 버튼과 같은 길이다.
         rule.waitUntil(5_000) { opened.isNotEmpty() }

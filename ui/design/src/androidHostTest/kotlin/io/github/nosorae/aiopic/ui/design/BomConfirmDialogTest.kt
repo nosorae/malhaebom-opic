@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 /** 공통 확인 대화상자가 살짝 커지며 나타나고(동작 줄이기면 바로), 확인에만 경고 진동을 내고, 취소와 확인이 각자의 콜백만 부르는지 본다. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-class MontageConfirmDialogTest {
+class BomConfirmDialogTest {
     @get:Rule val rule = createComposeRule()
 
     private val calls = mutableListOf<String>()
@@ -28,8 +28,8 @@ class MontageConfirmDialogTest {
 
     private fun show(reduceMotion: Boolean = false) = rule.setContent {
         CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-            MontageTheme(reduceMotion = reduceMotion) {
-                MontageConfirmDialog(
+            BomTheme(reduceMotion = reduceMotion) {
+                BomConfirmDialog(
                     title = "모의고사를 나갈까요?",
                     message = "진행은 저장됩니다.",
                     confirm = "나가기",

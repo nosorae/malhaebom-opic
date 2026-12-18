@@ -10,7 +10,7 @@ import io.github.nosorae.aiopic.engine.talk.TalkPhase
 import io.github.nosorae.aiopic.libs.lipsync.api.AvatarState
 import io.github.nosorae.aiopic.ui.avatar.AvatarDriver
 import io.github.nosorae.aiopic.ui.avatar.VrmAvatar
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import kotlinx.coroutines.launch
 
 /** 대화 탭 캐릭터 자리(F21.7). 앱 범위 대화의 재생 소리, 자막, 상태, 내 목소리 크기를 캐릭터에 잇는다. */
@@ -32,7 +32,7 @@ internal fun TalkCharacter(
             if (state != null) driver.onState(state.phase.avatar(), state.paused, current.playedSamples)
         }
     }
-    VrmAvatar(driver, { current?.playedSamples ?: 0L }, MontageTheme.colors.backgroundNeutralPrimary, modifier)
+    VrmAvatar(driver, { current?.playedSamples ?: 0L }, BomTheme.colors.backgroundNeutralPrimary, modifier)
 }
 
 private fun TalkPhase.avatar() = when (this) {

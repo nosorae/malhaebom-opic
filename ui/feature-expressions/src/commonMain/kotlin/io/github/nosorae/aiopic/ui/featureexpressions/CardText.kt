@@ -13,7 +13,7 @@ import androidx.compose.ui.text.withStyle
 import io.github.nosorae.aiopic.engine.review.CardKind
 import io.github.nosorae.aiopic.engine.review.ErrorType
 import io.github.nosorae.aiopic.engine.review.ExpressionCard
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,7 +48,7 @@ fun cardTag(card: ExpressionCard): String = when (card.kind) {
  */
 @Composable
 internal fun DiffText(card: ExpressionCard, better: Boolean, style: TextStyle, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     val ops = remember(card.said, card.better) { diffWords(card.said, card.better) }
     val text = buildAnnotatedString {
         ops.filter { if (better) it !is WordOp.Removed else it !is WordOp.Added }.forEachIndexed { index, op ->

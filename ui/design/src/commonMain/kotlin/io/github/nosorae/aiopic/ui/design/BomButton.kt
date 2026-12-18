@@ -42,13 +42,13 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-enum class MontageButtonVariant { Solid, Outlined, Text }
+enum class BomButtonVariant { Solid, Outlined, Text }
 
 /** Assistive 는 회색 보조 버튼, Negative 는 지우기처럼 되돌릴 수 없는 동작이다(Solid 만). */
-enum class MontageButtonType { Primary, Assistive, Negative }
+enum class BomButtonType { Primary, Assistive, Negative }
 
 /** Text 변형은 배경이 없어 Montage 가 높이를 따로 둔다([textMinHeight]). */
-enum class MontageButtonSize(
+enum class BomButtonSize(
     internal val minHeight: Dp,
     internal val textMinHeight: Dp,
     internal val horizontalPadding: Dp,
@@ -68,45 +68,45 @@ enum class MontageButtonSize(
  * [onLongClick] 을 주면 길게 누를 때 부른다. 화면 읽기 도구에는 길게 누르기 동작으로 읽힌다.
  */
 @Composable
-fun MontageButton(
+fun BomButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    variant: MontageButtonVariant = MontageButtonVariant.Solid,
-    type: MontageButtonType = MontageButtonType.Primary,
-    size: MontageButtonSize = MontageButtonSize.Large,
+    variant: BomButtonVariant = BomButtonVariant.Solid,
+    type: BomButtonType = BomButtonType.Primary,
+    size: BomButtonSize = BomButtonSize.Large,
     enabled: Boolean = true,
     leadingIcon: DrawableResource? = null,
     loading: Boolean = false,
     fill: (() -> Float)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     val content = buttonContentColor(variant, type, enabled)
     val background = when {
-        variant != MontageButtonVariant.Solid -> Color.Transparent
+        variant != BomButtonVariant.Solid -> Color.Transparent
         !enabled -> colors.surfaceDisablePrimary
-        type == MontageButtonType.Assistive -> colors.surfaceNeutralSecondary
-        type == MontageButtonType.Negative -> colors.foregroundNegativePrimary
+        type == BomButtonType.Assistive -> colors.surfaceNeutralSecondary
+        type == BomButtonType.Negative -> colors.foregroundNegativePrimary
         else -> colors.surfaceBrandPrimary
     }
-    val isText = variant == MontageButtonVariant.Text
+    val isText = variant == BomButtonVariant.Text
     val interaction = remember { MutableInteractionSource() }
     val press = rememberPressScale(interaction)
     val pop = rememberEnablePop(enabled)
     val shape = RoundedCornerShape(
         when (size) {
-            MontageButtonSize.Large -> if (isText) MontageRadius.radius10 else MontageRadius.radius14
-            MontageButtonSize.Medium -> if (isText) MontageRadius.radius8 else MontageRadius.radius12
-            MontageButtonSize.Small -> if (isText) MontageRadius.radius8 else MontageRadius.radius10
+            BomButtonSize.Large -> if (isText) BomRadius.radius10 else BomRadius.radius14
+            BomButtonSize.Medium -> if (isText) BomRadius.radius8 else BomRadius.radius12
+            BomButtonSize.Small -> if (isText) BomRadius.radius8 else BomRadius.radius10
         },
     )
     val textStyle = when {
-        isText && size == MontageButtonSize.Small -> typography.label1.bold
+        isText && size == BomButtonSize.Small -> typography.label1.bold
         isText -> typography.body1.bold
-        size == MontageButtonSize.Large -> typography.body2.bold
-        size == MontageButtonSize.Medium -> typography.label1.bold
+        size == BomButtonSize.Large -> typography.body2.bold
+        size == BomButtonSize.Medium -> typography.label1.bold
         else -> typography.caption1.bold
     }
     Row(
@@ -127,7 +127,7 @@ fun MontageButton(
                 },
             )
             .then(
-                if (variant == MontageButtonVariant.Outlined) {
+                if (variant == BomButtonVariant.Outlined) {
                     Modifier.border(BorderStroke(1.dp, colors.lineNeutralSecondary), shape)
                 } else {
                     Modifier
@@ -146,13 +146,13 @@ fun MontageButton(
             )
             .heightIn(min = if (isText) size.textMinHeight else size.minHeight)
             .padding(horizontal = if (isText) 7.dp else size.horizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Row(
                 modifier = if (loading) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
-                horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+                horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (leadingIcon != null) {
@@ -175,14 +175,14 @@ fun MontageButton(
 @Composable
 internal fun rememberPressScale(interaction: MutableInteractionSource): State<Float> {
     val pressed by interaction.collectIsPressedAsState()
-    return animateFloatAsState(if (pressed && !MontageMotion.reduceMotion) PRESSED_SCALE else 1f, MontageMotion.spec(MontageMotion.SHORT_MILLIS), label = "press")
+    return animateFloatAsState(if (pressed && !BomMotion.reduceMotion) PRESSED_SCALE else 1f, BomMotion.spec(BomMotion.SHORT_MILLIS), label = "press")
 }
 
 /** 꺼졌다 켜지는 순간 작게 줄었다가 스프링으로 한 번 지나쳐 제 크기로 돌아온다. */
 @Composable
 private fun rememberEnablePop(enabled: Boolean): State<Float> {
-    val reduceMotion = MontageMotion.reduceMotion
-    val spec = MontageMotion.settle<Float>()
+    val reduceMotion = BomMotion.reduceMotion
+    val spec = BomMotion.settle<Float>()
     val pop = remember { Animatable(1f) }
     val wasEnabled = remember { booleanArrayOf(enabled) }
     LaunchedEffect(enabled) {
@@ -199,22 +199,22 @@ private const val PRESSED_SCALE = 0.96f
 private const val POP_FROM = 0.92f
 
 @Composable
-private fun buttonContentColor(variant: MontageButtonVariant, type: MontageButtonType, enabled: Boolean): Color {
-    val colors = MontageTheme.colors
+private fun buttonContentColor(variant: BomButtonVariant, type: BomButtonType, enabled: Boolean): Color {
+    val colors = BomTheme.colors
     return when {
         !enabled -> colors.foregroundDisablePrimary
 
-        variant == MontageButtonVariant.Solid -> when (type) {
-            MontageButtonType.Primary -> colors.onBrand
-            MontageButtonType.Assistive -> colors.foregroundNeutralSecondary
-            MontageButtonType.Negative -> colors.onBrand
+        variant == BomButtonVariant.Solid -> when (type) {
+            BomButtonType.Primary -> colors.onBrand
+            BomButtonType.Assistive -> colors.foregroundNeutralSecondary
+            BomButtonType.Negative -> colors.onBrand
         }
 
-        variant == MontageButtonVariant.Outlined && type == MontageButtonType.Assistive -> colors.foregroundNeutralPrimary
+        variant == BomButtonVariant.Outlined && type == BomButtonType.Assistive -> colors.foregroundNeutralPrimary
 
-        variant == MontageButtonVariant.Text && type == MontageButtonType.Assistive -> colors.foregroundNeutralTertiary
+        variant == BomButtonVariant.Text && type == BomButtonType.Assistive -> colors.foregroundNeutralTertiary
 
-        type == MontageButtonType.Negative -> colors.foregroundNegativePrimary
+        type == BomButtonType.Negative -> colors.foregroundNegativePrimary
 
         else -> colors.foregroundBrandPrimary
     }

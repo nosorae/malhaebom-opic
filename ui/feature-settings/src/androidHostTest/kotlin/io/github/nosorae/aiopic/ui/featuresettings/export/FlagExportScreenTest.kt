@@ -9,7 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,7 +28,7 @@ class FlagExportScreenTest {
     @Test
     fun `동작 줄이기면 복사 완료 체크가 첫 프레임부터 다 그려져 있다`() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme(reduceMotion = true) { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
+        rule.setContent { BomTheme(reduceMotion = true) { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
         val first = rule.onRoot().captureToImage().asAndroidBitmap()
 
         rule.mainClock.advanceTimeBy(2_000)
@@ -39,7 +39,7 @@ class FlagExportScreenTest {
     @Test
     fun `복사하면 체크가 그려지는 동안 프레임이 바뀐다`() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
+        rule.setContent { BomTheme { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
         val first = rule.onRoot().captureToImage().asAndroidBitmap()
 
         rule.mainClock.advanceTimeBy(2_000)
@@ -51,7 +51,7 @@ class FlagExportScreenTest {
     fun `복사하면 체크와 함께 성공 진동을 낸다`() {
         val played = mutableListOf<HapticEffect>()
         rule.setContent {
-            MontageTheme { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
+            BomTheme { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) } }
         }
 
         rule.waitForIdle()

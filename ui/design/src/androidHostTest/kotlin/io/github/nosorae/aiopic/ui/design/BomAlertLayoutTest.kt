@@ -16,11 +16,11 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
-class MontageAlertLayoutTest {
+class BomAlertLayoutTest {
     @get:Rule val rule = createComposeRule()
 
     private fun show(cancel: String = "취소", confirm: String = "나가기") = rule.setContent {
-        MontageTheme { MontageAlertContent("본문", confirm, {}, title = "제목", cancel = cancel) }
+        BomTheme { BomAlertContent("본문", confirm, {}, title = "제목", cancel = cancel) }
     }
 
     private fun bounds(tag: String) = rule.onNodeWithTag(tag).getUnclippedBoundsInRoot()

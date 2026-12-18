@@ -13,11 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.nosorae.aiopic.ui.design.MontageConfirmDialog
-import io.github.nosorae.aiopic.ui.design.MontageIconButton
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomConfirmDialog
+import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.design.icon_normal_close
 import org.jetbrains.compose.resources.stringResource
 import io.github.nosorae.aiopic.ui.design.Res as DesignRes
@@ -47,7 +47,7 @@ fun SurveyScreen(state: SurveyUiState, onIntent: (SurveyIntent) -> Unit, onClose
     @OptIn(ExperimentalComposeUiApi::class)
     BackHandler(enabled = state.edited) { confirmingExit = true }
     if (confirmingExit) {
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.survey_exit_title),
             message = stringResource(Res.string.survey_exit_message),
             confirm = stringResource(Res.string.exam_exit),
@@ -59,11 +59,11 @@ fun SurveyScreen(state: SurveyUiState, onIntent: (SurveyIntent) -> Unit, onClose
             onCancel = { confirmingExit = false },
         )
     }
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
         topBar = {
-            MontageTopBar(title = stringResource(Res.string.exam_survey_title)) {
-                MontageIconButton(DesignRes.drawable.icon_normal_close, stringResource(Res.string.exam_exit), close, Modifier.testTag("survey-exit"))
+            BomTopBar(title = stringResource(Res.string.exam_survey_title)) {
+                BomIconButton(DesignRes.drawable.icon_normal_close, stringResource(Res.string.exam_exit), close, Modifier.testTag("survey-exit"))
             }
         },
         bottomBar = {
@@ -75,7 +75,7 @@ fun SurveyScreen(state: SurveyUiState, onIntent: (SurveyIntent) -> Unit, onClose
                     onPrevious = { onIntent(SurveyIntent.Previous) },
                     onNext = { onIntent(SurveyIntent.Next) },
                     onSubmit = { onIntent(SurveyIntent.Submit) },
-                    modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
+                    modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
                 )
             }
         },

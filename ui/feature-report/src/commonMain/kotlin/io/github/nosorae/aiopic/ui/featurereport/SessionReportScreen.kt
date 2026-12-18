@@ -26,17 +26,17 @@ import io.github.nosorae.aiopic.engine.answer.model.Answer
 import io.github.nosorae.aiopic.engine.answer.model.AnswerAnalysis
 import io.github.nosorae.aiopic.engine.answer.model.JobState
 import io.github.nosorae.aiopic.engine.session.model.SessionGrade
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageGradeScale
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageStepTrail
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomGradeScale
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomStepTrail
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.stringResource
 
 /** 등급 범위. 체크 결과가 한 등급으로 모이면 그 등급 하나만 쓴다(F5.3). */
@@ -59,7 +59,7 @@ fun SessionReportRoute(viewModel: SessionReportViewModel, onOpenAnswer: (answerI
  */
 @Composable
 fun SessionReportScreen(state: SessionReportUiState, onOpenAnswer: (answerId: String) -> Unit, onIntent: (SessionReportIntent) -> Unit, modifier: Modifier = Modifier) {
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.session_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.session_title)) }) {
         val report = state.report
         when {
             state.loading -> Unit
@@ -87,7 +87,7 @@ private fun SessionReportContent(report: SessionReport, gradeUp: Boolean, onOpen
             AnswerRow(number, answer, report.job(answer.id), report.names, broke = grade != null && number in grade.brokeAt, onClick = { onOpenAnswer(answer.id) })
         }
         items(report.unansweredCount) {
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.session_number, report.answers.size + it + 1),
                 caption = stringResource(if (report.abandoned) Res.string.session_unanswered else Res.string.session_time_short),
             )
@@ -98,9 +98,9 @@ private fun SessionReportContent(report: SessionReport, gradeUp: Boolean, onOpen
 @Composable
 private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
     val grade = report.session.grade
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    val scale = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8)
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    val scale = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8)
     // 이 화면을 보는 동안 등급이 나왔거나 앞 회차보다 오른 등급을 처음 볼 때만 축하한다. 이미 본 등급을 다시 여는 것은 상태가 바뀐 게 아니다.
     val waited = rememberSaveable { grade == null }
     Column {
@@ -108,7 +108,7 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
         val names = report.names.grades
         when {
             grade != null && grade.low in names && grade.high in names -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                MontageGradeScale(
+                BomGradeScale(
                     names,
                     names.indexOf(grade.low),
                     names.indexOf(grade.high),
@@ -117,8 +117,8 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
                     playOnceKey = "session-grade:${report.session.id}:${grade.range}",
                 )
                 if (waited || gradeUp) {
-                    MontageCelebration(
-                        MontageCelebrationSize.Large,
+                    BomCelebration(
+                        BomCelebrationSize.Large,
                         Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(CELEBRATION_SIZE),
                         playOnceKey = "session-grade-celebration:${report.session.id}",
                         delayMillis = GRADE_SETTLE_MILLIS,
@@ -126,14 +126,14 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
                 }
             }
 
-            report.grading -> MontageGatheringDots(gradeStatus(report), scale)
+            report.grading -> BomGatheringDots(gradeStatus(report), scale)
 
-            grade == null && report.answers.isNotEmpty() -> MontageStepTrail(total = report.answers.size, done = report.analyzedCount, modifier = scale)
+            grade == null && report.answers.isNotEmpty() -> BomStepTrail(total = report.answers.size, done = report.analyzedCount, modifier = scale)
         }
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20),
-            horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20),
+            horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (grade != null) {
@@ -162,7 +162,7 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
                 text = stringResource(Res.string.session_models, report.models.joinToString(", ", transform = report.names::model)),
                 style = typography.label1.regular,
                 color = colors.foregroundNeutralSecondary,
-                modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8),
+                modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
             )
         }
     }
@@ -171,14 +171,14 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
 /** 등급 옆에 붙는 짧은 표시. 미완료 회차와 모델 섞임에 쓴다. */
 @Composable
 private fun Badge(text: String) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     Text(
         text = text,
-        style = MontageTheme.typography.label2.bold,
+        style = BomTheme.typography.label2.bold,
         color = colors.foregroundNeutralPrimary,
         modifier = Modifier
-            .border(1.dp, colors.lineNeutralPrimary, RoundedCornerShape(MontageRadius.radius8))
-            .padding(horizontal = MontageSpacing.spacing8, vertical = MontageSpacing.spacing4),
+            .border(1.dp, colors.lineNeutralPrimary, RoundedCornerShape(BomRadius.radius8))
+            .padding(horizontal = BomSpacing.spacing8, vertical = BomSpacing.spacing4),
     )
 }
 
@@ -202,7 +202,7 @@ private fun AnswerRow(number: Int, answer: Answer, job: AnalysisJob?, names: Rep
             ?: stringResource(Res.string.status_unscorable_unsent, stringResource(analysis.reason.text))
     }
     val caption = if (broke) "${stringResource(Res.string.session_broke)}, $status" else status
-    MontageListCell(
+    BomListCell(
         title = stringResource(Res.string.session_answer_title, number, names.type(answer.question.type)),
         caption = caption,
         chevron = true,
@@ -213,7 +213,7 @@ private fun AnswerRow(number: Int, answer: Answer, job: AnalysisJob?, names: Rep
 @Preview
 @Composable
 private fun SessionReportScreenPreview() {
-    MontageTheme { SessionReportScreen(state = ReportSamples.mixedModels, onOpenAnswer = {}, onIntent = {}) }
+    BomTheme { SessionReportScreen(state = ReportSamples.mixedModels, onOpenAnswer = {}, onIntent = {}) }
 }
 
 /** 등급 구슬이 스프링으로 미끄러져 멈추는 데 걸리는 시간. 축하는 그 뒤에 터진다. */

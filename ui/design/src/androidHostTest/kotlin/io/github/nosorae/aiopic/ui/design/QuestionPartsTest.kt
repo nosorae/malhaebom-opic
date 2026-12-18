@@ -31,7 +31,7 @@ class QuestionPartsTest {
 
     @Test
     fun `지난 단계는 끝남, 지금 단계는 지금으로 읽힌다`() {
-        rule.setContent { MontageTheme(reduceMotion = true) { MontageAnswerSteps(current = AnswerStep.Answer, withFeedback = true) } }
+        rule.setContent { BomTheme(reduceMotion = true) { BomAnswerSteps(current = AnswerStep.Answer, withFeedback = true) } }
 
         rule.onNodeWithText("듣기").assert(state("끝남"))
         rule.onNodeWithText("답하기").assert(state("지금"))
@@ -40,7 +40,7 @@ class QuestionPartsTest {
 
     @Test
     fun `피드백이 없는 화면은 듣기와 답하기만 보인다`() {
-        rule.setContent { MontageTheme(reduceMotion = true) { MontageAnswerSteps(current = AnswerStep.Listen, withFeedback = false) } }
+        rule.setContent { BomTheme(reduceMotion = true) { BomAnswerSteps(current = AnswerStep.Listen, withFeedback = false) } }
 
         rule.onNodeWithText("답하기").assertExists()
         rule.onNodeWithText("피드백").assertDoesNotExist()
@@ -49,7 +49,7 @@ class QuestionPartsTest {
     @Test
     fun `질문을 듣는 동안 Play 는 처리 중으로 읽히고 눌리지 않는다`() {
         var clicks = 0
-        rule.setContent { MontageTheme(reduceMotion = true) { MontagePlayButton(text = "Play", busy = true, onClick = { clicks++ }) } }
+        rule.setContent { BomTheme(reduceMotion = true) { BomPlayButton(text = "Play", busy = true, onClick = { clicks++ }) } }
 
         rule.onNodeWithText("Play").assertDoesNotExist()
         rule.onNodeWithContentDescription("처리 중").performClick()
@@ -60,7 +60,7 @@ class QuestionPartsTest {
     @Test
     fun `Play 는 글자로 읽히고 누르면 한 번 불린다`() {
         var clicks = 0
-        rule.setContent { MontageTheme(reduceMotion = true) { MontagePlayButton(text = "Play", busy = false, onClick = { clicks++ }) } }
+        rule.setContent { BomTheme(reduceMotion = true) { BomPlayButton(text = "Play", busy = false, onClick = { clicks++ }) } }
 
         rule.onNodeWithText("Play").performClick()
 
@@ -73,8 +73,8 @@ class QuestionPartsTest {
         var canNext by mutableStateOf(false)
         rule.setContent {
             CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-                MontageTheme(reduceMotion = true) {
-                    MontageRecordingButtons(9.seconds, 5.seconds, 10.seconds, canReplay = false, canNext = canNext, saving = false, onReplay = {}, onNext = {})
+                BomTheme(reduceMotion = true) {
+                    BomRecordingButtons(9.seconds, 5.seconds, 10.seconds, canReplay = false, canNext = canNext, saving = false, onReplay = {}, onNext = {})
                 }
             }
         }
@@ -92,8 +92,8 @@ class QuestionPartsTest {
         var recorded by mutableStateOf(3.seconds)
         var canReplay by mutableStateOf(true)
         rule.setContent {
-            MontageTheme(reduceMotion = true) {
-                MontageRecordingButtons(recorded, 5.seconds, 10.seconds, canReplay = canReplay, canNext = false, saving = false, onReplay = {}, onNext = {})
+            BomTheme(reduceMotion = true) {
+                BomRecordingButtons(recorded, 5.seconds, 10.seconds, canReplay = canReplay, canNext = false, saving = false, onReplay = {}, onNext = {})
             }
         }
         rule.onNodeWithText("다시 듣기").assertExists()

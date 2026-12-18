@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,7 +67,7 @@ class HomeScreenshotTest {
     private fun show(state: HomeUiState, dark: Boolean = false, reduceMotion: Boolean = false) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) { HomeScreen(state = state, onExamClick = {}, onSessionClick = {}) }
+            BomTheme(darkTheme = dark, reduceMotion = reduceMotion) { HomeScreen(state = state, onExamClick = {}, onSessionClick = {}) }
         }
     }
 

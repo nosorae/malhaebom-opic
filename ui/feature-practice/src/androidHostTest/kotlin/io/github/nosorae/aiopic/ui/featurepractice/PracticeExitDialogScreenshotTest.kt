@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +32,7 @@ class PracticeExitDialogScreenshotTest {
     fun recording_fontScale200() = open()
 
     private fun open(dark: Boolean = false) {
-        rule.setContent { MontageTheme(darkTheme = dark, reduceMotion = true) { PracticeScreen(state = PracticeSamples.replayable, onIntent = {}) } }
+        rule.setContent { BomTheme(darkTheme = dark, reduceMotion = true) { PracticeScreen(state = PracticeSamples.replayable, onIntent = {}) } }
         rule.onNodeWithContentDescription("나가기").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("연습을 나갈까요?").assertExists()

@@ -22,17 +22,17 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageConfirmDialog
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageStepTrail
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomConfirmDialog
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomStepTrail
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -71,7 +71,7 @@ fun HomeScreen(
 ) {
     var confirmingNew by rememberSaveable { mutableStateOf(false) }
     if (confirmingNew) {
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.home_start_new_title),
             message = stringResource(Res.string.home_start_new_message),
             confirm = stringResource(Res.string.home_start_new_exam),
@@ -83,21 +83,21 @@ fun HomeScreen(
             onCancel = { confirmingNew = false },
         )
     }
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.home_title)) }) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = MontageSpacing.spacing32)) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.home_title)) }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = BomSpacing.spacing32)) {
             if (state.canResume) {
                 SectionTitle(stringResource(Res.string.home_resume_title))
-                Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+                Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                     if (state.resumeTotal > 0) {
                         // 처음 보일 때는 움직이지 않는 그림이다. 몇 문항 남았는지를 글을 읽기 전에 보인다.
-                        MontageStepTrail(total = state.resumeTotal, done = state.resumeDone.coerceAtMost(state.resumeTotal))
+                        BomStepTrail(total = state.resumeTotal, done = state.resumeDone.coerceAtMost(state.resumeTotal))
                         Text(
                             text = stringResource(Res.string.home_resume_progress, state.resumeTotal, state.resumeDone),
-                            style = MontageTheme.typography.label1.regular,
-                            color = MontageTheme.colors.foregroundNeutralSecondary,
+                            style = BomTheme.typography.label1.regular,
+                            color = BomTheme.colors.foregroundNeutralSecondary,
                         )
                     }
-                    MontageButton(
+                    BomButton(
                         text = stringResource(Res.string.home_resume_exam),
                         onClick = { onExamClick(state.resumeSessionId) },
                         modifier = Modifier.fillMaxWidth().testTag("exam-resume"),
@@ -105,13 +105,13 @@ fun HomeScreen(
                 }
             }
             state.overview?.let { Overview(it) }
-            MontageButton(
+            BomButton(
                 text = stringResource(if (state.canResume) Res.string.home_start_new_exam else Res.string.home_start_exam),
                 onClick = { if (state.canResume) confirmingNew = true else onExamClick(null) },
                 loading = state.loading,
-                variant = if (state.canResume) MontageButtonVariant.Outlined else MontageButtonVariant.Solid,
-                type = if (state.canResume) MontageButtonType.Assistive else MontageButtonType.Primary,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = MontageSpacing.spacing16).testTag("exam-start"),
+                variant = if (state.canResume) BomButtonVariant.Outlined else BomButtonVariant.Solid,
+                type = if (state.canResume) BomButtonType.Assistive else BomButtonType.Primary,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing16).testTag("exam-start"),
             )
             // 로딩(null) 중에는 빈 안내를 잠깐 보였다 지우지 않도록 아무것도 그리지 않는다.
             val past = state.pastSessions ?: return@Column
@@ -119,9 +119,9 @@ fun HomeScreen(
             if (past.isEmpty()) {
                 Text(
                     text = stringResource(Res.string.home_past_sessions_empty),
-                    style = MontageTheme.typography.body1Reading.regular,
-                    color = MontageTheme.colors.foregroundNeutralSecondary,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = MontageSpacing.spacing4),
+                    style = BomTheme.typography.body1Reading.regular,
+                    color = BomTheme.colors.foregroundNeutralSecondary,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing4),
                 )
             }
             // ponytail: 여기는 최근 셋만 보인다. 전체 목록과 거르기는 기록 탭이 맡는다.
@@ -135,16 +135,16 @@ fun HomeScreen(
 private fun Overview(overview: ExamOverview) {
     SectionTitle(stringResource(Res.string.home_overview_title))
     if (overview.minTopics > 0) {
-        MontageListCell(
+        BomListCell(
             title = stringResource(Res.string.home_overview_survey),
             caption = stringResource(Res.string.home_overview_survey_caption, overview.minTopics),
         )
     }
-    MontageListCell(
+    BomListCell(
         title = stringResource(Res.string.home_overview_level),
         caption = stringResource(Res.string.home_overview_level_caption, overview.levelCount),
     )
-    MontageListCell(
+    BomListCell(
         title = if (overview.minQuestions == overview.maxQuestions) {
             stringResource(Res.string.home_overview_questions_fixed, overview.maxQuestions)
         } else {
@@ -162,7 +162,7 @@ private fun Overview(overview: ExamOverview) {
 @Composable
 private fun SessionRow(session: PastSession, onClick: () -> Unit) {
     val pending = session.gradeRange == null && !session.gradeFailed && session.answered > 0
-    MontageListCell(
+    BomListCell(
         title = stringResource(Res.string.home_session, session.number),
         caption = when {
             pending -> stringResource(Res.string.home_grade_pending)
@@ -174,26 +174,26 @@ private fun SessionRow(session: PastSession, onClick: () -> Unit) {
         modifier = Modifier.testTag("exam-review"),
     ) {
         when {
-            session.gradeRange != null -> Text(session.gradeRange, style = MontageTheme.typography.headline2.bold, color = MontageTheme.colors.foregroundNeutralStrong)
+            session.gradeRange != null -> Text(session.gradeRange, style = BomTheme.typography.headline2.bold, color = BomTheme.colors.foregroundNeutralStrong)
 
             session.gradeFailed -> Text(
                 stringResource(Res.string.home_grade_failed),
-                style = MontageTheme.typography.label1.regular,
-                color = MontageTheme.colors.foregroundNegativePrimary,
+                style = BomTheme.typography.label1.regular,
+                color = BomTheme.colors.foregroundNegativePrimary,
             )
 
             session.answered == 0 -> Unit
 
-            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-                MontageGatheringDots(stringResource(Res.string.home_grade_pending), Modifier.size(width = MontageSpacing.spacing48, height = MontageSpacing.spacing24))
+            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+                BomGatheringDots(stringResource(Res.string.home_grade_pending), Modifier.size(width = BomSpacing.spacing48, height = BomSpacing.spacing24))
                 Text(
                     if (session.analyzed < session.answered) {
                         stringResource(Res.string.home_grade_waiting, session.analyzed, session.answered)
                     } else {
                         stringResource(Res.string.home_grade_grading)
                     },
-                    style = MontageTheme.typography.label1.regular,
-                    color = MontageTheme.colors.foregroundNeutralSecondary,
+                    style = BomTheme.typography.label1.regular,
+                    color = BomTheme.colors.foregroundNeutralSecondary,
                 )
             }
         }
@@ -205,16 +205,16 @@ private fun SessionRow(session: PastSession, onClick: () -> Unit) {
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.label1.bold,
+        color = BomTheme.colors.foregroundNeutralSecondary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Gutter, end = Gutter, top = MontageSpacing.spacing24, bottom = MontageSpacing.spacing8)
+            .padding(start = Gutter, end = Gutter, top = BomSpacing.spacing24, bottom = BomSpacing.spacing8)
             .semantics { heading() },
     )
 }
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20
 
 private const val RECENT = 3
 
@@ -247,5 +247,5 @@ internal object HomeSamples {
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    MontageTheme { HomeScreen(state = HomeSamples.history, onExamClick = {}, onSessionClick = {}) }
+    BomTheme { HomeScreen(state = HomeSamples.history, onExamClick = {}, onSessionClick = {}) }
 }

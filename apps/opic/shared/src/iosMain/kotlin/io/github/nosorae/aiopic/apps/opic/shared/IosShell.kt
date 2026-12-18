@@ -20,7 +20,7 @@ import io.github.nosorae.aiopic.libs.tts.IosTts
 import io.github.nosorae.aiopic.libs.workqueue.api.IosWorkQueue
 import io.github.nosorae.aiopic.packs.opicen.OpicEn
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,7 +168,7 @@ class IosShell {
         // SwiftUI 가 그리는 탭 바와 내비게이션 바도 같은 모드를 따르게 창의 모드를 바꾼다(F9.1).
         LaunchedEffect(themeMode) { applyToWindows(themeMode) }
         // 동작 줄이기는 화면을 그릴 때 읽는다. 설정을 바꾸면 다음에 다시 그리는 화면부터 따른다.
-        MontageTheme(darkTheme = themeMode.isDark(isSystemInDarkTheme()), reduceMotion = UIAccessibilityIsReduceMotionEnabled(), playedMotions = playedMotions) {
+        BomTheme(darkTheme = themeMode.isDark(isSystemInDarkTheme()), reduceMotion = UIAccessibilityIsReduceMotionEnabled(), playedMotions = playedMotions) {
             CompositionLocalProvider(LocalHaptics provides haptics) { RouteContent(route, graph, onOpen, onExit, onBack, onRestart, onBlockBack = onBlockBack) }
         }
     }

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
  * 뒤로가기는 플랫폼이 그리므로(ADR 0018) [navigationIcon] 은 닫기처럼 화면 안 동작에만 쓴다.
  */
 @Composable
-fun MontageTopBar(
+fun BomTopBar(
     title: String,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
@@ -32,18 +32,18 @@ fun MontageTopBar(
 ) {
     Row(
         modifier = modifier
-            .background(MontageTheme.colors.backgroundNeutralPrimary)
+            .background(BomTheme.colors.backgroundNeutralPrimary)
             .windowInsetsPadding(windowInsets)
             .defaultMinSize(minHeight = 56.dp)
             .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         navigationIcon?.invoke()
         Text(
             text = title,
-            style = MontageTheme.typography.headline2.bold,
-            color = MontageTheme.colors.foregroundNeutralStrong,
+            style = BomTheme.typography.headline2.bold,
+            color = BomTheme.colors.foregroundNeutralStrong,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = if (navigationIcon == null) 12.dp else 0.dp),

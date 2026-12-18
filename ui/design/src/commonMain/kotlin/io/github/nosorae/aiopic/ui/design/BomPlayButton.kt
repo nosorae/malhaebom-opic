@@ -32,12 +32,12 @@ import org.jetbrains.compose.resources.painterResource
 private val CIRCLE = 88.dp
 
 /**
- * 문항 화면 가운데의 큰 Play. 강조색 원 하나와 그 아래 [text] 다. 누르면 원이 소리 물결([MontageGatheringDots])로 바뀌어
+ * 문항 화면 가운데의 큰 Play. 강조색 원 하나와 그 아래 [text] 다. 누르면 원이 소리 물결([BomGatheringDots])로 바뀌어
  * 질문을 고르거나 읽는 중([busy])임을 보인다. 그동안은 눌리지 않고 화면 읽기 도구에는 "처리 중" 으로 읽힌다.
  * 원과 물결은 같은 높이 안에서 바뀌어 아래 글자와 버튼이 움직이지 않는다.
  */
 @Composable
-fun MontagePlayButton(
+fun BomPlayButton(
     text: String,
     busy: Boolean,
     onClick: () -> Unit,
@@ -45,7 +45,7 @@ fun MontagePlayButton(
     enabled: Boolean = true,
     icon: DrawableResource = Res.drawable.icon_normal_play,
 ) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     // 원과 글자 어디를 눌러도 된다. 눌림 물결은 원에만 그린다.
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -59,12 +59,12 @@ fun MontagePlayButton(
             },
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Crossfade(busy, Modifier.fillMaxWidth(), animationSpec = MontageMotion.spec(MontageMotion.MEDIUM_MILLIS), label = "play") { waiting ->
+        Crossfade(busy, Modifier.fillMaxWidth(), animationSpec = BomMotion.spec(BomMotion.MEDIUM_MILLIS), label = "play") { waiting ->
             if (waiting) {
-                Box(Modifier.fillMaxWidth().height(CIRCLE).padding(horizontal = MontageSpacing.spacing20), contentAlignment = Alignment.Center) {
-                    MontageGatheringDots("처리 중")
+                Box(Modifier.fillMaxWidth().height(CIRCLE).padding(horizontal = BomSpacing.spacing20), contentAlignment = Alignment.Center) {
+                    BomGatheringDots("처리 중")
                 }
             } else {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -84,7 +84,7 @@ fun MontagePlayButton(
         // 물결일 때도 글자를 투명하게 남겨 원일 때와 높이가 같다.
         Text(
             text = text,
-            style = MontageTheme.typography.headline1.bold,
+            style = BomTheme.typography.headline1.bold,
             color = if (enabled) colors.foregroundBrandPrimary else colors.foregroundDisablePrimary,
             modifier = if (busy) Modifier.alpha(0f) else Modifier,
         )

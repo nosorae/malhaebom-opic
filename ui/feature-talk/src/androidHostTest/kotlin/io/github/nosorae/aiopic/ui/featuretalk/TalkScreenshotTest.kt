@@ -3,7 +3,7 @@ package io.github.nosorae.aiopic.ui.featuretalk
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -99,5 +99,5 @@ class TalkScreenshotTest {
     @Composable
     private fun summary(state: TalkSummaryUiState) = TalkSummaryScreen(state, {}, {})
 
-    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { MontageTheme(darkTheme = dark, reduceMotion = true) { content() } }
+    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { BomTheme(darkTheme = dark, reduceMotion = true) { content() } }
 }

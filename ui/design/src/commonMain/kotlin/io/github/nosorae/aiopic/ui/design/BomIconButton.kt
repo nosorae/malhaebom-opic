@@ -12,15 +12,15 @@ import org.jetbrains.compose.resources.painterResource
 
 /** 아이콘 24dp, 눌리는 영역 48dp 원형. 상단 바의 뒤로가기, 닫기 같은 곳에 쓴다. 입력칸 지우기처럼 덜 눈에 띄어야 하면 [tint] 를 옅게 준다. */
 @Composable
-fun MontageIconButton(
+fun BomIconButton(
     icon: DrawableResource,
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    tint: Color = MontageTheme.colors.foregroundNeutralPrimary,
+    tint: Color = BomTheme.colors.foregroundNeutralPrimary,
 ) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     // ponytail: Material 3 IconButton 이 48dp 영역, 원형 눌림 효과, 비활성 처리를 이미 한다. 색만 Montage 로 바꾼다.
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         Icon(

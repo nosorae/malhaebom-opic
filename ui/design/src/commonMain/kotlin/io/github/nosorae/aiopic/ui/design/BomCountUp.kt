@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
  * [playOnceKey] 를 주면 그 키로 한 번 굴러간 뒤에는 스크롤, 뒤로 가기로 다시 그려도 처음부터 [value] 다. 키에는 무엇의 점수인지를 넣는다.
  */
 @Composable
-fun MontageCountUp(
+fun BomCountUp(
     value: Int,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
@@ -36,8 +36,8 @@ fun MontageCountUp(
     playOnceKey: String? = null,
 ) {
     val digits = value.toString()
-    val played = MontageMotion.played
-    val reduceMotion = MontageMotion.reduceMotion
+    val played = BomMotion.played
+    val reduceMotion = BomMotion.reduceMotion
     val still = remember { reduceMotion || (playOnceKey != null && playOnceKey in played) }
     LaunchedEffect(playOnceKey) { playOnceKey?.let(played::add) }
     Row(modifier.clearAndSetSemantics { text = AnnotatedString(digits) }) {
@@ -50,7 +50,7 @@ fun MontageCountUp(
 /** 숫자 한 글자. 보이는 크기는 [digit] 한 글자 크기이고, 그 안에서 0~9 띠가 미끄러진다. [still] 이면 처음부터 [digit] 이다. */
 @Composable
 private fun DigitRoller(digit: Int, still: Boolean, style: TextStyle, color: Color) {
-    val spec = MontageMotion.settle<Float>()
+    val spec = BomMotion.settle<Float>()
     val rolled = remember { Animatable(if (still) digit.toFloat() else 0f) }
     LaunchedEffect(digit) { rolled.animateTo(digit.toFloat(), spec) }
     Layout(

@@ -37,11 +37,11 @@ private val layers = listOf(
  * 동작 줄이기면 중간 크기로 멈춘 띠를 보인다.
  */
 @Composable
-fun MontageVoiceRibbon(level: Float, modifier: Modifier = Modifier) {
-    val color = MontageTheme.colors.brandDecoration
-    val reduceMotion = MontageMotion.reduceMotion
+fun BomVoiceRibbon(level: Float, modifier: Modifier = Modifier) {
+    val color = BomTheme.colors.brandDecoration
+    val reduceMotion = BomMotion.reduceMotion
     val target = if (reduceMotion) STILL_LEVEL else level.coerceIn(0f, 1f)
-    val swell by animateFloatAsState(target, MontageMotion.settle())
+    val swell by animateFloatAsState(target, BomMotion.settle())
     val seconds = rememberFrameSeconds()
     val path = remember { Path() }
     val brush = remember(color) { Brush.horizontalGradient(listOf(color.copy(alpha = 0f), color, color.copy(alpha = 0f))) }

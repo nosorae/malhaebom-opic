@@ -37,15 +37,15 @@ import io.github.nosorae.aiopic.engine.speaking.Speaker
 import io.github.nosorae.aiopic.engine.speaking.SpeakingState
 import io.github.nosorae.aiopic.engine.speaking.SpeakingStatus
 import io.github.nosorae.aiopic.engine.speaking.Usage
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageIconButton
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.MontageVoiceRibbon
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.BomVoiceRibbon
 import io.github.nosorae.aiopic.ui.design.icon_normal_close
 import io.github.nosorae.aiopic.ui.featurelive.usd
 import org.jetbrains.compose.resources.stringResource
@@ -80,11 +80,11 @@ fun SpeakingRoute(viewModel: SpeakingViewModel, onExit: () -> Unit, onFinish: (p
 @Composable
 fun SpeakingScreen(state: SpeakingUiState, onIntent: (SpeakingIntent) -> Unit, onExit: () -> Unit, modifier: Modifier = Modifier) {
     val practice = state.practice
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
         topBar = {
-            MontageTopBar(title = stringResource(Res.string.running_title)) {
-                MontageIconButton(icon = DesignRes.drawable.icon_normal_close, contentDescription = stringResource(Res.string.running_close), onClick = onExit)
+            BomTopBar(title = stringResource(Res.string.running_title)) {
+                BomIconButton(icon = DesignRes.drawable.icon_normal_close, contentDescription = stringResource(Res.string.running_close), onClick = onExit)
             }
         },
         bottomBar = { if (practice != null && !practice.finished) Controls(practice) { onIntent(SpeakingIntent.Send(it)) } },
@@ -95,25 +95,25 @@ fun SpeakingScreen(state: SpeakingUiState, onIntent: (SpeakingIntent) -> Unit, o
 
 @Composable
 private fun Practice(practice: SpeakingState, level: Float) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     var open by rememberSaveable { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
     ) {
         val status = stringResource(practice.statusLabel)
         Box(
             Modifier.fillMaxWidth(CIRCLE_WIDTH).aspectRatio(1f).background(practice.circleColor(), CircleShape).semantics { liveRegion = LiveRegionMode.Polite },
             contentAlignment = Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
                 Text(status, style = typography.heading1.bold, color = colors.foregroundNeutralPrimary, textAlign = TextAlign.Center)
                 Text(stringResource(Res.string.running_left, practice.minutesLeft), style = typography.body1.medium, color = colors.foregroundNeutralPrimary)
             }
         }
-        if (practice.status != SpeakingStatus.Paused && practice.reconnects == 0) MontageVoiceRibbon(level)
+        if (practice.status != SpeakingStatus.Paused && practice.reconnects == 0) BomVoiceRibbon(level)
         Text(stringResource(Res.string.running_saved, practice.savedCount), style = typography.body1.medium, color = colors.foregroundNeutralPrimary)
         Text(stringResource(Res.string.running_screen_off), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
         val toggle = stringResource(if (open) Res.string.running_transcript_open else Res.string.running_transcript_closed)
@@ -121,7 +121,7 @@ private fun Practice(practice: SpeakingState, level: Float) {
             stringResource(Res.string.running_transcript),
             style = typography.body2.medium,
             color = colors.foregroundBrandPrimary,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics { stateDescription = toggle }.padding(vertical = MontageSpacing.spacing12),
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics { stateDescription = toggle }.padding(vertical = BomSpacing.spacing12),
         )
         if (open) practice.transcript.forEach { TranscriptLine(it) }
         Text(
@@ -136,9 +136,9 @@ private fun Practice(practice: SpeakingState, level: Float) {
 
 @Composable
 private fun TranscriptLine(line: Line) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing2)) {
-        Text(stringResource(if (line.speaker == Speaker.User) Res.string.running_me else Res.string.running_coach_name), style = MontageTheme.typography.label1.bold, color = MontageTheme.colors.foregroundNeutralSecondary)
-        Text(line.text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralPrimary)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing2)) {
+        Text(stringResource(if (line.speaker == Speaker.User) Res.string.running_me else Res.string.running_coach_name), style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundNeutralSecondary)
+        Text(line.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralPrimary)
     }
 }
 
@@ -146,8 +146,8 @@ private fun TranscriptLine(line: Line) {
 @Composable
 private fun Controls(practice: SpeakingState, onAction: (PracticeCommand) -> Unit) {
     val paused = practice.status == SpeakingStatus.Paused
-    Column(Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
-        MontageButton(
+    Column(Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
+        BomButton(
             text = stringResource(
                 when {
                     practice.disconnected -> Res.string.running_reconnect
@@ -156,11 +156,11 @@ private fun Controls(practice: SpeakingState, onAction: (PracticeCommand) -> Uni
                 },
             ),
             onClick = { onAction(if (paused) PracticeCommand.Resume else PracticeCommand.Pause) },
-            variant = MontageButtonVariant.Outlined,
-            type = MontageButtonType.Assistive,
+            variant = BomButtonVariant.Outlined,
+            type = BomButtonType.Assistive,
             modifier = Modifier.fillMaxWidth(),
         )
-        MontageButton(text = stringResource(Res.string.running_finish), onClick = { onAction(PracticeCommand.Finish) }, modifier = Modifier.fillMaxWidth())
+        BomButton(text = stringResource(Res.string.running_finish), onClick = { onAction(PracticeCommand.Finish) }, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -178,10 +178,10 @@ private val SpeakingState.statusLabel
 
 @Composable
 private fun SpeakingState.circleColor() = when {
-    disconnected -> MontageTheme.colors.foregroundNegativePrimaryOpacity12
-    status == SpeakingStatus.Paused || reconnects > 0 -> MontageTheme.colors.surfaceNeutralSecondary
-    status == SpeakingStatus.CoachSpeaking -> MontageTheme.colors.surfaceBrandPrimaryOpacity22
-    else -> MontageTheme.colors.surfaceBrandPrimaryOpacity12
+    disconnected -> BomTheme.colors.foregroundNegativePrimaryOpacity12
+    status == SpeakingStatus.Paused || reconnects > 0 -> BomTheme.colors.surfaceNeutralSecondary
+    status == SpeakingStatus.CoachSpeaking -> BomTheme.colors.surfaceBrandPrimaryOpacity22
+    else -> BomTheme.colors.surfaceBrandPrimaryOpacity12
 }
 
 /** 남은 분. 1초라도 남았으면 1분으로 올린다(F16.13). */
@@ -209,5 +209,5 @@ internal object SpeakingSamples {
 @Preview
 @Composable
 private fun SpeakingScreenPreview() {
-    MontageTheme { SpeakingScreen(SpeakingSamples.running, {}, {}) }
+    BomTheme { SpeakingScreen(SpeakingSamples.running, {}, {}) }
 }

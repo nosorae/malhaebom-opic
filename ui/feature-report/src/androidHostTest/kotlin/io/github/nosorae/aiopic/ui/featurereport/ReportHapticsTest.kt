@@ -26,7 +26,7 @@ import io.github.nosorae.aiopic.engine.answer.model.AnswerAnalysis
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -210,7 +210,7 @@ class ReportHapticsTest {
     private fun show(dark: Boolean, reduceMotion: Boolean = false, screen: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { screen() } }
+            BomTheme(darkTheme = dark, reduceMotion = reduceMotion) { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { screen() } }
         }
         rule.mainClock.advanceTimeBy(100)
     }

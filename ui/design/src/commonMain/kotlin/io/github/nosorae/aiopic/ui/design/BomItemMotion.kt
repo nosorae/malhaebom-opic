@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
  * 불러오기 전 빈 목록이 처음 채워질 때처럼 새 줄로 보면 안 되는 때는 [appear] 를 false 로 준다. 동작 줄이기면 바로 끝 장면이다.
  */
 @Composable
-fun LazyItemScope.montageItemMotion(appear: Boolean = true): Modifier = Modifier.animateItem(
-    fadeInSpec = if (appear) MontageMotion.spec() else null,
-    placementSpec = MontageMotion.spec(),
+fun LazyItemScope.bomItemMotion(appear: Boolean = true): Modifier = Modifier.animateItem(
+    fadeInSpec = if (appear) BomMotion.spec() else null,
+    placementSpec = BomMotion.spec(),
     fadeOutSpec = null,
 )

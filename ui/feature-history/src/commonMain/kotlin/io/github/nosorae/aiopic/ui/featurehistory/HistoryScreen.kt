@@ -32,19 +32,19 @@ import io.github.nosorae.aiopic.engine.answer.model.AnswerAnalysis
 import io.github.nosorae.aiopic.engine.answer.model.JobState
 import io.github.nosorae.aiopic.engine.session.model.ExamStatus
 import io.github.nosorae.aiopic.engine.session.model.SessionGrade
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageGradeScale
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageProgressBar
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.montageItemMotion
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomGradeScale
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomProgressBar
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.bomItemMotion
 import io.github.nosorae.aiopic.ui.featurelive.CoachStartButton
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -92,7 +92,7 @@ fun HistoryScreen(
     val currentOnIntent by rememberUpdatedState(onIntent)
     // ponytail: 필터는 이 화면 안의 보기 상태라 ViewModel 대신 rememberSaveable 에 둔다. 다른 화면이 필터를 알아야 하면 UiState 로 옮긴다.
     var filter by rememberSaveable { mutableStateOf(HistoryFilter.All) }
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.history_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.history_title)) }) {
         when {
             state.loading -> Unit
 
@@ -117,16 +117,16 @@ fun HistoryScreen(
                 val entries = state.entries.filter { shown == HistoryFilter.All || it.filter == shown }
                 items(entries, key = { it.key }) { entry ->
                     when (entry) {
-                        is HistorySession -> SessionRow(entry, onClick = { onOpenSession(entry.session.id) }, modifier = montageItemMotion())
+                        is HistorySession -> SessionRow(entry, onClick = { onOpenSession(entry.session.id) }, modifier = bomItemMotion())
 
-                        is HistoryPractice -> PracticeRow(entry, onClick = { onOpenAnswer(entry.answerId) }, modifier = montageItemMotion())
+                        is HistoryPractice -> PracticeRow(entry, onClick = { onOpenAnswer(entry.answerId) }, modifier = bomItemMotion())
 
-                        is HistoryScript -> MontageListCell(
+                        is HistoryScript -> BomListCell(
                             title = stringResource(Res.string.history_script, entry.targetGrade),
                             caption = entry.question,
                             chevron = true,
                             onClick = { onOpenScript(entry) },
-                            modifier = montageItemMotion().testTag("history-script"),
+                            modifier = bomItemMotion().testTag("history-script"),
                         ) {
                             // 30분 대화를 잃지 않게 끝나지 않은 대화와 만들지 못한 스크립트도 줄로 남기고 누르면 이어 가거나 다시 만든다.
                             when {
@@ -140,24 +140,24 @@ fun HistoryScreen(
                     item {
                         SectionTitle(stringResource(Res.string.history_weakness))
                         Body(stringResource(Res.string.history_weakness_help))
-                        CoachStartButton(onClick = onOpenCoach, modifier = Modifier.padding(horizontal = MontageSpacing.spacing20))
+                        CoachStartButton(onClick = onOpenCoach, modifier = Modifier.padding(horizontal = BomSpacing.spacing20))
                     }
                 }
                 items(state.weaknesses, key = { it.typeName }) { weakness ->
-                    MontageListCell(title = weakness.typeName, modifier = montageItemMotion()) {
-                        MontageProgressBar(weakness.score / 100f, Modifier.width(96.dp).height(4.dp).align(Alignment.CenterVertically))
+                    BomListCell(title = weakness.typeName, modifier = bomItemMotion()) {
+                        BomProgressBar(weakness.score / 100f, Modifier.width(96.dp).height(4.dp).align(Alignment.CenterVertically))
                         Box(Modifier.align(Alignment.CenterVertically)) {
                             Text(
                                 text = stringResource(Res.string.history_score, weakness.score),
-                                style = MontageTheme.typography.body2.bold,
-                                color = MontageTheme.colors.foregroundNeutralPrimary,
+                                style = BomTheme.typography.body2.bold,
+                                color = BomTheme.colors.foregroundNeutralPrimary,
                             )
                             // 지난번에 본 것보다 오른 점수를 처음 볼 때 점수 둘레에 작은 축하를 한다(#198). 줄이 화면에 들어올 때 터지고, 그때 본 표시를 남긴다.
                             if (weakness.rose) {
                                 LaunchedEffect(weakness.score) { currentOnIntent(HistoryIntent.MarkWeaknessSeen(weakness)) }
-                                MontageCelebration(
-                                    MontageCelebrationSize.Small,
-                                    Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(MontageSpacing.spacing48 * 2),
+                                BomCelebration(
+                                    BomCelebrationSize.Small,
+                                    Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(BomSpacing.spacing48 * 2),
                                     playOnceKey = "history-weakness:${weakness.typeName}:${weakness.score}",
                                 )
                             }
@@ -179,15 +179,15 @@ private val HistoryEntry.key: String
 @Composable
 private fun FilterRow(filters: List<HistoryFilter>, selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing4),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         filters.forEach { filter ->
-            MontageChip(
+            BomChip(
                 text = stringResource(filter.label),
                 onClick = { onSelect(filter) },
                 active = filter == selected,
-                variant = MontageChipVariant.Outlined,
+                variant = BomChipVariant.Outlined,
                 modifier = Modifier.testTag("history-filter-${filter.name.lowercase()}"),
             )
         }
@@ -205,7 +205,7 @@ private val HistoryFilter.label: StringResource
 @Composable
 private fun SessionRow(row: HistorySession, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val models = row.models.joinToString(", ")
-    MontageListCell(
+    BomListCell(
         title = stringResource(if (row.session.status == ExamStatus.Abandoned) Res.string.history_session_abandoned else Res.string.history_session, row.number),
         caption = when {
             // 답한 문항 없이 끝난 회차는 분석할 것도 등급도 없다.
@@ -223,7 +223,7 @@ private fun SessionRow(row: HistorySession, onClick: () -> Unit, modifier: Modif
     ) {
         val grade = row.session.grade
         when {
-            grade != null -> Text(grade.range, style = MontageTheme.typography.headline2.bold, color = MontageTheme.colors.foregroundNeutralStrong)
+            grade != null -> Text(grade.range, style = BomTheme.typography.headline2.bold, color = BomTheme.colors.foregroundNeutralStrong)
             row.session.gradeError != null -> Status(stringResource(Res.string.history_grade_failed), failed = true)
             row.answered == 0 -> Unit
             row.analyzed < row.answered -> Status(stringResource(Res.string.history_grade_waiting, row.analyzed, row.answered))
@@ -239,7 +239,7 @@ private fun SessionRow(row: HistorySession, onClick: () -> Unit, modifier: Modif
 @Composable
 private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val analysis = row.analysis
-    MontageListCell(
+    BomListCell(
         title = stringResource(Res.string.history_practice, row.typeName),
         caption = when (analysis) {
             AnswerAnalysis.Pending -> stringResource(
@@ -263,7 +263,7 @@ private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Mod
         when (analysis) {
             AnswerAnalysis.Pending -> {
                 val waiting = stringResource(Res.string.history_practice_pending)
-                MontageGatheringDots(waiting, Modifier.width(48.dp).height(24.dp))
+                BomGatheringDots(waiting, Modifier.width(48.dp).height(24.dp))
             }
 
             is AnswerAnalysis.Failed -> Status(stringResource(Res.string.history_practice_failed), failed = true)
@@ -272,8 +272,8 @@ private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Mod
 
             is AnswerAnalysis.Done -> Text(
                 text = stringResource(Res.string.history_score, analysis.feedback.score),
-                style = MontageTheme.typography.headline2.bold,
-                color = MontageTheme.colors.foregroundNeutralStrong,
+                style = BomTheme.typography.headline2.bold,
+                color = BomTheme.colors.foregroundNeutralStrong,
             )
         }
     }
@@ -283,8 +283,8 @@ private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Mod
 private fun Status(text: String, failed: Boolean = false) {
     Text(
         text = text,
-        style = MontageTheme.typography.label1.regular,
-        color = if (failed) MontageTheme.colors.foregroundNegativePrimary else MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.label1.regular,
+        color = if (failed) BomTheme.colors.foregroundNegativePrimary else BomTheme.colors.foregroundNeutralSecondary,
     )
 }
 
@@ -297,12 +297,12 @@ private fun LatestGrade(state: HistoryUiState) {
     if (grade.low !in names || grade.high !in names) return
     val label = stringResource(Res.string.history_latest, grade.range)
     Column {
-        MontageGradeScale(
+        BomGradeScale(
             names,
             names.indexOf(grade.low),
             names.indexOf(grade.high),
             description = label,
-            modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8),
+            modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
             playOnceKey = "history-grade:${latest.id}:${grade.range}",
         )
         Body(label)
@@ -316,11 +316,11 @@ private val SessionGrade.range: String get() = if (low == high) low else "$low ~
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.label1.bold,
+        color = BomTheme.colors.foregroundNeutralSecondary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MontageSpacing.spacing20, end = MontageSpacing.spacing20, top = MontageSpacing.spacing24, bottom = MontageSpacing.spacing8)
+            .padding(start = BomSpacing.spacing20, end = BomSpacing.spacing20, top = BomSpacing.spacing24, bottom = BomSpacing.spacing8)
             .semantics { heading() },
     )
 }
@@ -329,14 +329,14 @@ private fun SectionTitle(text: String) {
 private fun Body(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.body1Reading.regular,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing4),
+        style = BomTheme.typography.body1Reading.regular,
+        color = BomTheme.colors.foregroundNeutralSecondary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
     )
 }
 
 @Preview
 @Composable
 private fun HistoryScreenPreview() {
-    MontageTheme { HistoryScreen(state = HistorySamples.filled, onOpenSession = {}, onOpenAnswer = {}, onOpenCoach = {}, onIntent = {}) }
+    BomTheme { HistoryScreen(state = HistorySamples.filled, onOpenSession = {}, onOpenAnswer = {}, onOpenCoach = {}, onIntent = {}) }
 }

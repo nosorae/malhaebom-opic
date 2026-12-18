@@ -24,24 +24,24 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-enum class MontageChipVariant { Solid, Outlined }
+enum class BomChipVariant { Solid, Outlined }
 
 /**
  * Montage 칩(Medium 크기, 높이 36dp). [active] 는 선택된 칩이다. 서베이 주제 고르기, 필터에 쓴다.
  * 고르면 배경이 짧게 강조색으로 차올라 무엇을 골랐는지 바로 보인다. 누르는 동안 버튼처럼 살짝 줄어든다.
  */
 @Composable
-fun MontageChip(
+fun BomChip(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     active: Boolean = false,
-    variant: MontageChipVariant = MontageChipVariant.Solid,
+    variant: BomChipVariant = BomChipVariant.Solid,
     enabled: Boolean = true,
 ) {
-    val colors = MontageTheme.colors
-    val shape = RoundedCornerShape(MontageRadius.radius10)
-    val solid = variant == MontageChipVariant.Solid
+    val colors = BomTheme.colors
+    val shape = RoundedCornerShape(BomRadius.radius10)
+    val solid = variant == BomChipVariant.Solid
     val interaction = remember { MutableInteractionSource() }
     val press = rememberPressScale(interaction)
     val background by animateColorAsState(
@@ -51,7 +51,7 @@ fun MontageChip(
             solid -> colors.surfaceNeutralTertiary
             else -> Color.Transparent
         },
-        MontageMotion.spec(MontageMotion.SHORT_MILLIS),
+        BomMotion.spec(BomMotion.SHORT_MILLIS),
     )
     val border = when {
         solid -> Color.Transparent
@@ -88,7 +88,7 @@ fun MontageChip(
     ) {
         Text(
             text = text,
-            style = MontageTheme.typography.label2.medium,
+            style = BomTheme.typography.label2.medium,
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

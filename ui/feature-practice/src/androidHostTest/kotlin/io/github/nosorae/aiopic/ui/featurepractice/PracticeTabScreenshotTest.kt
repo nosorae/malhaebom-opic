@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featurepractice
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCards
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCardsSamples
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCardsUiState
@@ -41,7 +41,7 @@ class PracticeTabScreenshotTest {
     @Test fun cardsFirst() = shot(PracticeTabSamples.weak, cards = SpeakingCardsSamples.first)
 
     private fun shot(state: PracticeTabUiState, dark: Boolean = false, cards: SpeakingCardsUiState? = null) = captureRoboImage {
-        MontageTheme(darkTheme = dark) {
+        BomTheme(darkTheme = dark) {
             PracticeTabScreen(state = state, onStart = {}, onOpenCoach = {}, header = { cards?.let { SpeakingCards(it, {}, {}, {}) } })
         }
     }

@@ -27,16 +27,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.Font
 
-private val LocalMontageColors = staticCompositionLocalOf { MontageLightColors }
+private val LocalBomColors = staticCompositionLocalOf { BomLightColors }
 private val LocalReduceMotion = staticCompositionLocalOf { false }
 private val LocalPlayedMotions = staticCompositionLocalOf { mutableSetOf<String>() }
-private val LocalMontageTypography = staticCompositionLocalOf<MontageTypography> {
-    error("MontageTheme 안에서만 글자 스타일을 쓸 수 있다")
+private val LocalBomTypography = staticCompositionLocalOf<BomTypography> {
+    error("BomTheme 안에서만 글자 스타일을 쓸 수 있다")
 }
 
 /**
  * Montage 색과 Pretendard 글자를 내려 준다. [darkTheme] 은 설정의 화면 모드(F9.1)에서 정해 넘긴다.
- * [reduceMotion] 은 Android 애니메이션 제거, iOS 동작 줄이기 설정이다. 켜지면 [MontageMotion.spec] 이 바로 끝 값으로 건너뛴다.
+ * [reduceMotion] 은 Android 애니메이션 제거, iOS 동작 줄이기 설정이다. 켜지면 [BomMotion.spec] 이 바로 끝 값으로 건너뛴다.
  * [playedMotions] 는 한 번만 움직이는 부품(등급 눈금, 점수 숫자)이 이미 움직인 표시다. 앱이 떠 있는 동안 하나를 써야
  * 스크롤, 뒤로 가기, 탭 다시 열기로 다시 그려도 같은 등급과 점수가 또 움직이지 않는다. 화면마다 테마를 따로 띄우는 iOS 는 앱 틀이 하나를 들고 넘긴다.
  *
@@ -45,24 +45,24 @@ private val LocalMontageTypography = staticCompositionLocalOf<MontageTypography>
 // 이미 움직인 표시는 화면이 바뀌어도 다시 그릴 일이 없는 기록이라(처음 그릴 때 한 번 읽고, 움직이기 시작할 때 넣는다) 상태로 만들지 않는다.
 @Suppress("ktlint:compose:mutable-params-check")
 @Composable
-fun MontageTheme(
+fun BomTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     reduceMotion: Boolean = false,
     playedMotions: MutableSet<String> = rememberSaveable(saver = playedSaver) { mutableSetOf() },
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) MontageDarkColors else MontageLightColors
+    val colors = if (darkTheme) BomDarkColors else BomLightColors
     val family = FontFamily(
         Font(Res.font.pretendard_regular, FontWeight.Normal),
         Font(Res.font.pretendard_medium, FontWeight.Medium),
         Font(Res.font.pretendard_semi_bold, FontWeight.SemiBold),
         Font(Res.font.pretendard_bold, FontWeight.Bold),
     )
-    val typography = remember(family) { MontageTypography(family) }
+    val typography = remember(family) { BomTypography(family) }
     val scheme = colors.toMaterial(darkTheme)
     CompositionLocalProvider(
-        LocalMontageColors provides colors,
-        LocalMontageTypography provides typography,
+        LocalBomColors provides colors,
+        LocalBomTypography provides typography,
         LocalReduceMotion provides reduceMotion,
         LocalPlayedMotions provides playedMotions,
     ) {
@@ -74,18 +74,18 @@ fun MontageTheme(
     }
 }
 
-object MontageTheme {
-    val colors: MontageColors
+object BomTheme {
+    val colors: BomColors
         @Composable @ReadOnlyComposable
-        get() = LocalMontageColors.current
+        get() = LocalBomColors.current
 
-    val typography: MontageTypography
+    val typography: BomTypography
         @Composable @ReadOnlyComposable
-        get() = LocalMontageTypography.current
+        get() = LocalBomTypography.current
 }
 
 /** Montage 간격 토큰. 화면의 여백과 간격은 여기서만 꺼낸다. */
-object MontageSpacing {
+object BomSpacing {
     val spacing2 = 2.dp
     val spacing4 = 4.dp
     val spacing6 = 6.dp
@@ -103,7 +103,7 @@ object MontageSpacing {
  * 움직임 길이와 곡선(`ui-quality` 2절). 화면은 `tween`, `spring` 을 직접 부르지 않고 [spec], [settle] 을 쓴다.
  * 값이 바뀌는 것은 빨리 출발해 천천히 멈추는 곡선 하나, 정해진 위치로 가서 멈추는 것은 살짝 지나쳤다 돌아오는 스프링 하나다.
  */
-object MontageMotion {
+object BomMotion {
     /** 선택 표시, 버튼 상태처럼 작은 표시. */
     const val SHORT_MILLIS = 150
 
@@ -126,7 +126,7 @@ object MontageMotion {
     @Composable @ReadOnlyComposable
     fun <T> settle(): FiniteAnimationSpec<T> = if (reduceMotion) snap() else spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessLow)
 
-    /** [MontageTheme] 의 이미 움직인 표시. 부품은 처음 그릴 때 자기 키가 여기 있으면 끝 장면부터 그리고, 움직이기 시작할 때 키를 넣는다. */
+    /** [BomTheme] 의 이미 움직인 표시. 부품은 처음 그릴 때 자기 키가 여기 있으면 끝 장면부터 그리고, 움직이기 시작할 때 키를 넣는다. */
     internal val played: MutableSet<String>
         @Composable @ReadOnlyComposable
         get() = LocalPlayedMotions.current
@@ -135,7 +135,7 @@ object MontageMotion {
 private val playedSaver = listSaver<MutableSet<String>, String>(save = { it.toList() }, restore = { it.toMutableSet() })
 
 /** Montage 모서리 반경 토큰. */
-object MontageRadius {
+object BomRadius {
     val radius4 = 4.dp
     val radius8 = 8.dp
     val radius10 = 10.dp
@@ -146,7 +146,7 @@ object MontageRadius {
     val radius24 = 24.dp
 }
 
-private fun MontageColors.toMaterial(dark: Boolean) = if (dark) {
+private fun BomColors.toMaterial(dark: Boolean) = if (dark) {
     darkColorScheme(
         primary = surfaceBrandPrimary,
         onPrimary = onBrand,

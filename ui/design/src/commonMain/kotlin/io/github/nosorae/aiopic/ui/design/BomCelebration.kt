@@ -18,7 +18,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** 큰 축하는 회차에 한두 번 오는 순간(모의고사 완료, 등급 공개), 작은 축하는 기다린 일이 끝난 순간(키 저장, 답변 분석)이다. */
-enum class MontageCelebrationSize { Large, Small }
+enum class BomCelebrationSize { Large, Small }
 
 /**
  * 축하할 일이 실제로 생겼을 때 한 번 터지는 조각. 크기는 [modifier] 로 정한 영역이고 조각은 그 가운데에서 터진다.
@@ -29,14 +29,14 @@ enum class MontageCelebrationSize { Large, Small }
  * [delayMillis] 뒤에 터진다. 다른 움직임(등급 구슬, 체크 그리기)이 멈춘 뒤에 터지게 할 때 쓴다.
  */
 @Composable
-fun MontageCelebration(kind: MontageCelebrationSize, modifier: Modifier = Modifier, playOnceKey: String? = null, delayMillis: Int = 0) {
-    val played = MontageMotion.played
+fun BomCelebration(kind: BomCelebrationSize, modifier: Modifier = Modifier, playOnceKey: String? = null, delayMillis: Int = 0) {
+    val played = BomMotion.played
     if (remember { playOnceKey != null && playOnceKey in played }) return
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     val haptics = LocalHaptics.current
-    val reduceMotion = MontageMotion.reduceMotion
-    val large = kind == MontageCelebrationSize.Large
-    val spec = MontageMotion.spec<Float>(if (large) LARGE_MILLIS else SMALL_MILLIS)
+    val reduceMotion = BomMotion.reduceMotion
+    val large = kind == BomCelebrationSize.Large
+    val spec = BomMotion.spec<Float>(if (large) LARGE_MILLIS else SMALL_MILLIS)
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         playOnceKey?.let(played::add)

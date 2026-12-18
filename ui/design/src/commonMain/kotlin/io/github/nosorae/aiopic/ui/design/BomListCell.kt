@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.painterResource
  * [struck] 이 켜지면 제목 위에 주홍 줄이 왼쪽부터 줄을 따라 그어진다. 교정이 틀렸다고 표시한 것을 빨간 펜으로 긋듯 보인다.
  */
 @Composable
-fun MontageListCell(
+fun BomListCell(
     title: String,
     modifier: Modifier = Modifier,
     caption: String? = null,
@@ -46,9 +46,9 @@ fun MontageListCell(
     struck: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    val strike = animateFloatAsState(if (struck) 1f else 0f, MontageMotion.spec(MontageMotion.LONG_MILLIS), label = "strike")
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    val strike = animateFloatAsState(if (struck) 1f else 0f, BomMotion.spec(BomMotion.LONG_MILLIS), label = "strike")
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Row(
         modifier = modifier
@@ -61,11 +61,11 @@ fun MontageListCell(
                 },
             )
             .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing2)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing2)) {
             Text(
                 text = title,
                 style = if (selected) typography.body2.bold else typography.body2.medium,

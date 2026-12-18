@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
  * 처음 보일 때는 움직이지 않는다. [done] 은 끝낸 문항 수(0~[total])다. 동작 줄이기면 바로 새 위치다.
  */
 @Composable
-fun MontageStepTrail(total: Int, done: Int, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
-    val shown by animateFloatAsState(done.toFloat(), MontageMotion.spec(MontageMotion.LONG_MILLIS))
+fun BomStepTrail(total: Int, done: Int, modifier: Modifier = Modifier) {
+    val colors = BomTheme.colors
+    val shown by animateFloatAsState(done.toFloat(), BomMotion.spec(BomMotion.LONG_MILLIS))
     Canvas(
         modifier.fillMaxWidth().height(24.dp).semantics {
             progressBarRangeInfo = ProgressBarRangeInfo(done.toFloat(), 0f..total.toFloat(), total)

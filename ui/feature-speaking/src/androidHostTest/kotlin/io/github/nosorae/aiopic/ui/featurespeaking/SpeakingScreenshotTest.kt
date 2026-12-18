@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,10 +73,10 @@ class SpeakingScreenshotTest {
     @Composable
     private fun summary(state: SpeakingSummaryUiState) = SpeakingSummaryScreen(state, {}, {}, {})
 
-    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { MontageTheme(darkTheme = dark, reduceMotion = true) { content() } }
+    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { BomTheme(darkTheme = dark, reduceMotion = true) { content() } }
 
     private fun sheet(state: SpeakingStartUiState, dark: Boolean = false, button: String = "시작") {
-        rule.setContent { MontageTheme(darkTheme = dark, reduceMotion = true) { SpeakingStartSheet(state, {}, {}, {}, {}) } }
+        rule.setContent { BomTheme(darkTheme = dark, reduceMotion = true) { SpeakingStartSheet(state, {}, {}, {}, {}) } }
         rule.waitForIdle()
         rule.onNodeWithText(button).assertExists()
         captureScreenRoboImage()

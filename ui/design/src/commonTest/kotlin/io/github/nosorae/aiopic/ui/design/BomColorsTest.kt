@@ -10,9 +10,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** ADR 0018 의 강조색 표와 대비 기준을 색 상수로 다시 잰다. */
-class MontageColorsTest {
-    private val light = MontageLightColors
-    private val dark = MontageDarkColors
+class BomColorsTest {
+    private val light = BomLightColors
+    private val dark = BomDarkColors
 
     @Test
     fun brand_colors_are_our_orange_not_montage_blue() {
@@ -30,7 +30,7 @@ class MontageColorsTest {
         assertEquals(Color(0xFF171719), light.foregroundNeutralPrimary)
         assertEquals(Color(0xFF1B1C1E), dark.backgroundNeutralPrimary)
         assertEquals(Color(0xFFF7F7F8), dark.foregroundNeutralPrimary)
-        assertEquals(MontagePalette.Red50, light.foregroundNegativePrimary)
+        assertEquals(BomPalette.Red50, light.foregroundNegativePrimary)
     }
 
     @Test

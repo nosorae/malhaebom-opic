@@ -34,7 +34,7 @@ import kotlin.time.Duration
  */
 // ponytail: 앱이 한국어 하나라 버튼 이름을 여기 둔다. 언어를 더하면 리소스로 옮긴다.
 @Composable
-fun MontageRecordingButtons(
+fun BomRecordingButtons(
     recorded: Duration,
     replayWindow: Duration,
     nextDelay: Duration,
@@ -56,24 +56,24 @@ fun MontageRecordingButtons(
     }
     // 테두리가 다 줄면 창이 끝난 것이다. 1초마다 오는 canReplay 를 기다리지 않고 그때 접기 시작한다.
     val replayOpen by remember(canReplay) { derivedStateOf { canReplay && replayUsed.value < 1f } }
-    val share = animateFloatAsState(if (replayOpen) 1f else 0f, MontageMotion.spec(MontageMotion.MEDIUM_MILLIS), label = "replayShare")
+    val share = animateFloatAsState(if (replayOpen) 1f else 0f, BomMotion.spec(BomMotion.MEDIUM_MILLIS), label = "replayShare")
     val showReplay by remember { derivedStateOf { share.value > 0f } }
     fun Modifier.tag(name: String) = if (tagPrefix != null) testTag("$tagPrefix-$name") else this
     Row(modifier) {
         if (showReplay) {
-            MontageButton(
+            BomButton(
                 text = "다시 듣기",
                 onClick = onReplay,
                 enabled = canReplay,
-                type = MontageButtonType.Assistive,
+                type = BomButtonType.Assistive,
                 modifier = Modifier
                     .folding(share)
                     .shrinkingRing(remaining = { 1f - replayUsed.value })
                     .tag("replay"),
             )
         }
-        MontageButton(
-            text = if (MontageMotion.reduceMotion && !canNext) "Next (${(nextDelay - recorded).inWholeSeconds}초)" else "Next",
+        BomButton(
+            text = if (BomMotion.reduceMotion && !canNext) "Next (${(nextDelay - recorded).inWholeSeconds}초)" else "Next",
             onClick = onNext,
             enabled = canNext,
             loading = saving,
@@ -91,7 +91,7 @@ private fun Modifier.folding(share: State<Float>): Modifier = this
     .graphicsLayer { alpha = share.value }
     .clipToBounds()
     .layout { measurable, constraints ->
-        val gap = MontageSpacing.spacing8.roundToPx()
+        val gap = BomSpacing.spacing8.roundToPx()
         val half = (constraints.maxWidth - gap) / 2
         val placeable = measurable.measure(constraints.copy(minWidth = half, maxWidth = half))
         val width = ((half + gap) * share.value).roundToInt()
@@ -101,12 +101,12 @@ private fun Modifier.folding(share: State<Float>): Modifier = this
 /** 버튼 둘레 옅은 테두리 위에 위 가운데부터 시계 방향으로 [remaining] 비율만큼 주홍 테두리를 그린다. 남은 다시 듣기 시간이다. */
 @Composable
 private fun Modifier.shrinkingRing(remaining: () -> Float): Modifier {
-    val color = MontageTheme.colors.foregroundBrandPrimary
-    val track = MontageTheme.colors.lineNeutralSecondary
+    val color = BomTheme.colors.foregroundBrandPrimary
+    val track = BomTheme.colors.lineNeutralSecondary
     return drawWithCache {
         val stroke = 2.dp.toPx()
         val inset = stroke / 2
-        val r = (MontageRadius.radius14.toPx() - inset).coerceAtLeast(0f)
+        val r = (BomRadius.radius14.toPx() - inset).coerceAtLeast(0f)
         val l = inset
         val t = inset
         val rt = size.width - inset

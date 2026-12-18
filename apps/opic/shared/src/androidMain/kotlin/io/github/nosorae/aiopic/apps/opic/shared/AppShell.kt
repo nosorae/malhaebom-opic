@@ -45,7 +45,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.nosorae.aiopic.libs.haptics.api.androidHaptics
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.Res
 import io.github.nosorae.aiopic.ui.design.icon_normal_ai_review
 import io.github.nosorae.aiopic.ui.design.icon_normal_calendar
@@ -116,10 +116,10 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
     val context = LocalContext.current
     // ponytail: 앱을 띄울 때 한 번 읽는다. 앱이 떠 있는 동안 설정을 바꾸면 다음 실행부터 반영된다. 바로 따라가야 하면 ContentObserver 를 단다.
     val reduceMotion = remember(context) { context.animationsOff() }
-    MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) {
+    BomTheme(darkTheme = dark, reduceMotion = reduceMotion) {
         Scaffold(
             modifier = modifier,
-            // 인셋은 화면(MontageScreen)이 맡는다. 탭 바가 있을 때만 그 높이를 여백으로 주고 소비한다.
+            // 인셋은 화면(BomScreen)이 맡는다. 탭 바가 있을 때만 그 높이를 여백으로 주고 소비한다.
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
                 if (top.showsTabBar(Platform.Android)) {

@@ -21,7 +21,7 @@ import kotlin.time.Duration
 @Composable
 fun rememberElapsedFraction(elapsed: Duration, total: Duration, running: Boolean): State<Float> {
     val given = (elapsed / total).toFloat().coerceIn(0f, 1f)
-    val flowing = running && !MontageMotion.reduceMotion
+    val flowing = running && !BomMotion.reduceMotion
     val fraction = remember { Animatable(given) }
     val start by rememberUpdatedState(given)
     // 흐르는 동안은 1초마다 오는 값으로 다시 시작하지 않는다. 멈춰 있으면 받은 값마다 맞춘다.

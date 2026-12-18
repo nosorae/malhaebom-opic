@@ -4,7 +4,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +31,7 @@ class ExamLoadingScreenshotTest {
 
     private fun still(state: ExamUiState) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme { ExamScreen(state = state, onIntent = {}) } }
+        rule.setContent { BomTheme { ExamScreen(state = state, onIntent = {}) } }
         rule.mainClock.advanceTimeBy(1_200)
         rule.onRoot().captureRoboImage()
     }

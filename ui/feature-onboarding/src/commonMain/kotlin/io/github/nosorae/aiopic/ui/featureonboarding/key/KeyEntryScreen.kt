@@ -37,21 +37,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageCheckMark
-import io.github.nosorae.aiopic.ui.design.MontageIconButton
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageMotion
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTextField
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomCheckMark
+import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomMotion
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTextField
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.design.icon_normal_circle_close_fill
 import io.github.nosorae.aiopic.ui.design.icon_normal_external_link
 import io.github.nosorae.aiopic.ui.featureonboarding.DomainError
@@ -113,18 +113,18 @@ fun KeyEntryScreen(
     onOpenFreeTierNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val gutter = MontageSpacing.spacing20
+    val gutter = BomSpacing.spacing20
     val uriHandler = LocalUriHandler.current
     // 확인 중이거나 확인돼 넘어가기 직전이면 다른 입력을 막는다.
     val locked = state.checking || state.saved
     ErrorHaptics(state.error != null)
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.key_entry_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.key_entry_title)) },
         bottomBar = {
             Column(
-                modifier = Modifier.padding(horizontal = gutter, vertical = MontageSpacing.spacing12),
-                verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+                modifier = Modifier.padding(horizontal = gutter, vertical = BomSpacing.spacing12),
+                verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
             ) {
                 if (state.saved) {
                     SavedCheck()
@@ -132,12 +132,12 @@ fun KeyEntryScreen(
                     if (state.checking) {
                         Text(
                             text = stringResource(Res.string.key_entry_checking, state.keyPageProvider.label),
-                            style = MontageTheme.typography.label1Reading.regular,
-                            color = MontageTheme.colors.foregroundNeutralSecondary,
+                            style = BomTheme.typography.label1Reading.regular,
+                            color = BomTheme.colors.foregroundNeutralSecondary,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
-                    MontageButton(
+                    BomButton(
                         text = stringResource(Res.string.key_entry_submit),
                         onClick = { onIntent(KeyEntryIntent.SubmitKey) },
                         // 확인하는 동안 버튼은 진행 표시를 보이고, 다른 입력(제공사, 입력칸, 키 받기, 안내)은 모두 막는다.
@@ -150,14 +150,14 @@ fun KeyEntryScreen(
         },
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         ) {
             WhyKeyCard(Modifier.padding(horizontal = gutter))
-            SectionLabel(Res.string.key_entry_provider, Modifier.padding(start = gutter, end = gutter, top = MontageSpacing.spacing16))
+            SectionLabel(Res.string.key_entry_provider, Modifier.padding(start = gutter, end = gutter, top = BomSpacing.spacing16))
             Column {
                 state.providers.forEach { provider ->
-                    MontageListCell(
+                    BomListCell(
                         title = provider.label,
                         selected = provider == state.provider,
                         enabled = !locked,
@@ -169,21 +169,21 @@ fun KeyEntryScreen(
             SectionLabel(Res.string.key_entry_steps_title, Modifier.padding(horizontal = gutter))
             Column(
                 modifier = Modifier.padding(horizontal = gutter),
-                verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+                verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
             ) {
                 Step(1, Res.string.key_entry_step_create)
                 Step(2, Res.string.key_entry_step_copy)
                 Step(3, Res.string.key_entry_step_paste)
-                MontageButton(
+                BomButton(
                     text = stringResource(Res.string.key_entry_get_key, state.keyPageProvider.label),
                     onClick = { uriHandler.openUri(state.keyPageProvider.keyPageUrl) },
-                    variant = MontageButtonVariant.Outlined,
+                    variant = BomButtonVariant.Outlined,
                     enabled = !locked,
                     leadingIcon = DesignRes.drawable.icon_normal_external_link,
-                    modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing4),
+                    modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing4),
                 )
             }
-            MontageTextField(
+            BomTextField(
                 value = state.key,
                 onValueChange = { onIntent(KeyEntryIntent.ChangeKey(it)) },
                 title = stringResource(Res.string.key_entry_key),
@@ -207,26 +207,26 @@ fun KeyEntryScreen(
                 fontFamily = FontFamily.Monospace,
                 trailing = if (state.key.isNotEmpty() && !locked) {
                     {
-                        MontageIconButton(
+                        BomIconButton(
                             icon = DesignRes.drawable.icon_normal_circle_close_fill,
                             contentDescription = stringResource(Res.string.key_entry_clear_key),
                             onClick = { onIntent(KeyEntryIntent.ChangeKey("")) },
-                            tint = MontageTheme.colors.foregroundNeutralTertiary,
+                            tint = BomTheme.colors.foregroundNeutralTertiary,
                         )
                     }
                 } else {
                     null
                 },
-                modifier = Modifier.padding(start = gutter, end = gutter, top = MontageSpacing.spacing16).testTag("key-field"),
+                modifier = Modifier.padding(start = gutter, end = gutter, top = BomSpacing.spacing16).testTag("key-field"),
             )
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.key_entry_free_tier_link),
                 onClick = onOpenFreeTierNotice,
-                variant = MontageButtonVariant.Text,
+                variant = BomButtonVariant.Text,
                 enabled = !locked,
-                size = MontageButtonSize.Medium,
+                size = BomButtonSize.Medium,
                 // 글자 버튼의 안쪽 여백 7dp 에 12dp 를 더해 글자를 다른 줄의 20dp 에 거의 맞춘다.
-                modifier = Modifier.padding(horizontal = MontageSpacing.spacing12),
+                modifier = Modifier.padding(horizontal = BomSpacing.spacing12),
             )
         }
     }
@@ -236,19 +236,19 @@ fun KeyEntryScreen(
 @Composable
 private fun SavedCheck() {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = MontageSpacing.spacing48),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4, Alignment.CenterHorizontally),
+        modifier = Modifier.fillMaxWidth().heightIn(min = BomSpacing.spacing48),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 체크가 다 그려지는 때 작은 축하가 터지며 성공 진동을 낸다. 조각은 체크보다 넓게 퍼지되 줄 높이를 바꾸지 않는다.
-        Box(Modifier.size(MontageSpacing.spacing48), contentAlignment = Alignment.Center) {
-            MontageCheckMark(Modifier.fillMaxSize())
-            MontageCelebration(MontageCelebrationSize.Small, Modifier.requiredSize(MontageSpacing.spacing48 * 2), delayMillis = MontageMotion.LONG_MILLIS)
+        Box(Modifier.size(BomSpacing.spacing48), contentAlignment = Alignment.Center) {
+            BomCheckMark(Modifier.fillMaxSize())
+            BomCelebration(BomCelebrationSize.Small, Modifier.requiredSize(BomSpacing.spacing48 * 2), delayMillis = BomMotion.LONG_MILLIS)
         }
         Text(
             text = stringResource(Res.string.key_entry_saved),
-            style = MontageTheme.typography.body1.bold,
-            color = MontageTheme.colors.foregroundBrandPrimary,
+            style = BomTheme.typography.body1.bold,
+            color = BomTheme.colors.foregroundBrandPrimary,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
@@ -271,19 +271,19 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MontageTheme.colors.surfaceBrandPrimaryOpacity8, RoundedCornerShape(MontageRadius.radius16))
-            .padding(MontageSpacing.spacing16),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+            .background(BomTheme.colors.surfaceBrandPrimaryOpacity8, RoundedCornerShape(BomRadius.radius16))
+            .padding(BomSpacing.spacing16),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
         Text(
             text = stringResource(Res.string.key_entry_why_title),
-            style = MontageTheme.typography.body1.bold,
-            color = MontageTheme.colors.foregroundNeutralPrimary,
+            style = BomTheme.typography.body1.bold,
+            color = BomTheme.colors.foregroundNeutralPrimary,
         )
         Text(
             text = stringResource(Res.string.key_entry_why_body),
-            style = MontageTheme.typography.label1Reading.regular,
-            color = MontageTheme.colors.foregroundNeutralSecondary,
+            style = BomTheme.typography.label1Reading.regular,
+            color = BomTheme.colors.foregroundNeutralSecondary,
         )
     }
 }
@@ -292,8 +292,8 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
 private fun SectionLabel(text: StringResource, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text),
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.label1.bold,
+        color = BomTheme.colors.foregroundNeutralSecondary,
         modifier = modifier,
     )
 }
@@ -301,26 +301,26 @@ private fun SectionLabel(text: StringResource, modifier: Modifier = Modifier) {
 /** 번호 원과 한 줄 설명. 원은 글자 크기를 키우면 같이 커지도록 최소 크기만 정한다. */
 @Composable
 private fun Step(number: Int, text: StringResource) {
-    Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing12), verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .sizeIn(minWidth = MontageSpacing.spacing24, minHeight = MontageSpacing.spacing24)
-                .background(MontageTheme.colors.surfaceBrandPrimary, CircleShape)
-                .padding(horizontal = MontageSpacing.spacing4),
+                .sizeIn(minWidth = BomSpacing.spacing24, minHeight = BomSpacing.spacing24)
+                .background(BomTheme.colors.surfaceBrandPrimary, CircleShape)
+                .padding(horizontal = BomSpacing.spacing4),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = number.toString(), style = MontageTheme.typography.caption1.bold, color = MontageTheme.colors.onBrand)
+            Text(text = number.toString(), style = BomTheme.typography.caption1.bold, color = BomTheme.colors.onBrand)
         }
         Text(
             text = stringResource(text),
-            style = MontageTheme.typography.body2.regular,
-            color = MontageTheme.colors.foregroundNeutralPrimary,
+            style = BomTheme.typography.body2.regular,
+            color = BomTheme.colors.foregroundNeutralPrimary,
         )
     }
 }
 
 /** 확인 체크를 그리고(400ms) 물결이 퍼지는(400ms) 동안 머문다. */
-private const val CHECK_HOLD_MILLIS = MontageMotion.LONG_MILLIS * 3L
+private const val CHECK_HOLD_MILLIS = BomMotion.LONG_MILLIS * 3L
 
 /** 미리보기와 스크린샷 테스트가 함께 쓰는 고정 상태. */
 internal object KeyEntrySamples {
@@ -335,5 +335,5 @@ internal object KeyEntrySamples {
 @Preview
 @Composable
 private fun KeyEntryScreenPreview() {
-    MontageTheme { KeyEntryScreen(state = KeyEntrySamples.invalid, onIntent = {}, onOpenFreeTierNotice = {}) }
+    BomTheme { KeyEntryScreen(state = KeyEntrySamples.invalid, onIntent = {}, onOpenFreeTierNotice = {}) }
 }

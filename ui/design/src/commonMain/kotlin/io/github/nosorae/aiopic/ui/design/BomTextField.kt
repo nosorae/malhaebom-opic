@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
  * [singleLine] 이 false 면 글이 길어지는 대로 칸이 아래로 늘어난다(스크립트 문단).
  */
 @Composable
-fun MontageTextField(
+fun BomTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -54,11 +54,11 @@ fun MontageTextField(
     /** 보이는 제목이 없을 때 화면 읽기 프로그램이 입력칸 이름으로 읽는 글. 입력칸 노드에 붙는다. */
     contentDescription: String? = null,
 ) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(MontageRadius.radius14)
+    val shape = RoundedCornerShape(BomRadius.radius14)
     val border = when {
         !enabled -> colors.lineNeutralTertiary
         error && focused -> colors.foregroundNegativePrimary.copy(alpha = 0.52f)
@@ -66,7 +66,7 @@ fun MontageTextField(
         focused -> colors.surfaceBrandPrimary.copy(alpha = 0.43f)
         else -> colors.lineNeutralSecondary
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (title != null) {
             Text(title, style = typography.label1.bold, color = colors.foregroundNeutralSecondary)
         }

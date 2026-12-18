@@ -16,16 +16,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageConfirmDialog
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTextField
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomConfirmDialog
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTextField
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,36 +49,36 @@ fun ExpressionDetailRoute(viewModel: ExpressionDetailViewModel, onExit: () -> Un
  */
 @Composable
 fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (ExpressionDetailIntent) -> Unit, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.expressions_title)) }) {
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.expressions_title)) }) {
         val detail = state.detail
         if (detail == null) {
             if (state.loaded) Text(stringResource(Res.string.detail_missing), style = typography.body1.regular, color = colors.foregroundNeutralSecondary, modifier = Modifier.padding(Gutter))
-            return@MontageScreen
+            return@BomScreen
         }
         val card = detail.card
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing24),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing24),
         ) {
             Field(stringResource(Res.string.detail_said)) { DiffText(card, better = false, style = typography.body1Reading.regular) }
             if (state.editing) {
-                MontageTextField(value = state.draftBetter, onValueChange = { onIntent(ExpressionDetailIntent.ChangeBetter(it)) }, title = stringResource(Res.string.detail_better), singleLine = false)
-                MontageTextField(value = state.draftMeaning, onValueChange = { onIntent(ExpressionDetailIntent.ChangeMeaning(it)) }, title = stringResource(Res.string.detail_meaning), singleLine = false)
-                Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-                    MontageButton(stringResource(Res.string.detail_cancel), onClick = { onIntent(ExpressionDetailIntent.CancelEdit) }, type = MontageButtonType.Assistive, modifier = Modifier.weight(1f))
-                    MontageButton(stringResource(Res.string.detail_save), onClick = { onIntent(ExpressionDetailIntent.SaveEdit) }, enabled = state.canSave, modifier = Modifier.weight(1f))
+                BomTextField(value = state.draftBetter, onValueChange = { onIntent(ExpressionDetailIntent.ChangeBetter(it)) }, title = stringResource(Res.string.detail_better), singleLine = false)
+                BomTextField(value = state.draftMeaning, onValueChange = { onIntent(ExpressionDetailIntent.ChangeMeaning(it)) }, title = stringResource(Res.string.detail_meaning), singleLine = false)
+                Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+                    BomButton(stringResource(Res.string.detail_cancel), onClick = { onIntent(ExpressionDetailIntent.CancelEdit) }, type = BomButtonType.Assistive, modifier = Modifier.weight(1f))
+                    BomButton(stringResource(Res.string.detail_save), onClick = { onIntent(ExpressionDetailIntent.SaveEdit) }, enabled = state.canSave, modifier = Modifier.weight(1f))
                 }
             } else {
                 Field(stringResource(Res.string.detail_better)) {
                     DiffText(card, better = true, style = typography.headline1.medium)
-                    MontageButton(
+                    BomButton(
                         text = stringResource(Res.string.detail_listen),
                         onClick = { onIntent(ExpressionDetailIntent.Listen) },
-                        variant = MontageButtonVariant.Outlined,
-                        type = MontageButtonType.Assistive,
-                        size = MontageButtonSize.Small,
+                        variant = BomButtonVariant.Outlined,
+                        type = BomButtonType.Assistive,
+                        size = BomButtonSize.Small,
                     )
                 }
                 Field(stringResource(Res.string.detail_meaning)) { Value(card.meaning) }
@@ -89,24 +89,24 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
                 if (state.intervalExtended) Text(stringResource(Res.string.detail_interval_extended), style = typography.body2.medium, color = colors.foregroundBrandPrimary)
             }
             if (!state.editing) {
-                Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (state.canKnow) MontageButton(stringResource(Res.string.detail_know), onClick = { onIntent(ExpressionDetailIntent.Know) }, modifier = Modifier.fillMaxWidth())
-                    MontageButton(
+                Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (state.canKnow) BomButton(stringResource(Res.string.detail_know), onClick = { onIntent(ExpressionDetailIntent.Know) }, modifier = Modifier.fillMaxWidth())
+                    BomButton(
                         text = stringResource(if (card.archived) Res.string.detail_unarchive else Res.string.detail_archive),
                         onClick = { onIntent(ExpressionDetailIntent.ToggleArchive) },
-                        type = MontageButtonType.Assistive,
+                        type = BomButtonType.Assistive,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-                        MontageButton(stringResource(Res.string.detail_edit), onClick = { onIntent(ExpressionDetailIntent.StartEdit) }, variant = MontageButtonVariant.Text, type = MontageButtonType.Assistive)
-                        MontageButton(stringResource(Res.string.detail_delete), onClick = { onIntent(ExpressionDetailIntent.AskDelete) }, variant = MontageButtonVariant.Text, type = MontageButtonType.Negative)
+                    Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+                        BomButton(stringResource(Res.string.detail_edit), onClick = { onIntent(ExpressionDetailIntent.StartEdit) }, variant = BomButtonVariant.Text, type = BomButtonType.Assistive)
+                        BomButton(stringResource(Res.string.detail_delete), onClick = { onIntent(ExpressionDetailIntent.AskDelete) }, variant = BomButtonVariant.Text, type = BomButtonType.Negative)
                     }
                 }
             }
         }
     }
     if (state.confirmingDelete) {
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.detail_delete_title),
             message = stringResource(Res.string.detail_delete_message),
             confirm = stringResource(Res.string.detail_delete_confirm),
@@ -119,15 +119,15 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
 
 @Composable
 private fun Field(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-        Text(title, style = MontageTheme.typography.label1.bold, color = MontageTheme.colors.foregroundNeutralSecondary)
+    Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+        Text(title, style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundNeutralSecondary)
         content()
     }
 }
 
 @Composable
 private fun Value(text: String) {
-    Text(text, style = MontageTheme.typography.body1Reading.regular, color = MontageTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.body1Reading.regular, color = BomTheme.colors.foregroundNeutralPrimary)
 }
 
 internal object ExpressionDetailSamples {
@@ -141,5 +141,5 @@ internal object ExpressionDetailSamples {
 @Preview
 @Composable
 private fun ExpressionDetailScreenPreview() {
-    MontageTheme { ExpressionDetailScreen(ExpressionDetailSamples.detail, {}) }
+    BomTheme { ExpressionDetailScreen(ExpressionDetailSamples.detail, {}) }
 }

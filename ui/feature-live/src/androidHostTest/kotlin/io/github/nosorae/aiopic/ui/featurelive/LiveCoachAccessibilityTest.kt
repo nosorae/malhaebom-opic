@@ -12,7 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +31,7 @@ class LiveCoachAccessibilityTest {
     /** 목소리 띠가 계속 돌아 시계를 멈추고 프레임을 손으로 넘긴다. */
     private fun conversation() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme { LiveCoachScreen(LiveCoachSamples.exploring, onIntent = {}, onExit = {}) } }
+        rule.setContent { BomTheme { LiveCoachScreen(LiveCoachSamples.exploring, onIntent = {}, onExit = {}) } }
         rule.mainClock.advanceTimeByFrame()
     }
 
@@ -42,7 +42,7 @@ class LiveCoachAccessibilityTest {
 
     @Test
     fun `목표 등급 칩은 고른 것만 선택됨으로 읽힌다`() {
-        rule.setContent { MontageTheme { TargetGradeChips(listOf("IH", "AL"), selected = "IH", onSelect = {}) } }
+        rule.setContent { BomTheme { TargetGradeChips(listOf("IH", "AL"), selected = "IH", onSelect = {}) } }
 
         rule.onNodeWithText("IH").assertIsOn()
         rule.onNodeWithText("AL").assertIsOff()

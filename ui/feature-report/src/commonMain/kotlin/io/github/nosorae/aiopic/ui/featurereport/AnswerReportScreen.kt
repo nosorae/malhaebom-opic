@@ -23,15 +23,15 @@ import io.github.nosorae.aiopic.engine.answer.model.AnswerAnalysis
 import io.github.nosorae.aiopic.engine.answer.model.Feedback
 import io.github.nosorae.aiopic.engine.answer.model.Pronunciation
 import io.github.nosorae.aiopic.engine.answer.model.UnscorableReason
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageCountUp
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomCountUp
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featurereport.flag.CorrectionRow
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -65,7 +65,7 @@ fun AnswerReportRoute(viewModel: AnswerReportViewModel, modifier: Modifier = Mod
  */
 @Composable
 fun AnswerReportScreen(state: AnswerReportUiState, onIntent: (AnswerReportIntent) -> Unit, modifier: Modifier = Modifier) {
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.answer_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.answer_title)) }) {
         val answer = state.answer
         when {
             state.loading -> Unit
@@ -114,7 +114,7 @@ private fun LazyListScope.answerContent(
     when (val analysis = answer.analysis) {
         AnswerAnalysis.Pending -> item {
             val status = jobStatus(job)
-            MontageGatheringDots(status, Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8))
+            BomGatheringDots(status, Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8))
             Paragraph(status)
             Paragraph(stringResource(Res.string.answer_pending), secondary = true)
         }
@@ -151,14 +151,14 @@ private fun LazyListScope.feedback(
 ) {
     item {
         SectionTitle(stringResource(Res.string.answer_score))
-        Box(Modifier.padding(horizontal = MontageSpacing.spacing20), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(horizontal = BomSpacing.spacing20), contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.Bottom) {
-                val style = MontageTheme.typography.title1.bold
-                MontageCountUp(feedback.score, style = style, color = MontageTheme.colors.foregroundNeutralStrong, playOnceKey = "answer-score:$answerId:${feedback.score}")
-                Text(stringResource(Res.string.answer_score_unit), style = style, color = MontageTheme.colors.foregroundNeutralStrong)
+                val style = BomTheme.typography.title1.bold
+                BomCountUp(feedback.score, style = style, color = BomTheme.colors.foregroundNeutralStrong, playOnceKey = "answer-score:$answerId:${feedback.score}")
+                Text(stringResource(Res.string.answer_score_unit), style = style, color = BomTheme.colors.foregroundNeutralStrong)
             }
             if (celebrate) {
-                MontageCelebration(MontageCelebrationSize.Small, Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(MontageSpacing.spacing48 * 2), playOnceKey = "answer-celebration:$answerId")
+                BomCelebration(BomCelebrationSize.Small, Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(BomSpacing.spacing48 * 2), playOnceKey = "answer-celebration:$answerId")
             }
         }
     }
@@ -183,7 +183,7 @@ private fun LazyListScope.feedback(
     if (feedback.upgrades.isEmpty()) item { Paragraph(stringResource(Res.string.answer_upgrades_none), secondary = true) }
     items(feedback.upgrades.size) {
         val upgrade = feedback.upgrades[it]
-        MontageListCell(
+        BomListCell(
             title = stringResource(Res.string.answer_better, upgrade.better),
             caption = stringResource(Res.string.answer_original, upgrade.original),
         )
@@ -223,13 +223,13 @@ private fun LazyListScope.feedback(
 
 @Composable
 private fun Metric(label: String, value: String) {
-    MontageListCell(title = label) {
-        Text(value, style = MontageTheme.typography.body2.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+    BomListCell(title = label) {
+        Text(value, style = BomTheme.typography.body2.bold, color = BomTheme.colors.foregroundNeutralPrimary)
     }
 }
 
 @Preview
 @Composable
 private fun AnswerReportScreenPreview() {
-    MontageTheme { AnswerReportScreen(state = ReportSamples.pronunciationNotEvaluated, onIntent = {}) }
+    BomTheme { AnswerReportScreen(state = ReportSamples.pronunciationNotEvaluated, onIntent = {}) }
 }

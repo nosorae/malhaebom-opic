@@ -24,7 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +47,7 @@ class ExamScreenTest {
 
     // 녹음 중 목소리 띠는 끝없이 움직여 시계가 흐르면 화면이 쉬지 않는다. 움직임을 보지 않는 테스트는 동작 줄이기로 띠를 멈춘다.
     private fun show(state: ExamUiState) = rule.setContent {
-        MontageTheme(reduceMotion = true) { ExamScreen(state = state, onIntent = { intents += it }, onOpenSettings = { settingsOpened++ }) }
+        BomTheme(reduceMotion = true) { ExamScreen(state = state, onIntent = { intents += it }, onOpenSettings = { settingsOpened++ }) }
     }
 
     private fun assertBusyButtonIgnoresClick(hiddenText: String) {
@@ -92,7 +92,7 @@ class ExamScreenTest {
         val played = mutableListOf<HapticEffect>()
         rule.setContent {
             CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-                MontageTheme { ExamScreen(state = ExamSamples.surveyGroup, onIntent = { intents += it }) }
+                BomTheme { ExamScreen(state = ExamSamples.surveyGroup, onIntent = { intents += it }) }
             }
         }
 
@@ -162,7 +162,7 @@ class ExamScreenTest {
 
     private fun showWithHaptics(state: ExamUiState, reduceMotion: Boolean = true) = rule.setContent {
         CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-            MontageTheme(reduceMotion = reduceMotion) { ExamScreen(state = state, onIntent = { intents += it }) }
+            BomTheme(reduceMotion = reduceMotion) { ExamScreen(state = state, onIntent = { intents += it }) }
         }
     }
 
@@ -171,7 +171,7 @@ class ExamScreenTest {
         var state by mutableStateOf(ExamSamples.questionReplayable)
         rule.setContent {
             CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-                MontageTheme(reduceMotion = true) { ExamScreen(state = state, onIntent = {}) }
+                BomTheme(reduceMotion = true) { ExamScreen(state = state, onIntent = {}) }
             }
         }
         rule.waitForIdle()

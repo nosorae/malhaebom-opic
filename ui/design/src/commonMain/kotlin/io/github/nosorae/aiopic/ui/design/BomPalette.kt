@@ -3,8 +3,8 @@ package io.github.nosorae.aiopic.ui.design
 
 import androidx.compose.ui.graphics.Color
 
-/** Montage 원자 색 238개. 화면에서는 [MontageColors] 의 역할 색을 쓴다. */
-object MontagePalette {
+/** Montage 원자 색 238개. 화면에서는 [BomColors] 의 역할 색을 쓴다. */
+object BomPalette {
     val Transparent = Color(0x00000000)
     val Common100 = Color(0xFFFFFFFF)
     val Common0 = Color(0xFF000000)

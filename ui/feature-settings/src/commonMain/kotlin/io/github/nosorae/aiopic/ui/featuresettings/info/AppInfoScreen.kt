@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featuresettings.Res
 import io.github.nosorae.aiopic.ui.featuresettings.app_info_about
 import io.github.nosorae.aiopic.ui.featuresettings.app_info_design
@@ -40,12 +40,12 @@ internal const val LICENSES_FILE = "files/THIRD_PARTY_LICENSES.md"
 /** [licenses] 는 고지 문서 원문이다. 읽기 전에는 null 이고 출처 줄만 보인다. */
 @Composable
 fun AppInfoScreen(licenses: String?, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.app_info_title)) }) {
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.app_info_title)) }) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         ) {
             listOf(Res.string.app_info_about, Res.string.app_info_design, Res.string.app_info_font).forEach {
                 Text(stringResource(it), style = typography.body1Reading.regular, color = colors.foregroundNeutralPrimary)
@@ -57,7 +57,7 @@ fun AppInfoScreen(licenses: String?, modifier: Modifier = Modifier) {
                             text = block.text,
                             style = typography.headline1.bold,
                             color = colors.foregroundNeutralStrong,
-                            modifier = Modifier.padding(top = MontageSpacing.spacing16).semantics { heading() },
+                            modifier = Modifier.padding(top = BomSpacing.spacing16).semantics { heading() },
                         )
 
                         is LicenseBlock.Body -> Text(block.text, style = typography.body2Reading.regular, color = colors.foregroundNeutralPrimary)
@@ -112,5 +112,5 @@ internal fun licenseBlocks(markdown: String): List<LicenseBlock> {
 @Preview
 @Composable
 private fun AppInfoScreenPreview() {
-    MontageTheme { AppInfoScreen(licenses = "# 제3자 라이선스\n\n본문\n\n```\nMIT License\n```") }
+    BomTheme { AppInfoScreen(licenses = "# 제3자 라이선스\n\n본문\n\n```\nMIT License\n```") }
 }

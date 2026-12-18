@@ -23,12 +23,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageCheckMark
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomCheckMark
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featuresettings.Res
 import io.github.nosorae.aiopic.ui.featuresettings.export_copied
 import io.github.nosorae.aiopic.ui.featuresettings.export_copy
@@ -60,24 +60,24 @@ fun FlagExportRoute(viewModel: FlagExportViewModel, modifier: Modifier = Modifie
 /** 표시 수, 무엇이 들어가는지, 복사 버튼. 표시가 없으면 어디서 표시하는지 알려 주고 버튼을 끈다. */
 @Composable
 fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> Unit, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    MontageScreen(
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.export_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.export_title)) },
         bottomBar = {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.export_copy),
                 onClick = { onIntent(FlagExportIntent.JsonCopied) },
                 enabled = state.count > 0,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
             )
         },
     ) {
-        if (state.loading) return@MontageScreen
+        if (state.loading) return@BomScreen
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
             Text(stringResource(Res.string.export_count, state.count), style = typography.title3.bold, color = colors.foregroundNeutralStrong)
             Text(
@@ -89,8 +89,8 @@ fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> U
                 // 복사는 바로 끝나서 기다림 표시 없이 끝났다는 체크만 그리고, 체크가 보일 때 성공 진동을 낸다.
                 val haptics = LocalHaptics.current
                 LaunchedEffect(Unit) { haptics.play(HapticEffect.Success) }
-                Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4), verticalAlignment = Alignment.CenterVertically) {
-                    MontageCheckMark(Modifier.size(MontageSpacing.spacing40))
+                Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4), verticalAlignment = Alignment.CenterVertically) {
+                    BomCheckMark(Modifier.size(BomSpacing.spacing40))
                     Text(
                         text = stringResource(Res.string.export_copied),
                         style = typography.body1Reading.regular,
@@ -113,5 +113,5 @@ internal object FlagExportSamples {
 @Preview
 @Composable
 private fun FlagExportScreenPreview() {
-    MontageTheme { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) }
+    BomTheme { FlagExportScreen(state = FlagExportSamples.copied, onIntent = {}) }
 }

@@ -25,10 +25,10 @@ private const val CYCLE_SECONDS = 2.8f
  * 동작 줄이기면 물결 모양으로 모인 채 멈춰 있다. [description] 은 화면 읽기 프로그램이 읽는다.
  */
 @Composable
-fun MontageGatheringDots(description: String, modifier: Modifier = Modifier) {
-    val color = MontageTheme.colors.brandDecoration
+fun BomGatheringDots(description: String, modifier: Modifier = Modifier) {
+    val color = BomTheme.colors.brandDecoration
     val seconds = rememberFrameSeconds()
-    val still = MontageMotion.reduceMotion
+    val still = BomMotion.reduceMotion
     val dots = remember { Dots() }
     Canvas(modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = description }) {
         val t = seconds.value

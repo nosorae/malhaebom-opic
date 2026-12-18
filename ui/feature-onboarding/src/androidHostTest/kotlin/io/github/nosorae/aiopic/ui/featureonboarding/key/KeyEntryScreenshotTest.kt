@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featureonboarding.key
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -32,6 +32,6 @@ class KeyEntryScreenshotTest {
     fun invalid_fontScale200() = shot(KeyEntrySamples.invalid)
 
     private fun shot(state: KeyEntryUiState, dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { KeyEntryScreen(state = state, onIntent = {}, onOpenFreeTierNotice = {}) }
+        BomTheme(darkTheme = dark) { KeyEntryScreen(state = state, onIntent = {}, onOpenFreeTierNotice = {}) }
     }
 }

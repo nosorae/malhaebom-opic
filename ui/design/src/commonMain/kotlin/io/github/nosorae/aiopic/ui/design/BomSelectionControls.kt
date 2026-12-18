@@ -21,13 +21,13 @@ import org.jetbrains.compose.resources.painterResource
 
 /** Montage 체크박스(18dp, 모서리 5dp). 눌리는 영역은 48dp 다. */
 @Composable
-fun MontageCheckbox(
+fun BomCheckbox(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = MontageTheme.colors
+    val colors = BomTheme.colors
     val shape = RoundedCornerShape(5.dp)
     val fill = when {
         !checked -> Color.Transparent
@@ -67,8 +67,8 @@ fun MontageCheckbox(
 
 /** Montage 라디오(20dp). 고르면 테두리가 6dp 강조색 고리가 된다. 눌리는 영역은 48dp 다. */
 @Composable
-fun MontageRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val colors = MontageTheme.colors
+fun BomRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val colors = BomTheme.colors
     val ring = when {
         !enabled -> colors.lineNeutralTertiary
         selected -> colors.surfaceBrandPrimary

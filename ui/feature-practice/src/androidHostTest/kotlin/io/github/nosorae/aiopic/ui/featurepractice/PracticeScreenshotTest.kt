@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featurepractice
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -30,6 +30,6 @@ class PracticeScreenshotTest {
     @Test fun noQuestion() = shot(PracticeSamples.noQuestion)
 
     private fun shot(state: PracticeUiState, dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { PracticeScreen(state = state, onIntent = {}) }
+        BomTheme(darkTheme = dark) { PracticeScreen(state = state, onIntent = {}) }
     }
 }

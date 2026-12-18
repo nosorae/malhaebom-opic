@@ -21,23 +21,23 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MontageBottomSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit) {
-    val colors = MontageTheme.colors
+fun BomBottomSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit) {
+    val colors = BomTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = state,
-        shape = RoundedCornerShape(topStart = MontageRadius.radius24, topEnd = MontageRadius.radius24),
+        shape = RoundedCornerShape(topStart = BomRadius.radius24, topEnd = BomRadius.radius24),
         containerColor = colors.surfaceElevatedPrimary,
         contentColor = colors.foregroundNeutralPrimary,
         scrimColor = colors.effectDimmerPrimary,
         dragHandle = {
             Box(
                 Modifier
-                    .padding(vertical = MontageSpacing.spacing12)
-                    .size(width = MontageSpacing.spacing40, height = MontageSpacing.spacing4)
-                    .background(colors.lineNeutralPrimary, RoundedCornerShape(MontageRadius.radius4)),
+                    .padding(vertical = BomSpacing.spacing12)
+                    .size(width = BomSpacing.spacing40, height = BomSpacing.spacing4)
+                    .background(colors.lineNeutralPrimary, RoundedCornerShape(BomRadius.radius4)),
             )
         },
     ) {
