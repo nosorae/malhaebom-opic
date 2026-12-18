@@ -21,4 +21,11 @@ class MouthFirstTest {
 
         assertEquals(0.4f, out["sad"])
     }
+
+    @Test
+    fun aSlightlyOpenMouthTakesOffOnlyPartOfTheEmotion() {
+        val out = mouthFirst(mapOf("ih" to 0.05f, "ou" to 0.05f, "angry" to 1f))
+
+        assertEquals(0.65f, out.getValue("angry"), 0.001f, "입 모양 합 0.1 이면 감정을 3할 5푼만 줄인다")
+    }
 }
