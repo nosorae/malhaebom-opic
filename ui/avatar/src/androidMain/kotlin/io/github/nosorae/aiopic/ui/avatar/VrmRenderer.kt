@@ -18,9 +18,9 @@ import com.google.android.filament.Viewport
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.gltfio.AssetLoader
 import com.google.android.filament.gltfio.FilamentAsset
+import com.google.android.filament.gltfio.FilamentInstance
 import com.google.android.filament.gltfio.Gltfio
 import com.google.android.filament.gltfio.ResourceLoader
-import com.google.android.filament.gltfio.UbershaderProvider
 import io.github.nosorae.aiopic.libs.lipsync.api.AvatarPose
 import java.nio.ByteBuffer
 import kotlin.math.pow
@@ -28,10 +28,15 @@ import kotlin.math.sqrt
 
 /**
  * VRM 하나를 Filament 로 그린다. 모든 호출은 메인 스레드에서 한다.
- * 재질은 gltfio 기본(KHR_materials_unlit 폴백)이다. MToon 외곽선과 툰 셰이딩, 머리카락 흔들림은 다음 노드가 한다.
+ * 재질은 MToon 그늘만 옮긴 툰 재질이다(materials/toon.mat). 외곽선은 같은 에셋의 두 번째 인스턴스를 부풀려 뒷면만 그린다(inverted hull).
+ * 두 번째 인스턴스는 메시를 첫 인스턴스와 나눠 쓰고 뼈와 모프만 매 프레임 따라 맞춘다. 머리카락은 springBone 이 움직인다.
  * 엔진을 새로 만들면 셰이더를 다시 만드느라 몇 초 동안 그리지 못한다. 그래서 앱이 도는 동안 하나만 두고 화면만 붙였다 뗀다.
  */
-internal class VrmRenderer(model: ByteArray) {
+internal class VrmRenderer(
+    model: ByteArray,
+    toon: ByteArray,
+    outline: ByteArray,
+) {
     init {
         // 클래스를 읽기만 해도 네이티브를 올리면 Filament 가 없는 호스트 테스트가 죽는다. 만들 때 올린다.
         Gltfio.init()
@@ -44,11 +49,20 @@ internal class VrmRenderer(model: ByteArray) {
     private var ui: UiHelper? = null
     private var attached: TextureView? = null
     private var swapChain: SwapChain? = null
-    private val materials = UbershaderProvider(engine)
-    private val loader = AssetLoader(engine, materials, EntityManager.get())
     private val resources = ResourceLoader(engine)
-    private val asset: FilamentAsset
     private val vrm: VrmInfo
+    private val asset: FilamentAsset
+    private val main: FilamentInstance
+    private val hull: FilamentInstance
+
+    /** 첫 인스턴스의 노드 이름 -> 엔티티. 인스턴스가 둘이라 asset.getFirstEntityByName 은 어느 쪽인지 알 수 없다. */
+    private val byName = mutableMapOf<String, Int>()
+
+    /** 렌더러블 인스턴스 -> 같은 노드의 외곽선 인스턴스 쪽 렌더러블 인스턴스. 모프를 같이 건다. */
+    private val mirror = mutableMapOf<Int, Int>()
+    private val springs: SpringRig
+    private var lastFrame = 0L
+    private val transform = FloatArray(16)
 
     /** 표정 이름 -> (렌더러블 인스턴스, 모프 번호, 무게) */
     private val morphs = mutableMapOf<String, List<Triple<Int, Int, Float>>>()
@@ -64,24 +78,32 @@ internal class VrmRenderer(model: ByteArray) {
 
         val buffer = ByteBuffer.allocateDirect(model.size).put(model).flip() as ByteBuffer
         vrm = readVrm(buffer)
-        asset = loader.createAsset(buffer) ?: run {
+        val provider = ToonProvider(engine, direct(toon), vrm.toon)
+        val outlines = OutlineMaterials(engine, direct(outline), vrm.toon)
+        val instances = arrayOfNulls<FilamentInstance>(2)
+        asset = AssetLoader(engine, provider, EntityManager.get()).createInstancedAsset(buffer, instances) ?: run {
             engine.destroy()
             error("VRM 을 읽지 못했다")
         }
+        main = instances[0]!!
+        hull = instances[1]!!
         resources.loadResources(asset)
         asset.releaseSourceData()
         view.scene!!.addEntities(asset.entities)
-        // gltfio 재질은 처음 그릴 때 셰이더를 만들어 첫 몇 초에 멈춘다. 모든 변형을 미리 만들어 둔다.
-        for (m in asset.instance.materialInstances.map { it.material }.distinct()) {
+        for (e in main.entities) asset.getName(e)?.let { byName.putIfAbsent(it, e) }
+        useOutlines(outlines)
+        // 재질은 처음 그릴 때 셰이더를 만들어 첫 몇 초에 멈춘다. 모든 변형을 미리 만들어 둔다.
+        for (m in provider.materials + outlines.material) {
             m.compile(Material.CompilerPriorityQueue.HIGH, Material.UserVariantFilterBit.ALL, null, null)
         }
         bindExpressions()
         val tm = engine.transformManager
         for (bone in listOf("chest", "neck", "head", "leftEye", "rightEye")) {
-            val e = vrm.bones[bone]?.let(asset::getFirstEntityByName) ?: continue
+            val e = vrm.bones[bone]?.let(::entity) ?: continue
             if (e != 0) rig[bone] = Bone(e, tm)
         }
         lowerArms(tm)
+        springs = SpringRig(vrm.springs, ::entity, tm)
         // 상반신이 보이게 head 뼈 높이에 카메라를 맞춘다. VRM 1.0 은 +Z 를 바라본다.
         val head = FloatArray(16).also { tm.getWorldTransform(tm.getInstance(rig.getValue("head").entity), it) }
         val x = head[12].toDouble()
@@ -89,11 +111,27 @@ internal class VrmRenderer(model: ByteArray) {
         camera.lookAt(x, y + 0.03, DISTANCE, x, y - DROP, 0.0, 0.0, 1.0, 0.0)
     }
 
+    private fun entity(name: String) = byName[name] ?: 0
+
+    /** 외곽선 인스턴스의 프리미티브마다 같은 자리 툰 재질 이름에 맞는 외곽선 재질을 건다. */
+    private fun useOutlines(outlines: OutlineMaterials) {
+        val rm = engine.renderableManager
+        for ((m, h) in main.entities.zip(hull.entities)) {
+            if (!rm.hasComponent(m)) continue
+            val mi = rm.getInstance(m)
+            val hi = rm.getInstance(h)
+            mirror[mi] = hi
+            for (p in 0 until rm.getPrimitiveCount(mi)) {
+                rm.setMaterialInstanceAt(hi, p, outlines.forMaterial(rm.getMaterialInstanceAt(mi, p).name))
+            }
+        }
+    }
+
     private fun bindExpressions() {
         val rm = engine.renderableManager
 
         fun resolve(binds: List<MorphBind>) = binds.mapNotNull { b ->
-            val e = asset.getFirstEntityByName(b.node)
+            val e = entity(b.node)
             if (e == 0 || !rm.hasComponent(e)) return@mapNotNull null
             val inst = rm.getInstance(e)
             morphWeights.getOrPut(inst) { FloatArray(rm.getMorphTargetCount(inst)) }
@@ -111,7 +149,7 @@ internal class VrmRenderer(model: ByteArray) {
         for ((side, angle) in listOf("left" to -70f, "right" to 70f)) {
             val arm = vrm.bones["${side}UpperArm"] ?: continue
             for (name in listOf(arm) + vrm.aims[vrm.bones["${side}LowerArm"]].orEmpty()) {
-                val e = asset.getFirstEntityByName(name)
+                val e = entity(name)
                 if (e != 0) Bone(e, tm).rotate(0f, 0f, angle)
             }
         }
@@ -175,6 +213,11 @@ internal class VrmRenderer(model: ByteArray) {
     ) {
         if (surface == null || surface !== attached) return
         apply(pose)
+        // 탭에 오래 없다 돌아오면 간격이 몇 분이다. 머리카락이 한 번에 튀지 않게 자른다.
+        val dt = if (lastFrame == 0L) 1f / 60 else ((frameTimeNanos - lastFrame) / 1e9f).coerceIn(0f, 1f / 20)
+        lastFrame = frameTimeNanos
+        springs.update(dt)
+        follow()
         val chain = swapChain ?: return
         if (renderer.beginFrame(chain, frameTimeNanos)) {
             renderer.render(view)
@@ -203,7 +246,10 @@ internal class VrmRenderer(model: ByteArray) {
             add(morphs["lookDown"].orEmpty(), (-pose.lookY).coerceAtLeast(0f))
         }
         val rm = engine.renderableManager
-        for ((inst, w) in morphWeights) rm.setMorphWeights(inst, w, 0)
+        for ((inst, w) in morphWeights) {
+            rm.setMorphWeights(inst, w, 0)
+            mirror[inst]?.let { rm.setMorphWeights(it, w, 0) }
+        }
 
         // 머리 돌림은 neck 에 4할, head 에 6할 나눠 건다. 한 뼈에 몰면 목이 꺾여 보인다.
         // 오른쪽(캐릭터 기준)으로 돌리기는 Y 축 음수, 숙이기는 X 축 양수다.
@@ -216,7 +262,18 @@ internal class VrmRenderer(model: ByteArray) {
             rig["leftEye"]?.rotate(yaw, pitch, 0f)
             rig["rightEye"]?.rotate(yaw, pitch, 0f)
         }
-        asset.instance.animator.updateBoneMatrices()
+    }
+
+    /** 외곽선 인스턴스의 노드를 첫 인스턴스와 같은 자세로 맞추고 두 인스턴스의 스키닝 행렬을 새로 만든다. */
+    private fun follow() {
+        val tm = engine.transformManager
+        for ((m, h) in main.entities.zip(hull.entities)) {
+            if (!tm.hasComponent(m)) continue
+            tm.getTransform(tm.getInstance(m), transform)
+            tm.setTransform(tm.getInstance(h), transform)
+        }
+        main.animator.updateBoneMatrices()
+        hull.animator.updateBoneMatrices()
     }
 
     private fun add(
@@ -240,6 +297,8 @@ internal class VrmRenderer(model: ByteArray) {
         const val DROP = 0.22
 
         fun linear(c: Int) = (c / 255.0).pow(2.2)
+
+        fun direct(bytes: ByteArray) = ByteBuffer.allocateDirect(bytes.size).put(bytes).flip() as ByteBuffer
     }
 }
 

@@ -1,0 +1,27 @@
+// MToon 외곽선(inverted hull). 같은 메시를 법선 방향으로 width 만큼 부풀리고 앞면을 버려 뒷면만 그린다.
+// 고치면 scripts/avatar/build_materials.sh 로 다시 컴파일한다.
+material {
+    name : vrm_outline,
+    shadingModel : unlit,
+    // gltfio 가 glTF UV 를 이미 Filament 방향으로 바꿔 넣는다. matc 기본값(true)으로 두면 텍스처가 위아래로 뒤집힌다.
+    flipUV : false,
+    culling : front,
+    requires : [ tangents ],
+    parameters : [
+        { type : float3, name : color },
+        { type : float, name : width }
+    ]
+}
+
+vertex {
+    void materialVertex(inout MaterialVertexInputs material) {
+        material.worldPosition.xyz += material.worldNormal * materialParams.width;
+    }
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        material.baseColor = vec4(materialParams.color, 1.0);
+    }
+}

@@ -1,5 +1,6 @@
 package io.github.nosorae.aiopic.ui.avatar
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -25,6 +26,41 @@ internal class VrmInfo(
      * 같은 이름의 눈(Fcl_EYE_)과 눈썹(Fcl_BRW_) 모프만 골라 둔다. 없으면 비어 있다.
      */
     val upperFace: Map<String, List<MorphBind>>,
+    /** 재질 이름 -> MToon 값. */
+    val toon: Map<String, Toon>,
+    val springs: List<Spring>,
+)
+
+/** VRMC_materials_mtoon 에서 쓰는 것. 색은 선형이다. 외곽선 두께는 m 단위이고 없으면 0 이다. */
+internal class Toon(
+    val shade: FloatArray,
+    val toony: Float,
+    val shift: Float,
+    val outlineWidth: Float,
+    val outlineColor: FloatArray,
+)
+
+/** springBone 사슬 하나. 마디는 뿌리부터 끝까지 순서대로다. */
+internal class Spring(
+    val joints: List<SpringJointInfo>,
+    val colliders: List<SpringColliderInfo>,
+)
+
+internal class SpringJointInfo(
+    val node: String,
+    val stiffness: Float,
+    val drag: Float,
+    val gravity: Float,
+    val gravityDir: Vec3,
+    val hitRadius: Float,
+)
+
+/** 노드 로컬 공간의 구, [tail] 이 있으면 캡슐. */
+internal class SpringColliderInfo(
+    val node: String,
+    val offset: Vec3,
+    val radius: Float,
+    val tail: Vec3?,
 )
 
 /** glb 첫 청크(JSON)만 읽는다. 바이너리 청크는 gltfio 가 읽는다. */
@@ -90,5 +126,77 @@ internal fun readVrm(glb: ByteBuffer): VrmInfo {
                 }
             }
         }
-    return VrmInfo(expressions, bones, lookAt?.optString("type") != "expression", scale, aims, upperFace)
+    return VrmInfo(expressions, bones, lookAt?.optString("type") != "expression", scale, aims, upperFace, toon(json), springs(json, ::name))
+}
+
+private fun JSONArray?.floats(vararg default: Float) = if (this == null) default else FloatArray(length()) { getDouble(it).toFloat() }
+
+private fun JSONArray?.vec3(default: Vec3) = this?.let { Vec3(it.getDouble(0).toFloat(), it.getDouble(1).toFloat(), it.getDouble(2).toFloat()) } ?: default
+
+private fun toon(json: JSONObject): Map<String, Toon> {
+    val materials = json.optJSONArray("materials") ?: return emptyMap()
+    return (0 until materials.length()).mapNotNull { i ->
+        val m = materials.getJSONObject(i)
+        val t = m.optJSONObject("extensions")?.optJSONObject("VRMC_materials_mtoon") ?: return@mapNotNull null
+        // ponytail: shadeMultiplyTexture 는 읽지 않고 기본색 텍스처에 shadeColor 를 곱한다. 지금 모델은 둘이 같은 텍스처다.
+        // 화면 단위 두께(screenCoordinates)는 다루지 않는다. 지금 모델은 모두 worldCoordinates 다.
+        val width = if (t.optString("outlineWidthMode") == "worldCoordinates") t.optDouble("outlineWidthFactor", 0.0).toFloat() else 0f
+        m.getString("name") to
+            Toon(
+                t.optJSONArray("shadeColorFactor").floats(1f, 1f, 1f),
+                t.optDouble("shadingToonyFactor", 0.9).toFloat(),
+                t.optDouble("shadingShiftFactor", 0.0).toFloat(),
+                width,
+                t.optJSONArray("outlineColorFactor").floats(0f, 0f, 0f),
+            )
+    }.toMap()
+}
+
+private fun springs(
+    json: JSONObject,
+    name: (Int) -> String,
+): List<Spring> {
+    val spring = json.optJSONObject("extensions")?.optJSONObject("VRMC_springBone") ?: return emptyList()
+    val colliders =
+        spring.optJSONArray("colliders").let { a ->
+            List(a?.length() ?: 0) {
+                val c = a!!.getJSONObject(it)
+                val shape = c.getJSONObject("shape")
+                val sphere = shape.optJSONObject("sphere")
+                val capsule = shape.optJSONObject("capsule")
+                val s = sphere ?: capsule!!
+                SpringColliderInfo(
+                    name(c.getInt("node")),
+                    s.optJSONArray("offset").vec3(Vec3.ZERO),
+                    s.optDouble("radius", 0.0).toFloat(),
+                    capsule?.optJSONArray("tail").vec3(Vec3.ZERO).takeIf { capsule != null },
+                )
+            }
+        }
+    val groups =
+        spring.optJSONArray("colliderGroups").let { a ->
+            List(a?.length() ?: 0) {
+                val ids = a!!.getJSONObject(it).getJSONArray("colliders")
+                List(ids.length()) { k -> colliders[ids.getInt(k)] }
+            }
+        }
+    val springs = spring.optJSONArray("springs") ?: return emptyList()
+    return List(springs.length()) { i ->
+        val s = springs.getJSONObject(i)
+        val joints = s.getJSONArray("joints")
+        Spring(
+            List(joints.length()) {
+                val j = joints.getJSONObject(it)
+                SpringJointInfo(
+                    name(j.getInt("node")),
+                    j.optDouble("stiffness", 1.0).toFloat(),
+                    j.optDouble("dragForce", 0.5).toFloat(),
+                    j.optDouble("gravityPower", 0.0).toFloat(),
+                    j.optJSONArray("gravityDir").vec3(Vec3(0f, -1f, 0f)),
+                    j.optDouble("hitRadius", 0.0).toFloat(),
+                )
+            },
+            s.optJSONArray("colliderGroups").let { g -> List(g?.length() ?: 0) { groups[g!!.getInt(it)] }.flatten() },
+        )
+    }
 }
