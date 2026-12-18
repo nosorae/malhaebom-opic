@@ -3,7 +3,7 @@ package io.github.nosorae.aiopic.ui.avatar
 import android.graphics.Color
 import android.opengl.Matrix
 import android.view.Surface
-import android.view.SurfaceView
+import android.view.TextureView
 import com.google.android.filament.Camera
 import com.google.android.filament.ColorGrading
 import com.google.android.filament.Engine
@@ -27,20 +27,21 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * VRM 하나를 Filament 로 [surface] 에 그린다. 모든 호출은 메인 스레드에서 한다.
+ * VRM 하나를 Filament 로 그린다. 모든 호출은 메인 스레드에서 한다.
  * 재질은 gltfio 기본(KHR_materials_unlit 폴백)이다. MToon 외곽선과 툰 셰이딩, 머리카락 흔들림은 다음 노드가 한다.
- * SurfaceView 는 창 뒤에 두고 배경을 불투명하게 칠한다. 그래야 Compose 가 그리는 말풍선과 그라데이션이 캐릭터 위에 온다.
+ * 엔진을 새로 만들면 셰이더를 다시 만드느라 몇 초 동안 그리지 못한다. 그래서 앱이 도는 동안 하나만 두고 화면만 붙였다 뗀다.
  */
-internal class VrmRenderer(
-    surface: SurfaceView,
-    model: ByteArray,
-    background: Int,
-) {
+internal class VrmRenderer(model: ByteArray) {
+    init {
+        // 클래스를 읽기만 해도 네이티브를 올리면 Filament 가 없는 호스트 테스트가 죽는다. 만들 때 올린다.
+        Gltfio.init()
+    }
+
     private val engine = Engine.create()
     private val renderer = engine.createRenderer()
     private val view = engine.createView()
     private val camera = engine.createCamera(EntityManager.get().create())
-    private val ui = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
+    private var ui: UiHelper? = null
     private var swapChain: SwapChain? = null
     private val materials = UbershaderProvider(engine)
     private val loader = AssetLoader(engine, materials, EntityManager.get())
@@ -55,43 +56,17 @@ internal class VrmRenderer(
     private val rig = mutableMapOf<String, Bone>()
 
     init {
-        renderer.clearOptions = renderer.clearOptions.apply {
-            clear = true
-            // Filament 는 선형 색으로 칠한다. Compose 배경(sRGB)과 같아 보이게 바꿔 넣는다.
-            clearColor = doubleArrayOf(linear(Color.red(background)), linear(Color.green(background)), linear(Color.blue(background)), 1.0)
-        }
         view.scene = engine.createScene()
         // 기본 톤 매핑(ACES)은 흰 배경과 피부를 누렇게 누른다. 툰 재질은 텍스처 색 그대로가 맞아서 선형으로 둔다.
         view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Linear()).build(engine)
         view.camera = camera
-        ui.renderCallback =
-            object : UiHelper.RendererCallback {
-                override fun onNativeWindowChanged(surface: Surface) {
-                    swapChain?.let { engine.destroySwapChain(it) }
-                    swapChain = engine.createSwapChain(surface, ui.swapChainFlags)
-                }
-
-                override fun onDetachedFromSurface() {
-                    swapChain?.let {
-                        engine.destroySwapChain(it)
-                        engine.flushAndWait()
-                    }
-                    swapChain = null
-                }
-
-                override fun onResized(
-                    width: Int,
-                    height: Int,
-                ) {
-                    view.viewport = Viewport(0, 0, width, height)
-                    camera.setProjection(FOV, width.toDouble() / height, 0.05, 20.0, Camera.Fov.VERTICAL)
-                }
-            }
-        ui.attachTo(surface)
 
         val buffer = ByteBuffer.allocateDirect(model.size).put(model).flip() as ByteBuffer
         vrm = readVrm(buffer)
-        asset = loader.createAsset(buffer) ?: error("VRM 을 읽지 못했다")
+        asset = loader.createAsset(buffer) ?: run {
+            engine.destroy()
+            error("VRM 을 읽지 못했다")
+        }
         resources.loadResources(asset)
         asset.releaseSourceData()
         view.scene!!.addEntities(asset.entities)
@@ -139,6 +114,49 @@ internal class VrmRenderer(
                 if (e != 0) Bone(e, tm).rotate(0f, 0f, angle)
             }
         }
+    }
+
+    /** [surface] 에 그린다. 탭에 돌아올 때마다 새 화면이 붙는다. [background] 는 Compose 배경(sRGB)이다. */
+    fun attach(
+        surface: TextureView,
+        background: Int,
+    ) {
+        renderer.clearOptions = renderer.clearOptions.apply {
+            clear = true
+            // Filament 는 선형 색으로 칠한다. Compose 배경과 같아 보이게 바꿔 넣는다.
+            clearColor = doubleArrayOf(linear(Color.red(background)), linear(Color.green(background)), linear(Color.blue(background)), 1.0)
+        }
+        val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
+        helper.renderCallback =
+            object : UiHelper.RendererCallback {
+                override fun onNativeWindowChanged(surface: Surface) {
+                    swapChain?.let { engine.destroySwapChain(it) }
+                    swapChain = engine.createSwapChain(surface, helper.swapChainFlags)
+                }
+
+                override fun onDetachedFromSurface() {
+                    swapChain?.let {
+                        engine.destroySwapChain(it)
+                        engine.flushAndWait()
+                    }
+                    swapChain = null
+                }
+
+                override fun onResized(
+                    width: Int,
+                    height: Int,
+                ) {
+                    view.viewport = Viewport(0, 0, width, height)
+                    camera.setProjection(FOV, width.toDouble() / height, 0.05, 20.0, Camera.Fov.VERTICAL)
+                }
+            }
+        helper.attachTo(surface)
+        ui = helper
+    }
+
+    fun detach() {
+        ui?.detach()
+        ui = null
     }
 
     fun render(
@@ -200,21 +218,7 @@ internal class VrmRenderer(
         }
     }
 
-    fun destroy() {
-        ui.detach()
-        loader.destroyAsset(asset)
-        materials.destroyMaterials()
-        materials.destroy()
-        resources.destroy()
-        loader.destroy()
-        engine.destroy()
-    }
-
     private companion object {
-        init {
-            Gltfio.init()
-        }
-
         val MOUTH = listOf("aa", "ih", "ou", "ee", "oh")
         const val FOV = 24.0
 

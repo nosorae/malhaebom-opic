@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import io.github.nosorae.aiopic.engine.talk.TalkPhase
 import io.github.nosorae.aiopic.libs.lipsync.api.AvatarState
 import io.github.nosorae.aiopic.ui.avatar.AvatarDriver
 import io.github.nosorae.aiopic.ui.avatar.VrmAvatar
@@ -28,8 +29,15 @@ internal fun TalkCharacter(
         launch { current.captions.collect(driver::onCaption) }
         launch { current.micLevel.collect(driver::onUserLevel) }
         current.state.collect { state ->
-            if (state != null) driver.onState(AvatarState.valueOf(state.phase.name), state.paused, current.playedSamples)
+            if (state != null) driver.onState(state.phase.avatar(), state.paused, current.playedSamples)
         }
     }
     VrmAvatar(driver, { current?.playedSamples ?: 0L }, MontageTheme.colors.backgroundNeutralPrimary, modifier)
+}
+
+private fun TalkPhase.avatar() = when (this) {
+    TalkPhase.Idle -> AvatarState.Idle
+    TalkPhase.Listening -> AvatarState.Listening
+    TalkPhase.Thinking -> AvatarState.Thinking
+    TalkPhase.Speaking -> AvatarState.Speaking
 }
