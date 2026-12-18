@@ -2421,6 +2421,27 @@
       "issue": 358,
       "start": "2026-12-18",
       "end": "2026-12-18"
+    },
+    {
+      "id": "talk-layout",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "캐릭터를 위 버튼 줄 아래로 내리고 말풍선 영역은 최대 높이만 둔다",
+      "dependsOn": [
+        "talk-clear-confirm"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "docs/specs/product.md"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "말풍선이 없으면 말풍선 영역 높이가 0 이고 많아도 최대 높이를 넘지 않으며, 캐릭터 영역이 위 버튼 줄 아래에서 시작한다",
+      "status": "doing",
+      "issue": 356,
+      "start": "2026-12-18"
     }
   ]
 }
