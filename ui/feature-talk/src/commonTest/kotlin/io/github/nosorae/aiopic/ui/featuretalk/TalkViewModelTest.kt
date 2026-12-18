@@ -187,6 +187,7 @@ class TalkViewModelTest {
         advanceUntilIdle()
 
         viewModel.onIntent(TalkIntent.Clear)
+        viewModel.onIntent(TalkIntent.ClearConfirmed)
         advanceUntilIdle()
         control.state.value = ended
         advanceUntilIdle()
@@ -205,9 +206,38 @@ class TalkViewModelTest {
         advanceUntilIdle()
 
         viewModel.onIntent(TalkIntent.Clear)
+        viewModel.onIntent(TalkIntent.ClearConfirmed)
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.lines.isEmpty() && control.sent.isEmpty() && control.started.isEmpty())
+    }
+
+    @Test
+    fun `비우기를 누르면 묻기만 하고 아직 지우지 않는다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Clear)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.askClear)
+        assertEquals(running.lines, viewModel.uiState.value.lines)
+        assertTrue(control.sent.isEmpty())
+    }
+
+    @Test
+    fun `비우기 확인을 취소하면 말풍선과 대화가 그대로다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Clear)
+        viewModel.onIntent(TalkIntent.ClearCanceled)
+        advanceUntilIdle()
+
+        assertEquals(false to running.lines, viewModel.uiState.value.askClear to viewModel.uiState.value.lines)
+        assertTrue(control.sent.isEmpty() && control.started.isEmpty())
     }
 
     @Test

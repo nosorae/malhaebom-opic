@@ -101,7 +101,8 @@ fun BomDialog(
     cancel: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-) = BomAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel)
+    negative: Boolean = false,
+) = BomAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel, negative = negative)
 
 /**
  * 대화상자 창 없이 내용만 그린다. 스크린샷과 미리보기가 쓴다.
