@@ -2293,6 +2293,27 @@
       "status": "doing",
       "issue": 344,
       "start": "2026-12-18"
+    },
+    {
+      "id": "avatar-character-6",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "원어민 캐릭터를 6번(실버 라벤더 남자)으로 바꾼다",
+      "dependsOn": [
+        "avatar-android-mtoon"
+      ],
+      "owns": [
+        "ui/avatar/",
+        "scripts/avatar/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "python3 -m unittest discover -s scripts/avatar && ./gradlew :ui:avatar:allTests",
+      "done_desc": "VRoid 샘플 남자 모델을 VRM 1.0 으로 바꾸고 머리를 실버 라벤더로 칠한 모델을 두 플랫폼이 같은 표정 이름으로 그린다",
+      "status": "doing",
+      "issue": 346,
+      "start": "2026-12-18"
     }
   ]
 }
