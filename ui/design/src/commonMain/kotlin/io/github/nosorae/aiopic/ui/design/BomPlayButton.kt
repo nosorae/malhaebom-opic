@@ -72,11 +72,11 @@ fun BomPlayButton(
                         modifier = Modifier
                             .size(CIRCLE)
                             .clip(CircleShape)
-                            .background(if (enabled) colors.surfaceBrandPrimary else colors.surfaceDisablePrimary)
-                            .indication(interaction, ripple(color = colors.onBrand)),
+                            .background(if (enabled) colors.bgBrandSolid else colors.bgDisabled)
+                            .indication(interaction, ripple(color = colors.fgOnBrandSolid)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(painterResource(icon), contentDescription = null, tint = if (enabled) colors.onBrand else colors.foregroundDisablePrimary, modifier = Modifier.size(36.dp))
+                        Icon(painterResource(icon), contentDescription = null, tint = if (enabled) colors.fgOnBrandSolid else colors.fgDisabled, modifier = Modifier.size(36.dp))
                     }
                 }
             }
@@ -85,7 +85,7 @@ fun BomPlayButton(
         Text(
             text = text,
             style = BomTheme.typography.headline1.bold,
-            color = if (enabled) colors.foregroundBrandPrimary else colors.foregroundDisablePrimary,
+            color = if (enabled) colors.fgBrand else colors.fgDisabled,
             modifier = if (busy) Modifier.alpha(0f) else Modifier,
         )
     }

@@ -31,13 +31,13 @@ fun BomCheckbox(
     val shape = RoundedCornerShape(5.dp)
     val fill = when {
         !checked -> Color.Transparent
-        enabled -> colors.surfaceBrandPrimary
-        else -> colors.surfaceDisablePrimary
+        enabled -> colors.bgBrandSolid
+        else -> colors.bgDisabled
     }
     val border = when {
         checked -> fill
-        enabled -> colors.lineNeutralPrimary
-        else -> colors.lineNeutralTertiary
+        enabled -> colors.strokeNeutralWeak
+        else -> colors.strokeNeutralSubtle
     }
     Box(
         modifier = modifier
@@ -58,7 +58,7 @@ fun BomCheckbox(
                     painterResource(Res.drawable.icon_normal_check_thick),
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = if (enabled) colors.onBrand else colors.foregroundDisablePrimary,
+                    tint = if (enabled) colors.fgOnBrandSolid else colors.fgDisabled,
                 )
             }
         }
@@ -70,9 +70,9 @@ fun BomCheckbox(
 fun BomRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = BomTheme.colors
     val ring = when {
-        !enabled -> colors.lineNeutralTertiary
-        selected -> colors.surfaceBrandPrimary
-        else -> colors.lineNeutralPrimary
+        !enabled -> colors.strokeNeutralSubtle
+        selected -> colors.bgBrandSolid
+        else -> colors.strokeNeutralWeak
     }
     Box(
         modifier = modifier

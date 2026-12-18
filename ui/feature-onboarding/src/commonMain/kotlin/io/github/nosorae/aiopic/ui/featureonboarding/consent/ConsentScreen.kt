@@ -70,7 +70,7 @@ fun ConsentScreen(onIntent: (ConsentIntent) -> Unit, modifier: Modifier = Modifi
                 Text(
                     text = stringResource(notice),
                     style = if (notice == Res.string.consent_free_tier) style.bold else style.regular,
-                    color = BomTheme.colors.foregroundNeutralPrimary,
+                    color = BomTheme.colors.fgNeutral,
                 )
             }
         }

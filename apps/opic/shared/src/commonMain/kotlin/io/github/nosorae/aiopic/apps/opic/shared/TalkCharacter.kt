@@ -32,7 +32,7 @@ internal fun TalkCharacter(
             if (state != null) driver.onState(state.phase.avatar(), state.paused, current.playedSamples)
         }
     }
-    VrmAvatar(driver, { current?.playedSamples ?: 0L }, BomTheme.colors.backgroundNeutralPrimary, modifier)
+    VrmAvatar(driver, { current?.playedSamples ?: 0L }, BomTheme.colors.bgLayerDefault, modifier)
 }
 
 private fun TalkPhase.avatar() = when (this) {

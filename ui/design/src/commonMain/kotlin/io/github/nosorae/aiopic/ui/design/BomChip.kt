@@ -46,22 +46,22 @@ fun BomChip(
     val press = rememberPressScale(interaction)
     val background by animateColorAsState(
         when {
-            !enabled -> if (solid) colors.surfaceDisablePrimary else Color.Transparent
-            active -> colors.surfaceBrandPrimaryOpacity5
-            solid -> colors.surfaceNeutralTertiary
+            !enabled -> if (solid) colors.bgDisabled else Color.Transparent
+            active -> colors.bgBrandWeak
+            solid -> colors.bgNeutralMuted
             else -> Color.Transparent
         },
         BomMotion.spec(BomMotion.SHORT_MILLIS),
     )
     val border = when {
         solid -> Color.Transparent
-        enabled && active -> colors.surfaceBrandPrimaryOpacity28
-        else -> colors.lineNeutralSecondary
+        enabled && active -> colors.strokeBrandWeak
+        else -> colors.strokeNeutralMuted
     }
     val content = when {
-        !enabled -> colors.foregroundDisablePrimary
-        active -> colors.foregroundBrandPrimary
-        else -> colors.foregroundNeutralPrimary
+        !enabled -> colors.fgDisabled
+        active -> colors.fgBrand
+        else -> colors.fgNeutral
     }
     Box(
         modifier = modifier

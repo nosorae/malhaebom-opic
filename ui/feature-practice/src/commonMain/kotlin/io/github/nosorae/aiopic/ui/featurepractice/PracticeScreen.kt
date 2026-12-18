@@ -213,7 +213,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
                 Text(
                     text = it,
                     style = BomTheme.typography.heading2.bold,
-                    color = if (recording) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralPrimary,
+                    color = if (recording) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter),
                 )
@@ -223,7 +223,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
                 Text(
                     text = stringResource(Res.string.practice_hint),
                     style = BomTheme.typography.body2.regular,
-                    color = BomTheme.colors.foregroundNeutralSecondary,
+                    color = BomTheme.colors.fgNeutralMuted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter),
                 )
@@ -232,7 +232,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
                 Text(
                     text = stringResource(it.message),
                     style = BomTheme.typography.body2.medium,
-                    color = BomTheme.colors.foregroundNegativePrimary,
+                    color = BomTheme.colors.fgCritical,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter).testTag("practice-error"),
                 )
@@ -258,14 +258,14 @@ internal fun WhyThisQuestion(weakness: PracticeWeakness?) {
         modifier = Modifier
             .padding(horizontal = Gutter)
             .clip(RoundedCornerShape(BomRadius.radius10))
-            .background(colors.surfaceNeutralSecondary)
+            .background(colors.bgNeutralWeak)
             .padding(horizontal = BomSpacing.spacing12, vertical = BomSpacing.spacing8)
             .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (weakness == null) {
-            Text(stringResource(Res.string.practice_any_type), style = BomTheme.typography.label1.medium, color = colors.foregroundNeutralSecondary)
+            Text(stringResource(Res.string.practice_any_type), style = BomTheme.typography.label1.medium, color = colors.fgNeutralMuted)
             return@Row
         }
         // 큰 글자에서는 유형 이름 쪽이 줄을 바꾸고 점수는 한 줄로 남는다.
@@ -273,14 +273,14 @@ internal fun WhyThisQuestion(weakness: PracticeWeakness?) {
             text = buildAnnotatedString {
                 append(stringResource(Res.string.practice_weak_type))
                 append("  ")
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.foregroundNeutralPrimary)) { append(weakness.typeName) }
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.fgNeutral)) { append(weakness.typeName) }
             },
             style = BomTheme.typography.label1.medium,
-            color = colors.foregroundNeutralSecondary,
+            color = colors.fgNeutralMuted,
             modifier = Modifier.weight(1f, fill = false),
         )
         BomProgressBar(weakness.score / 100f, Modifier.width(BomSpacing.spacing32).height(BomSpacing.spacing4))
-        Text(stringResource(Res.string.practice_weak_score, weakness.score), style = BomTheme.typography.label1.bold, color = colors.foregroundBrandPrimary)
+        Text(stringResource(Res.string.practice_weak_score, weakness.score), style = BomTheme.typography.label1.bold, color = colors.fgBrand)
     }
 }
 
@@ -295,7 +295,7 @@ internal fun ScriptPanel(script: String) {
             .padding(horizontal = Gutter)
             .fillMaxWidth()
             .clip(RoundedCornerShape(BomRadius.radius12))
-            .background(colors.surfaceNeutralSecondary),
+            .background(colors.bgNeutralWeak),
     ) {
         Row(
             Modifier
@@ -306,15 +306,15 @@ internal fun ScriptPanel(script: String) {
                 .testTag("practice-script-toggle"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(Res.string.practice_script), style = BomTheme.typography.label1.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
-            Text(toggle, style = BomTheme.typography.label1.medium, color = colors.foregroundBrandPrimary)
+            Text(stringResource(Res.string.practice_script), style = BomTheme.typography.label1.bold, color = colors.fgNeutral, modifier = Modifier.weight(1f))
+            Text(toggle, style = BomTheme.typography.label1.medium, color = colors.fgBrand)
         }
         if (open) {
             // AL 스크립트(16~20문장)를 다 펴면 녹음 상태와 목소리 띠가 화면 밖으로 밀린다. 칸 높이를 묶고 칸 안에서 스크롤한다.
             Text(
                 script,
                 style = BomTheme.typography.body2.regular,
-                color = colors.foregroundNeutralPrimary,
+                color = colors.fgNeutral,
                 modifier = Modifier
                     .heightIn(max = ScriptMaxHeight)
                     .verticalScroll(rememberScrollState())

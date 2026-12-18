@@ -26,7 +26,7 @@ import kotlin.time.Duration
 
 /**
  * 문항 녹음 중 아래 버튼 둘(연습과 시험이 같이 쓴다).
- * 다시 듣기는 쓸 수 있는 [replayWindow] 동안 버튼 둘레의 주홍 테두리가 위 가운데부터 시계 방향으로 줄어들고,
+ * 다시 듣기는 쓸 수 있는 [replayWindow] 동안 버튼 둘레의 강조색 테두리가 위 가운데부터 시계 방향으로 줄어들고,
  * 시간이 끝나거나 [canReplay] 가 꺼지면 버튼이 옅어지며 접히고 Next 가 그만큼 넓어진다.
  * Next 는 켜지기까지 [nextDelay] 동안 채움이 차오르고, 다 차서 켜지면 누름 진동을 한 번 낸다.
  * 동작 줄이기면 다시 듣기는 바로 사라지고 Next 는 켜지기까지 남은 초를 글자로 보인다.
@@ -98,11 +98,11 @@ private fun Modifier.folding(share: State<Float>): Modifier = this
         layout(width, placeable.height) { placeable.place(0, 0) }
     }
 
-/** 버튼 둘레 옅은 테두리 위에 위 가운데부터 시계 방향으로 [remaining] 비율만큼 주홍 테두리를 그린다. 남은 다시 듣기 시간이다. */
+/** 버튼 둘레 옅은 테두리 위에 위 가운데부터 시계 방향으로 [remaining] 비율만큼 강조색 테두리를 그린다. 남은 다시 듣기 시간이다. */
 @Composable
 private fun Modifier.shrinkingRing(remaining: () -> Float): Modifier {
-    val color = BomTheme.colors.foregroundBrandPrimary
-    val track = BomTheme.colors.lineNeutralSecondary
+    val color = BomTheme.colors.fgBrand
+    val track = BomTheme.colors.strokeNeutralMuted
     return drawWithCache {
         val stroke = 2.dp.toPx()
         val inset = stroke / 2

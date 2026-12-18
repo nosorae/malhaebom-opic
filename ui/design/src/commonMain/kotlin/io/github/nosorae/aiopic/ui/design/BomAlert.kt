@@ -123,14 +123,14 @@ internal fun BomAlertContent(
     Column(
         modifier
             .clip(RoundedCornerShape(BomRadius.radius24))
-            .background(colors.surfaceElevatedPrimary)
+            .background(colors.bgLayerFloating)
             .padding(BomSpacing.spacing24),
     ) {
         if (title != null) {
-            Text(title, style = typography.heading1.bold, color = colors.foregroundNeutralPrimary)
+            Text(title, style = typography.heading1.bold, color = colors.fgNeutral)
             Spacer(Modifier.height(BomSpacing.spacing8))
         }
-        Text(message, style = typography.body1.regular, color = colors.foregroundNeutralTertiary)
+        Text(message, style = typography.body1.regular, color = colors.fgNeutralSubtle)
         Spacer(Modifier.height(BomSpacing.spacing24))
         AlertButtons {
             BomButton(

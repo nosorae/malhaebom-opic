@@ -48,7 +48,7 @@ fun AppInfoScreen(licenses: String?, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         ) {
             listOf(Res.string.app_info_about, Res.string.app_info_design, Res.string.app_info_font).forEach {
-                Text(stringResource(it), style = typography.body1Reading.regular, color = colors.foregroundNeutralPrimary)
+                Text(stringResource(it), style = typography.body1Reading.regular, color = colors.fgNeutral)
             }
             licenses?.let { text ->
                 licenseBlocks(text).forEach { block ->
@@ -56,13 +56,13 @@ fun AppInfoScreen(licenses: String?, modifier: Modifier = Modifier) {
                         is LicenseBlock.Heading -> Text(
                             text = block.text,
                             style = typography.headline1.bold,
-                            color = colors.foregroundNeutralStrong,
+                            color = colors.fgNeutral,
                             modifier = Modifier.padding(top = BomSpacing.spacing16).semantics { heading() },
                         )
 
-                        is LicenseBlock.Body -> Text(block.text, style = typography.body2Reading.regular, color = colors.foregroundNeutralPrimary)
+                        is LicenseBlock.Body -> Text(block.text, style = typography.body2Reading.regular, color = colors.fgNeutral)
 
-                        is LicenseBlock.Verbatim -> Text(block.text, style = typography.label2.regular, color = colors.foregroundNeutralSecondary)
+                        is LicenseBlock.Verbatim -> Text(block.text, style = typography.label2.regular, color = colors.fgNeutralMuted)
                     }
                 }
             }

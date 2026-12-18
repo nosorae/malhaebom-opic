@@ -18,7 +18,7 @@ fun BomIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    tint: Color = BomTheme.colors.foregroundNeutralPrimary,
+    tint: Color = BomTheme.colors.fgNeutral,
 ) {
     val colors = BomTheme.colors
     // ponytail: Material 3 IconButton 이 48dp 영역, 원형 눌림 효과, 비활성 처리를 이미 한다. 색만 Montage 로 바꾼다.
@@ -26,7 +26,7 @@ fun BomIconButton(
         Icon(
             painter = painterResource(icon),
             contentDescription = contentDescription,
-            tint = if (enabled) tint else colors.foregroundDisablePrimary,
+            tint = if (enabled) tint else colors.fgDisabled,
             modifier = Modifier.size(24.dp),
         )
     }

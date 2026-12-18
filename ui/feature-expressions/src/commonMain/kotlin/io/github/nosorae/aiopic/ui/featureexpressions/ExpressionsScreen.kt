@@ -75,7 +75,7 @@ fun ExpressionsScreen(
                         SectionTitle(stringResource(Res.string.expressions_error_types))
                         state.errorCounts.forEach { (type, count) ->
                             BomListCell(title = stringResource(type.label)) {
-                                Text(stringResource(Res.string.expressions_error_count, count), style = BomTheme.typography.body2.bold, color = BomTheme.colors.foregroundNeutralPrimary)
+                                Text(stringResource(Res.string.expressions_error_count, count), style = BomTheme.typography.body2.bold, color = BomTheme.colors.fgNeutral)
                             }
                         }
                     }
@@ -120,17 +120,17 @@ private fun TodayReview(state: ExpressionsUiState, onStartReview: () -> Unit) {
         Modifier
             .padding(horizontal = Gutter, vertical = BomSpacing.spacing12)
             .fillMaxWidth()
-            .background(colors.surfaceNeutralSecondary, RoundedCornerShape(BomRadius.radius16))
+            .background(colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16))
             .padding(BomSpacing.spacing20),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(stringResource(Res.string.expressions_today), style = typography.headline1.bold, color = colors.foregroundNeutralPrimary)
+        Text(stringResource(Res.string.expressions_today), style = typography.headline1.bold, color = colors.fgNeutral)
         Text(
             text = if (state.todayCount > 0) stringResource(Res.string.expressions_today_left, state.todayCount, state.minutesLeft) else stringResource(Res.string.expressions_today_done),
             style = typography.body1.regular,
-            color = colors.foregroundNeutralPrimary,
+            color = colors.fgNeutral,
         )
-        Text(stringResource(Res.string.expressions_week_days, state.weekDays), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.expressions_week_days, state.weekDays), style = typography.body2.regular, color = colors.fgNeutralMuted)
         BomButton(
             text = stringResource(Res.string.expressions_start_review),
             onClick = onStartReview,
@@ -145,14 +145,14 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         style = BomTheme.typography.headline2.bold,
-        color = BomTheme.colors.foregroundNeutralPrimary,
+        color = BomTheme.colors.fgNeutral,
         modifier = Modifier.padding(start = Gutter, end = Gutter, top = BomSpacing.spacing20, bottom = BomSpacing.spacing4),
     )
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = modifier)
+    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
 }
 
 private val ExpressionFilter.label

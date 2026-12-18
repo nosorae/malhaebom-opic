@@ -40,9 +40,9 @@ internal fun ContentFixRow(fix: ContentFix) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Text(fix.problem, style = typography.body2.bold, color = colors.foregroundNeutralStrong)
-        Text(stringResource(Res.string.answer_original, fix.original), style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
-        Text(stringResource(Res.string.answer_corrected, fix.corrected), style = typography.body2.regular, color = colors.foregroundNeutralPrimary)
+        Text(fix.problem, style = typography.body2.bold, color = colors.fgNeutral)
+        Text(stringResource(Res.string.answer_original, fix.original), style = typography.label1.regular, color = colors.fgNeutralMuted)
+        Text(stringResource(Res.string.answer_corrected, fix.corrected), style = typography.body2.regular, color = colors.fgNeutral)
     }
 }
 
@@ -65,14 +65,14 @@ internal fun FinalScript(
     val colors = BomTheme.colors
     val typography = BomTheme.typography
     Column(Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
-        Text(stringResource(Res.string.answer_script_help), style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.answer_script_help), style = typography.label1.regular, color = colors.fgNeutralMuted)
         Text(
             text = script,
             style = typography.body1Reading.regular,
-            color = colors.foregroundNeutralStrong,
+            color = colors.fgNeutral,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(colors.backgroundNeutralSecondary, RoundedCornerShape(BomRadius.radius16))
+                .background(colors.bgLayerBasement, RoundedCornerShape(BomRadius.radius16))
                 .padding(BomSpacing.spacing16)
                 .testTag("final-script"),
         )
@@ -101,7 +101,7 @@ internal fun FinalScript(
                 Text(
                     text = stringResource(Res.string.answer_script_copied),
                     style = typography.body2.regular,
-                    color = colors.foregroundNeutralPrimary,
+                    color = colors.fgNeutral,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }

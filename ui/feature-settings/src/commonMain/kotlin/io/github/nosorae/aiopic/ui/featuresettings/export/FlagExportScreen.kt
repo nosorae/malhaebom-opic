@@ -79,11 +79,11 @@ fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> U
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
-            Text(stringResource(Res.string.export_count, state.count), style = typography.title3.bold, color = colors.foregroundNeutralStrong)
+            Text(stringResource(Res.string.export_count, state.count), style = typography.title3.bold, color = colors.fgNeutral)
             Text(
                 text = stringResource(if (state.count > 0) Res.string.export_help else Res.string.export_empty),
                 style = typography.body1Reading.regular,
-                color = colors.foregroundNeutralSecondary,
+                color = colors.fgNeutralMuted,
             )
             if (state.copied) {
                 // 복사는 바로 끝나서 기다림 표시 없이 끝났다는 체크만 그리고, 체크가 보일 때 성공 진동을 낸다.
@@ -94,7 +94,7 @@ fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> U
                     Text(
                         text = stringResource(Res.string.export_copied),
                         style = typography.body1Reading.regular,
-                        color = colors.foregroundNeutralPrimary,
+                        color = colors.fgNeutral,
                         modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }

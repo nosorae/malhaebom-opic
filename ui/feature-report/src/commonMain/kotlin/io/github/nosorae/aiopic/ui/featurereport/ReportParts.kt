@@ -34,7 +34,7 @@ internal fun SectionTitle(text: String) {
     Text(
         text = text,
         style = BomTheme.typography.label1.bold,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = BomSpacing.spacing20, end = BomSpacing.spacing20, top = BomSpacing.spacing24, bottom = BomSpacing.spacing8)
@@ -47,7 +47,7 @@ internal fun Paragraph(text: String, secondary: Boolean = false) {
     Text(
         text = text,
         style = BomTheme.typography.body1Reading.regular,
-        color = if (secondary) BomTheme.colors.foregroundNeutralSecondary else BomTheme.colors.foregroundNeutralPrimary,
+        color = if (secondary) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgNeutral,
         modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
     )
 }

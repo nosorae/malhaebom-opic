@@ -54,7 +54,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
     BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.expressions_title)) }) {
         val detail = state.detail
         if (detail == null) {
-            if (state.loaded) Text(stringResource(Res.string.detail_missing), style = typography.body1.regular, color = colors.foregroundNeutralSecondary, modifier = Modifier.padding(Gutter))
+            if (state.loaded) Text(stringResource(Res.string.detail_missing), style = typography.body1.regular, color = colors.fgNeutralMuted, modifier = Modifier.padding(Gutter))
             return@BomScreen
         }
         val card = detail.card
@@ -86,7 +86,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
             Field(stringResource(Res.string.detail_context)) { Value(card.context) }
             Field(stringResource(Res.string.detail_history)) {
                 Value(stringResource(Res.string.detail_history_value, card.reviewCount, card.againCount, detail.nextReview.month.ordinal + 1, detail.nextReview.day))
-                if (state.intervalExtended) Text(stringResource(Res.string.detail_interval_extended), style = typography.body2.medium, color = colors.foregroundBrandPrimary)
+                if (state.intervalExtended) Text(stringResource(Res.string.detail_interval_extended), style = typography.body2.medium, color = colors.fgBrand)
             }
             if (!state.editing) {
                 Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -120,14 +120,14 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
 @Composable
 private fun Field(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-        Text(title, style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundNeutralSecondary)
+        Text(title, style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgNeutralMuted)
         content()
     }
 }
 
 @Composable
 private fun Value(text: String) {
-    Text(text, style = BomTheme.typography.body1Reading.regular, color = BomTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.body1Reading.regular, color = BomTheme.colors.fgNeutral)
 }
 
 internal object ExpressionDetailSamples {

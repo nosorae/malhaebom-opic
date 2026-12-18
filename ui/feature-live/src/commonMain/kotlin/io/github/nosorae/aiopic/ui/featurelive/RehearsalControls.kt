@@ -37,12 +37,12 @@ internal fun RehearsalControls(state: RehearsalUiState, onStart: () -> Unit, onS
             RehearsalStep.Recording -> null
             RehearsalStep.Transcribing -> Res.string.live_rehearse_transcribing
         }
-        message?.let { Text(stringResource(it), style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralPrimary) }
+        message?.let { Text(stringResource(it), style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutral) }
         if (state.step == RehearsalStep.Recording) {
             Text(
                 stringResource(Res.string.live_rehearse_recording, state.recorded.clockText()),
                 style = BomTheme.typography.heading2.bold,
-                color = BomTheme.colors.foregroundBrandPrimary,
+                color = BomTheme.colors.fgBrand,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )

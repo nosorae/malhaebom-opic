@@ -60,15 +60,15 @@ fun BomTextField(
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(BomRadius.radius14)
     val border = when {
-        !enabled -> colors.lineNeutralTertiary
-        error && focused -> colors.foregroundNegativePrimary.copy(alpha = 0.52f)
-        error -> colors.foregroundNegativePrimary.copy(alpha = 0.43f)
-        focused -> colors.surfaceBrandPrimary.copy(alpha = 0.43f)
-        else -> colors.lineNeutralSecondary
+        !enabled -> colors.strokeNeutralSubtle
+        error && focused -> colors.fgCritical.copy(alpha = 0.52f)
+        error -> colors.fgCritical.copy(alpha = 0.43f)
+        focused -> colors.bgBrandSolid.copy(alpha = 0.43f)
+        else -> colors.strokeNeutralMuted
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (title != null) {
-            Text(title, style = typography.label1.bold, color = colors.foregroundNeutralSecondary)
+            Text(title, style = typography.label1.bold, color = colors.fgNeutralMuted)
         }
         BasicTextField(
             value = value,
@@ -76,10 +76,10 @@ fun BomTextField(
             enabled = enabled,
             singleLine = singleLine,
             textStyle = typography.body2.regular.copy(
-                color = if (enabled) colors.foregroundNeutralPrimary else colors.foregroundNeutralTertiary,
+                color = if (enabled) colors.fgNeutral else colors.fgNeutralSubtle,
                 fontFamily = fontFamily ?: typography.body2.regular.fontFamily,
             ),
-            cursorBrush = SolidColor(colors.foregroundBrandPrimary),
+            cursorBrush = SolidColor(colors.fgBrand),
             keyboardOptions = keyboardOptions,
             visualTransformation = visualTransformation,
             interactionSource = interaction,
@@ -88,7 +88,7 @@ fun BomTextField(
                 Row(
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
-                        .background(if (enabled) colors.backgroundNeutralPrimary else colors.surfaceNeutralTertiary, shape)
+                        .background(if (enabled) colors.bgLayerDefault else colors.bgNeutralMuted, shape)
                         .border(1.dp, border, shape)
                         .padding(start = 12.dp, end = if (trailing == null) 12.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -98,7 +98,7 @@ fun BomTextField(
                             Text(
                                 text = placeholder,
                                 style = typography.body2.regular,
-                                color = if (enabled) colors.foregroundNeutralTertiary else colors.foregroundDisablePrimary,
+                                color = if (enabled) colors.fgNeutralSubtle else colors.fgDisabled,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -113,7 +113,7 @@ fun BomTextField(
             Text(
                 text = description,
                 style = typography.caption1.regular,
-                color = if (enabled && error) colors.foregroundNegativePrimary else colors.foregroundNeutralTertiary,
+                color = if (enabled && error) colors.fgCritical else colors.fgNeutralSubtle,
             )
         }
     }

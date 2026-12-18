@@ -54,7 +54,7 @@ fun PartnerScreen(state: PartnerUiState, onIntent: (PartnerIntent) -> Unit, modi
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
-            Text(stringResource(Res.string.partner_wishes), style = typography.heading2.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.partner_wishes), style = typography.heading2.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
             BomTextField(
                 value = state.wishesDraft,
                 onValueChange = { onIntent(PartnerIntent.TypeWishes(it)) },
@@ -71,11 +71,11 @@ fun PartnerScreen(state: PartnerUiState, onIntent: (PartnerIntent) -> Unit, modi
                 type = BomButtonType.Assistive,
                 modifier = Modifier.fillMaxWidth(),
             )
-            HorizontalDivider(Modifier.padding(vertical = BomSpacing.spacing12), color = colors.surfaceNeutralSecondary)
-            Text(stringResource(Res.string.partner_facts), style = typography.heading2.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
-            Text(stringResource(Res.string.partner_facts_hint), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+            HorizontalDivider(Modifier.padding(vertical = BomSpacing.spacing12), color = colors.bgNeutralWeak)
+            Text(stringResource(Res.string.partner_facts), style = typography.heading2.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.partner_facts_hint), style = typography.body2.regular, color = colors.fgNeutralMuted)
             if (state.loaded && state.facts.isEmpty()) {
-                Text(stringResource(Res.string.partner_facts_empty), style = typography.body1.regular, color = colors.foregroundNeutralSecondary)
+                Text(stringResource(Res.string.partner_facts_empty), style = typography.body1.regular, color = colors.fgNeutralMuted)
             }
             state.facts.forEach { fact ->
                 if (fact.id == state.editing) EditingFact(state, onIntent) else FactRow(fact, onIntent)
@@ -90,7 +90,7 @@ private fun FactRow(fact: Fact, onIntent: (PartnerIntent) -> Unit) {
     val edit = stringResource(Res.string.partner_edit_fact, fact.text)
     val delete = stringResource(Res.string.partner_delete_fact, fact.text)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-        Text(fact.text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
+        Text(fact.text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
         BomButton(
             text = stringResource(Res.string.partner_edit),
             onClick = { onIntent(PartnerIntent.StartEdit(fact.id)) },

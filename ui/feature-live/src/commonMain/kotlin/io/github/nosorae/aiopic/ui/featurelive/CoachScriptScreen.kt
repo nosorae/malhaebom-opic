@@ -66,7 +66,7 @@ fun CoachScriptScreen(state: CoachScriptUiState, onIntent: (CoachScriptIntent) -
             state.writing -> Column(Modifier.fillMaxSize().padding(Gutter), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 val text = stringResource(Res.string.script_writing)
                 BomGatheringDots(description = text)
-                Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = BomSpacing.spacing16))
+                Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
             }
 
             parts == null -> Column(Modifier.padding(vertical = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
@@ -90,12 +90,12 @@ fun CoachScriptScreen(state: CoachScriptUiState, onIntent: (CoachScriptIntent) -
 private fun ScriptContent(state: CoachScriptUiState, parts: ScriptParts, onEdit: (ScriptPart, String) -> Unit, onRevert: () -> Unit) {
     var showOriginal by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
-        if (state.question.isNotBlank()) Text(state.question, style = BomTheme.typography.body1.medium, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(horizontal = Gutter))
+        if (state.question.isNotBlank()) Text(state.question, style = BomTheme.typography.body1.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(horizontal = Gutter))
         state.length?.let { length ->
             Text(
                 stringResource(Res.string.script_length, state.targetGrade, length.sentences.first, length.sentences.last, length.timeText()),
                 style = BomTheme.typography.label1.medium,
-                color = BomTheme.colors.foregroundBrandPrimary,
+                color = BomTheme.colors.fgBrand,
                 modifier = Modifier.padding(horizontal = Gutter),
             )
         }
@@ -134,13 +134,13 @@ private fun ScriptContent(state: CoachScriptUiState, parts: ScriptParts, onEdit:
             }
             if (showOriginal) {
                 Heading(stringResource(Res.string.script_original))
-                Text(original.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+                Text(original.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
             }
         }
         Heading(stringResource(Res.string.script_expressions))
         val expressions = state.script?.expressions.orEmpty()
         if (expressions.isEmpty()) {
-            Text(stringResource(Res.string.script_expressions_empty), style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+            Text(stringResource(Res.string.script_expressions_empty), style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
         }
         expressions.forEach { UsedExpression(it) }
     }
@@ -165,14 +165,14 @@ private fun ScriptActions(polishing: Boolean, onPolish: () -> Unit, onPractice: 
 @Composable
 private fun UsedExpression(expression: Expression) {
     Column(Modifier.padding(horizontal = Gutter).semantics(mergeDescendants = true) {}) {
-        Text(expression.english, style = BomTheme.typography.body1.bold, color = BomTheme.colors.foregroundNeutralPrimary)
-        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.label1.regular, color = BomTheme.colors.foregroundNeutralSecondary)
+        Text(expression.english, style = BomTheme.typography.body1.bold, color = BomTheme.colors.fgNeutral)
+        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.label1.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
 @Composable
 private fun ScriptNotice(text: String) {
-    Text(text, style = BomTheme.typography.body2.medium, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(horizontal = Gutter))
+    Text(text, style = BomTheme.typography.body2.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(horizontal = Gutter))
 }
 
 @Composable
@@ -180,7 +180,7 @@ private fun Heading(text: String) {
     Text(
         text,
         style = BomTheme.typography.label1.bold,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing8).semantics { heading() },
     )
 }

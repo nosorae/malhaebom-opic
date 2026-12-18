@@ -123,8 +123,8 @@ private fun Summary(record: SpeakingRecord, userPercent: Int) {
             Value(stringResource(Res.string.summary_cards), stringResource(Res.string.summary_cards_value, record.cardCount))
         }
         if (record.questions.isNotEmpty()) {
-            Text(stringResource(Res.string.summary_questions), style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(top = BomSpacing.spacing8))
-            record.questions.forEach { Text(it.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralPrimary) }
+            Text(stringResource(Res.string.summary_questions), style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(top = BomSpacing.spacing8))
+            record.questions.forEach { Text(it.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutral) }
         }
     }
 }
@@ -133,8 +133,8 @@ private fun Summary(record: SpeakingRecord, userPercent: Int) {
 private fun Value(label: String, value: String) {
     // 큰 글자에서 값이 길어지면 이름 옆에서 줄을 바꾼다. 둘이 겹치지 않게 이름에 남은 폭을 준다.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-        Text(label, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = BomTheme.typography.body1.bold, color = BomTheme.colors.foregroundNeutralPrimary, textAlign = TextAlign.End)
+        Text(label, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.weight(1f))
+        Text(value, style = BomTheme.typography.body1.bold, color = BomTheme.colors.fgNeutral, textAlign = TextAlign.End)
     }
 }
 
@@ -143,13 +143,13 @@ private fun Value(label: String, value: String) {
 private fun OralLine(row: OralRow, onToggle: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-            Text(row.review.better, style = BomTheme.typography.body1.medium, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
+            Text(row.review.better, style = BomTheme.typography.body1.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
             BomChip(stringResource(if (row.review.correct) Res.string.summary_correct else Res.string.summary_again), onClick = onToggle, active = row.review.correct, enabled = !row.locked)
         }
         Text(
             stringResource(if (row.locked) Res.string.summary_locked else Res.string.summary_change_verdict),
             style = BomTheme.typography.label1.regular,
-            color = BomTheme.colors.foregroundNeutralSecondary,
+            color = BomTheme.colors.fgNeutralMuted,
         )
     }
 }
@@ -166,14 +166,14 @@ private fun CardLine(card: ExpressionCard, onOpen: () -> Unit, onRemove: () -> U
     val report = stringResource(Res.string.summary_report_action)
     SwipeToDismissBox(
         state = swipe,
-        backgroundContent = { Row(Modifier.fillMaxSize().background(BomTheme.colors.foregroundNegativePrimaryOpacity12)) {} },
+        backgroundContent = { Row(Modifier.fillMaxSize().background(BomTheme.colors.bgCriticalWeak)) {} },
         enableDismissFromStartToEnd = false,
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onRemove() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(BomTheme.colors.backgroundNeutralPrimary)
+                .background(BomTheme.colors.bgLayerDefault)
                 .combinedClickable(onClick = onOpen, onLongClick = onReport)
                 .semantics {
                     customActions = listOf(
@@ -184,9 +184,9 @@ private fun CardLine(card: ExpressionCard, onOpen: () -> Unit, onRemove: () -> U
                 .padding(horizontal = Gutter, vertical = BomSpacing.spacing12),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(card.said, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary)
-            Text(card.better, style = BomTheme.typography.body1.bold, color = BomTheme.colors.foregroundNeutralPrimary)
-            Text(cardTag(card), style = BomTheme.typography.label1.medium, color = BomTheme.colors.foregroundBrandPrimary)
+            Text(card.said, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted)
+            Text(card.better, style = BomTheme.typography.body1.bold, color = BomTheme.colors.fgNeutral)
+            Text(cardTag(card), style = BomTheme.typography.label1.medium, color = BomTheme.colors.fgBrand)
         }
     }
 }
@@ -200,7 +200,7 @@ private fun BottomBar(notice: SummaryNotice?, onUndo: () -> Unit, onDone: () -> 
                 Text(
                     stringResource(if (notice is SummaryNotice.Removed) Res.string.summary_removed else Res.string.summary_reported),
                     style = BomTheme.typography.body2.regular,
-                    color = BomTheme.colors.foregroundNeutralPrimary,
+                    color = BomTheme.colors.fgNeutral,
                     modifier = Modifier.weight(1f),
                 )
                 if (notice is SummaryNotice.Removed) BomButton(stringResource(Res.string.summary_undo), onClick = onUndo, variant = BomButtonVariant.Text, size = BomButtonSize.Medium)
@@ -215,14 +215,14 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         style = BomTheme.typography.headline2.bold,
-        color = BomTheme.colors.foregroundNeutralPrimary,
+        color = BomTheme.colors.fgNeutral,
         modifier = Modifier.padding(start = Gutter, end = Gutter, top = BomSpacing.spacing20, bottom = BomSpacing.spacing4).semantics { heading() },
     )
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = modifier)
+    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
 }
 
 @Composable

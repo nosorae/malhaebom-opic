@@ -133,7 +133,7 @@ fun KeyEntryScreen(
                         Text(
                             text = stringResource(Res.string.key_entry_checking, state.keyPageProvider.label),
                             style = BomTheme.typography.label1Reading.regular,
-                            color = BomTheme.colors.foregroundNeutralSecondary,
+                            color = BomTheme.colors.fgNeutralMuted,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -211,7 +211,7 @@ fun KeyEntryScreen(
                             icon = DesignRes.drawable.icon_normal_circle_close_fill,
                             contentDescription = stringResource(Res.string.key_entry_clear_key),
                             onClick = { onIntent(KeyEntryIntent.ChangeKey("")) },
-                            tint = BomTheme.colors.foregroundNeutralTertiary,
+                            tint = BomTheme.colors.fgNeutralSubtle,
                         )
                     }
                 } else {
@@ -248,7 +248,7 @@ private fun SavedCheck() {
         Text(
             text = stringResource(Res.string.key_entry_saved),
             style = BomTheme.typography.body1.bold,
-            color = BomTheme.colors.foregroundBrandPrimary,
+            color = BomTheme.colors.fgBrand,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
@@ -271,19 +271,19 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(BomTheme.colors.surfaceBrandPrimaryOpacity8, RoundedCornerShape(BomRadius.radius16))
+            .background(BomTheme.colors.bgBrandWeak, RoundedCornerShape(BomRadius.radius16))
             .padding(BomSpacing.spacing16),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
         Text(
             text = stringResource(Res.string.key_entry_why_title),
             style = BomTheme.typography.body1.bold,
-            color = BomTheme.colors.foregroundNeutralPrimary,
+            color = BomTheme.colors.fgNeutral,
         )
         Text(
             text = stringResource(Res.string.key_entry_why_body),
             style = BomTheme.typography.label1Reading.regular,
-            color = BomTheme.colors.foregroundNeutralSecondary,
+            color = BomTheme.colors.fgNeutralMuted,
         )
     }
 }
@@ -293,7 +293,7 @@ private fun SectionLabel(text: StringResource, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text),
         style = BomTheme.typography.label1.bold,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = modifier,
     )
 }
@@ -305,16 +305,16 @@ private fun Step(number: Int, text: StringResource) {
         Box(
             modifier = Modifier
                 .sizeIn(minWidth = BomSpacing.spacing24, minHeight = BomSpacing.spacing24)
-                .background(BomTheme.colors.surfaceBrandPrimary, CircleShape)
+                .background(BomTheme.colors.bgBrandSolid, CircleShape)
                 .padding(horizontal = BomSpacing.spacing4),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = number.toString(), style = BomTheme.typography.caption1.bold, color = BomTheme.colors.onBrand)
+            Text(text = number.toString(), style = BomTheme.typography.caption1.bold, color = BomTheme.colors.fgOnBrandSolid)
         }
         Text(
             text = stringResource(text),
             style = BomTheme.typography.body2.regular,
-            color = BomTheme.colors.foregroundNeutralPrimary,
+            color = BomTheme.colors.fgNeutral,
         )
     }
 }

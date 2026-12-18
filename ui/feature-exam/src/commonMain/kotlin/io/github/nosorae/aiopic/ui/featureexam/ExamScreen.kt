@@ -367,7 +367,7 @@ private fun QuestionStep(
             Text(
                 text = stringResource(it.message),
                 style = BomTheme.typography.body2.medium,
-                color = BomTheme.colors.foregroundNegativePrimary,
+                color = BomTheme.colors.fgCritical,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Gutter).testTag("exam-error"),
             )
@@ -403,14 +403,14 @@ private fun RemainingTime(remaining: Duration, limit: Duration?) {
                 val stroke = size.minDimension * 0.18f
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
-                drawArc(colors.lineNeutralPrimary, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+                drawArc(colors.strokeNeutralWeak, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
                 drawArc(colors.brandDecoration, -90f, 360f * left, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             }
         }
         Text(
             text = stringResource(Res.string.exam_remaining, remaining.clockText()),
             style = style,
-            color = BomTheme.colors.foregroundNeutralSecondary,
+            color = BomTheme.colors.fgNeutralMuted,
         )
     }
 }
@@ -422,7 +422,7 @@ private fun RemainingTime(remaining: Duration, limit: Duration?) {
 @Composable
 private fun LevelChoices(count: Int, selected: Int?, onSelect: (Int) -> Unit) {
     val haptics = LocalHaptics.current
-    val band = BomTheme.colors.surfaceBrandPrimaryOpacity8
+    val band = BomTheme.colors.bgBrandWeak
     val position = remember { Animatable(selected?.toFloat() ?: -1f) }
     val settle = BomMotion.settle<Float>()
     LaunchedEffect(selected) {
@@ -470,8 +470,8 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
                         scaleY = scale
                     }
                     .clip(shape)
-                    .background(if (chosen) colors.surfaceBrandPrimaryOpacity8 else colors.surfaceNeutralSecondary)
-                    .border(1.dp, if (chosen) colors.lineBrandPrimary else Color.Transparent, shape)
+                    .background(if (chosen) colors.bgBrandWeak else colors.bgNeutralWeak)
+                    .border(1.dp, if (chosen) colors.strokeBrandWeak else Color.Transparent, shape)
                     .selectable(selected = chosen, role = Role.RadioButton) {
                         haptics.play(HapticEffect.Selection)
                         onSelect(choice)
@@ -484,7 +484,7 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
                 Text(
                     text = stringResource(choice.label),
                     style = if (chosen) BomTheme.typography.body1.bold else BomTheme.typography.body1.medium,
-                    color = if (chosen) colors.foregroundBrandPrimary else colors.foregroundNeutralPrimary,
+                    color = if (chosen) colors.fgBrand else colors.fgNeutral,
                     modifier = Modifier.weight(1f),
                 )
                 DifficultyBars(filled = index + 1, total = Recalibration.entries.size, strong = chosen)
@@ -496,8 +496,8 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
 /** 왼쪽부터 높아지는 막대 [total] 개 중 [filled] 개를 채운다. 난이도가 높을수록 많이 찬다. [strong] 이면 강조색이다. */
 @Composable
 private fun DifficultyBars(filled: Int, total: Int, strong: Boolean) {
-    val on = if (strong) BomTheme.colors.brandDecoration else BomTheme.colors.foregroundNeutralTertiary
-    val off = BomTheme.colors.lineNeutralPrimary
+    val on = if (strong) BomTheme.colors.brandDecoration else BomTheme.colors.fgNeutralSubtle
+    val off = BomTheme.colors.strokeNeutralWeak
     Canvas(Modifier.size(width = BomSpacing.spacing6 * total, height = BomSpacing.spacing16).clearAndSetSemantics {}) {
         val slot = size.width / total
         val bar = slot * 0.6f
@@ -537,7 +537,7 @@ private fun PhaseText(state: ExamUiState) {
     Text(
         text = text,
         style = BomTheme.typography.heading2.bold,
-        color = if (state.phase == QuestionPhase.Recording) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralPrimary,
+        color = if (state.phase == QuestionPhase.Recording) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = Gutter).testTag("exam-phase"),
     )
@@ -548,7 +548,7 @@ private fun Description(text: String, align: TextAlign = TextAlign.Start) {
     Text(
         text = text,
         style = BomTheme.typography.body1.regular,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         textAlign = align,
         modifier = Modifier.padding(horizontal = Gutter),
     )

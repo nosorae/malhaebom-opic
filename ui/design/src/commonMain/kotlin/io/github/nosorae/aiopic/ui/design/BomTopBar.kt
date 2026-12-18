@@ -32,7 +32,7 @@ fun BomTopBar(
 ) {
     Row(
         modifier = modifier
-            .background(BomTheme.colors.backgroundNeutralPrimary)
+            .background(BomTheme.colors.bgLayerDefault)
             .windowInsetsPadding(windowInsets)
             .defaultMinSize(minHeight = 56.dp)
             .padding(horizontal = 4.dp),
@@ -43,7 +43,7 @@ fun BomTopBar(
         Text(
             text = title,
             style = BomTheme.typography.headline2.bold,
-            color = BomTheme.colors.foregroundNeutralStrong,
+            color = BomTheme.colors.fgNeutral,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = if (navigationIcon == null) 12.dp else 0.dp),

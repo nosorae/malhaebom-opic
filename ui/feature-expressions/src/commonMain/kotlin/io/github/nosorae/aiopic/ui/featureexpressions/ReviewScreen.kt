@@ -63,7 +63,7 @@ fun ReviewScreen(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onExit:
                         Text(
                             stringResource(Res.string.review_progress, state.results.size + 1, state.total),
                             style = BomTheme.typography.body2.bold,
-                            color = BomTheme.colors.foregroundNeutralSecondary,
+                            color = BomTheme.colors.fgNeutralMuted,
                             modifier = Modifier.weight(1f).padding(top = BomSpacing.spacing8),
                         )
                         BomChip(
@@ -102,7 +102,7 @@ private fun Front(card: ExpressionCard, silent: Boolean) {
         }
 
         CardKind.MoreNatural -> {
-            Text(card.said, style = typography.title3.bold, color = BomTheme.colors.foregroundNeutralPrimary)
+            Text(card.said, style = typography.title3.bold, color = BomTheme.colors.fgNeutral)
             Prompt(stringResource(if (silent) Res.string.review_silent_prompt else Res.string.review_more_natural))
         }
     }
@@ -123,7 +123,7 @@ private fun Answer(card: ExpressionCard, silent: Boolean, prompt: Boolean) {
 private fun Done(state: ReviewUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16)) {
         Box {
-            Text(stringResource(Res.string.review_done_title), style = BomTheme.typography.title3.bold, color = BomTheme.colors.foregroundNeutralPrimary)
+            Text(stringResource(Res.string.review_done_title), style = BomTheme.typography.title3.bold, color = BomTheme.colors.fgNeutral)
             // 이번 주 처음 복습한 날에만 제목 둘레에 작은 축하가 한 번 터진다. 조각은 자리를 차지하지 않는다.
             if (state.celebrate) BomCelebration(BomCelebrationSize.Small, Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(BomSpacing.spacing48 * 2))
         }
@@ -185,17 +185,17 @@ private val Rating.label
 
 @Composable
 private fun Sentence(text: String) {
-    Text(text, style = BomTheme.typography.title3.bold, color = BomTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.title3.bold, color = BomTheme.colors.fgNeutral)
 }
 
 @Composable
 private fun Caption(text: String) {
-    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary)
+    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted)
 }
 
 @Composable
 private fun Prompt(text: String) {
-    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutral)
 }
 
 internal object ReviewSamples {

@@ -25,7 +25,7 @@ fun BomScreen(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(BomTheme.colors.backgroundNeutralPrimary)) {
+    Column(modifier.fillMaxSize().background(BomTheme.colors.bgLayerDefault)) {
         topBar()
         Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             content()

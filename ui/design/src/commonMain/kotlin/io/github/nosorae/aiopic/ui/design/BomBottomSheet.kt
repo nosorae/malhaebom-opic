@@ -29,15 +29,15 @@ fun BomBottomSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScop
         onDismissRequest = onDismissRequest,
         sheetState = state,
         shape = RoundedCornerShape(topStart = BomRadius.radius24, topEnd = BomRadius.radius24),
-        containerColor = colors.surfaceElevatedPrimary,
-        contentColor = colors.foregroundNeutralPrimary,
-        scrimColor = colors.effectDimmerPrimary,
+        containerColor = colors.bgLayerFloating,
+        contentColor = colors.fgNeutral,
+        scrimColor = colors.bgOverlay,
         dragHandle = {
             Box(
                 Modifier
                     .padding(vertical = BomSpacing.spacing12)
                     .size(width = BomSpacing.spacing40, height = BomSpacing.spacing4)
-                    .background(colors.lineNeutralPrimary, RoundedCornerShape(BomRadius.radius4)),
+                    .background(colors.strokeNeutralWeak, RoundedCornerShape(BomRadius.radius4)),
             )
         },
     ) {

@@ -69,7 +69,7 @@ class MotionDeviceTest {
     fun showAllPartsForRecording() {
         val ms = measure("함께", 12_000) {
             Column(
-                Modifier.fillMaxSize().background(BomTheme.colors.backgroundNeutralPrimary).systemBarsPadding().padding(BomSpacing.spacing16),
+                Modifier.fillMaxSize().background(BomTheme.colors.bgLayerDefault).systemBarsPadding().padding(BomSpacing.spacing16),
                 verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
             ) {
                 BomVoiceRibbon(speakingLevel())

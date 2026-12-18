@@ -281,7 +281,7 @@ private fun SectionLabel(text: StringResource) {
     Text(
         text = stringResource(text),
         style = BomTheme.typography.label1.bold,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(
             start = BomSpacing.spacing20,
             end = BomSpacing.spacing20,
@@ -296,7 +296,7 @@ private fun Notice(text: String) {
     Text(
         text = text,
         style = BomTheme.typography.label1.regular,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
     )
 }
@@ -333,7 +333,7 @@ private fun QuestionImportNotice(result: QuestionImportResult) {
     Text(
         text = text,
         style = BomTheme.typography.label1.regular,
-        color = if (result is QuestionImportResult.Imported) BomTheme.colors.foregroundNeutralSecondary else BomTheme.colors.foregroundNegativePrimary,
+        color = if (result is QuestionImportResult.Imported) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgCritical,
         modifier = Modifier
             .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8)
             .semantics { liveRegion = LiveRegionMode.Polite },

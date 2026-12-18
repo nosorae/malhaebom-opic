@@ -75,7 +75,7 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
                 state.shown.isEmpty() -> Text(
                     stringResource(state.filter.empty),
                     style = BomTheme.typography.body1.regular,
-                    color = BomTheme.colors.foregroundNeutralSecondary,
+                    color = BomTheme.colors.fgNeutralMuted,
                     modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing24),
                 )
 
@@ -83,7 +83,7 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
                     items(state.shown, key = { it.id }) { mistake ->
                         Column(bomItemMotion()) {
                             MistakeRow(mistake) { onIntent(MistakesIntent.Report(mistake.id)) }
-                            HorizontalDivider(Modifier.padding(horizontal = BomSpacing.spacing20), color = BomTheme.colors.surfaceNeutralSecondary)
+                            HorizontalDivider(Modifier.padding(horizontal = BomSpacing.spacing20), color = BomTheme.colors.bgNeutralWeak)
                         }
                     }
                 }
@@ -104,7 +104,7 @@ private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(colors.backgroundNeutralPrimary)
+                .background(colors.bgLayerDefault)
                 // 탭 동작은 없고 길게 누르기만 있다. clickable 을 쓰면 화면 읽기 프로그램이 누를 수 있는 줄로 읽는다.
                 .pointerInput(Unit) { detectTapGestures(onLongPress = { menu = true }) }
                 .clearAndSetSemantics {
@@ -114,9 +114,9 @@ private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
                 .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(mistake.said, style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
-            Text(mistake.better, style = typography.body1.bold, color = colors.foregroundNeutralPrimary)
-            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
+            Text(mistake.said, style = typography.body2.regular, color = colors.fgNeutralMuted)
+            Text(mistake.better, style = typography.body1.bold, color = colors.fgNeutral)
+            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.label1.regular, color = colors.fgNeutralMuted)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(report) }, onClick = {

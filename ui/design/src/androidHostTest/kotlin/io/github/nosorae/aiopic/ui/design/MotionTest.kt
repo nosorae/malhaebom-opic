@@ -62,7 +62,7 @@ class MotionTest {
                     BomTheme(darkTheme = dark, reduceMotion = reduceMotion) {
                         Column(
                             Modifier.width(180.dp)
-                                .background(BomTheme.colors.backgroundNeutralPrimary)
+                                .background(BomTheme.colors.bgLayerDefault)
                                 .padding(BomSpacing.spacing16),
                             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
                         ) { part() }
@@ -328,7 +328,7 @@ class MotionTest {
         check(start, moving, frame())
     }
 
-    /** 틀림으로 표시하면 제목 위에 주홍 줄이 왼쪽부터 그어진다. 끝 장면을 기준 이미지로 남긴다. */
+    /** 틀림으로 표시하면 제목 위에 강조색 줄이 왼쪽부터 그어진다. 끝 장면을 기준 이미지로 남긴다. */
     @Test
     fun strike() = assertStrikes(reduceMotion = false) { start, moving, end ->
         assertFalse("표시했는데 그대로다", moving.sameAs(start))

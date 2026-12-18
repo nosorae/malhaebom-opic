@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -56,8 +57,8 @@ fun BomGradeScale(grades: List<String>, low: Int, high: Int, description: String
             fun x(index: Float) = slot * (index + 0.5f)
             val y = size.height / 2
             val tick = size.height * 0.05f
-            drawLine(colors.lineNeutralPrimary, Offset(x(0f), y), Offset(x(grades.lastIndex.toFloat()), y), tick * 0.6f)
-            grades.indices.forEach { drawCircle(colors.lineNeutralPrimary, tick, Offset(x(it.toFloat()), y)) }
+            drawLine(colors.strokeNeutralWeak, Offset(x(0f), y), Offset(x(grades.lastIndex.toFloat()), y), tick * 0.6f)
+            grades.indices.forEach { drawCircle(colors.strokeNeutralWeak, tick, Offset(x(it.toFloat()), y)) }
 
             val spread = FastOutSlowInEasing.transform(burst.value)
             val center = x(orb.value)
@@ -81,8 +82,8 @@ fun BomGradeScale(grades: List<String>, low: Int, high: Int, description: String
             }
             val glow = core * 2.6f
             drawCircle(Brush.radialGradient(listOf(colors.brandDecoration.copy(alpha = 0.45f), colors.brandDecoration.copy(alpha = 0f)), Offset(center, y), glow), glow, Offset(center, y))
-            drawCircle(colors.foregroundBrandPrimary, core, Offset(center, y))
-            drawCircle(BomPalette.Common100.copy(alpha = 0.55f), core * 0.3f, Offset(center - core * 0.32f, y - core * 0.32f))
+            drawCircle(colors.fgBrand, core, Offset(center, y))
+            drawCircle(Color.White.copy(alpha = 0.55f), core * 0.3f, Offset(center - core * 0.32f, y - core * 0.32f))
         }
         Row(Modifier.fillMaxWidth()) {
             grades.forEachIndexed { index, grade ->
@@ -91,7 +92,7 @@ fun BomGradeScale(grades: List<String>, low: Int, high: Int, description: String
                     grade,
                     Modifier.weight(1f),
                     style = if (inRange) typography.caption1.bold else typography.caption1.regular,
-                    color = if (inRange) colors.foregroundBrandPrimary else colors.foregroundNeutralTertiary,
+                    color = if (inRange) colors.fgBrand else colors.fgNeutralSubtle,
                     textAlign = TextAlign.Center,
                 )
             }

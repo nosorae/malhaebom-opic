@@ -101,7 +101,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
     val tapLabel = stringResource(if (talk != null) Res.string.talk_finish_action else Res.string.talk_start_action)
     val character = stringResource(Res.string.talk_character)
     // 말풍선 목록이 화면을 덮어도 누름은 목록을 지나 여기까지 온다(목록은 끌기만 쓴다).
-    Box(modifier.fillMaxSize().background(colors.backgroundNeutralPrimary).pointerInput(Unit) { detectTapGestures { tap() } }) {
+    Box(modifier.fillMaxSize().background(colors.bgLayerDefault).pointerInput(Unit) { detectTapGestures { tap() } }) {
         if (!state.chatOnly) {
             avatar(
                 Modifier.fillMaxSize().semantics {
@@ -115,7 +115,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
             )
             Box(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(GRADIENT_HEIGHT).background(
-                    Brush.verticalGradient(0f to Color.Transparent, GRADIENT_SOLID_FROM to colors.backgroundNeutralPrimary),
+                    Brush.verticalGradient(0f to Color.Transparent, GRADIENT_SOLID_FROM to colors.bgLayerDefault),
                 ),
             )
         }
@@ -145,14 +145,14 @@ private fun TopRow(talk: TalkState?, chatOnly: Boolean, onToggle: () -> Unit) {
         Text(
             talk?.let { stringResource(it.phaseLabel) }.orEmpty(),
             style = BomTheme.typography.label1.bold,
-            color = BomTheme.colors.foregroundNeutralSecondary,
+            color = BomTheme.colors.fgNeutralMuted,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
         BomIconButton(
             icon = DesignRes.drawable.icon_normal_document_text,
             contentDescription = description,
             onClick = onToggle,
-            tint = if (chatOnly) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralPrimary,
+            tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
             modifier = Modifier.semantics { stateDescription = toggle },
         )
     }
@@ -182,11 +182,11 @@ private fun Bubble(line: TalkLine) {
             Text(
                 line.text,
                 style = BomTheme.typography.body1.regular,
-                color = colors.foregroundNeutralPrimary,
+                color = colors.fgNeutral,
                 modifier = Modifier
                     // 말풍선을 누르면 캐릭터 누름(대화 시작, 끝)으로 넘어가지 않게 여기서 받는다
                     .pointerInput(Unit) { detectTapGestures { } }
-                    .background(if (line.fromUser) colors.surfaceBrandSubtle else colors.surfaceNeutralSecondary, RoundedCornerShape(BomRadius.radius16))
+                    .background(if (line.fromUser) colors.bgBrandWeak else colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16))
                     .padding(horizontal = BomSpacing.spacing16, vertical = BomSpacing.spacing12)
                     .clearAndSetSemantics { contentDescription = "$who: ${line.text}" },
             )
@@ -213,22 +213,22 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
             Text(
                 stringResource(if (state.talk != null) Res.string.talk_tap_end else Res.string.talk_tap_start),
                 style = typography.label1.regular,
-                color = colors.foregroundNeutralTertiary,
+                color = colors.fgNeutralSubtle,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTap).padding(vertical = BomSpacing.spacing12),
             )
         }
-        state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = if (it == TalkNotice.ConsentNeeded) colors.foregroundNeutralSecondary else colors.foregroundNegativePrimary) }
+        state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
         when {
             state.notice == TalkNotice.ConsentNeeded -> BomButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.TapCharacter) }, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
 
             noKey -> {
-                Text(stringResource(Res.string.talk_no_key), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+                Text(stringResource(Res.string.talk_no_key), style = typography.body2.regular, color = colors.fgNeutralMuted)
                 BomButton(text = stringResource(Res.string.talk_key), onClick = onOpenKeySettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
             }
 
             state.micDenied -> {
-                Text(stringResource(Res.string.talk_mic_denied), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+                Text(stringResource(Res.string.talk_mic_denied), style = typography.body2.regular, color = colors.fgNeutralMuted)
                 BomButton(text = stringResource(Res.string.talk_open_settings), onClick = onOpenSettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
             }
         }
@@ -285,7 +285,7 @@ internal object TalkSamples {
 }
 
 /** 캐릭터 렌더러가 붙기 전에 앱이 넘기는 빈 자리. 미리보기와 스크린샷도 쓴다. */
-val PlaceholderAvatar: TalkAvatar = { modifier -> Box(modifier.background(BomTheme.colors.surfaceNeutralTertiary)) }
+val PlaceholderAvatar: TalkAvatar = { modifier -> Box(modifier.background(BomTheme.colors.bgNeutralMuted)) }
 
 @Preview
 @Composable

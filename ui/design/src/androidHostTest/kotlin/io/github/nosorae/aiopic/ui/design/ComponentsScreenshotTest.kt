@@ -58,7 +58,7 @@ class ComponentsScreenshotTest {
 
     private fun shot(dark: Boolean, content: @Composable () -> Unit) = captureRoboImage {
         BomTheme(darkTheme = dark) {
-            Column(Modifier.background(BomTheme.colors.backgroundNeutralPrimary)) { content() }
+            Column(Modifier.background(BomTheme.colors.bgLayerDefault)) { content() }
         }
     }
 }

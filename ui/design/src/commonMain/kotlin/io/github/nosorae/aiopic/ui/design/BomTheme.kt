@@ -67,7 +67,7 @@ fun BomTheme(
         LocalPlayedMotions provides playedMotions,
     ) {
         MaterialTheme(colorScheme = scheme) {
-            CompositionLocalProvider(LocalContentColor provides colors.foregroundNeutralPrimary) {
+            CompositionLocalProvider(LocalContentColor provides colors.fgNeutral) {
                 ProvideTextStyle(typography.body1.regular, content)
             }
         }
@@ -148,32 +148,32 @@ object BomRadius {
 
 private fun BomColors.toMaterial(dark: Boolean) = if (dark) {
     darkColorScheme(
-        primary = surfaceBrandPrimary,
-        onPrimary = onBrand,
-        background = backgroundNeutralPrimary,
-        onBackground = foregroundNeutralPrimary,
-        surface = backgroundNeutralPrimary,
-        onSurface = foregroundNeutralPrimary,
-        onSurfaceVariant = foregroundNeutralTertiary,
-        secondary = foregroundBrandPrimary,
-        secondaryContainer = surfaceBrandPrimaryOpacity12,
-        onSecondaryContainer = foregroundBrandPrimary,
-        surfaceContainer = backgroundNeutralSecondary,
-        error = foregroundNegativePrimary,
+        primary = bgBrandSolid,
+        onPrimary = fgOnBrandSolid,
+        background = bgLayerDefault,
+        onBackground = fgNeutral,
+        surface = bgLayerDefault,
+        onSurface = fgNeutral,
+        onSurfaceVariant = fgNeutralSubtle,
+        secondary = fgBrand,
+        secondaryContainer = bgBrandWeakPressed,
+        onSecondaryContainer = fgBrand,
+        surfaceContainer = bgLayerBasement,
+        error = fgCritical,
     )
 } else {
     lightColorScheme(
-        primary = surfaceBrandPrimary,
-        onPrimary = onBrand,
-        background = backgroundNeutralPrimary,
-        onBackground = foregroundNeutralPrimary,
-        surface = backgroundNeutralPrimary,
-        onSurface = foregroundNeutralPrimary,
-        onSurfaceVariant = foregroundNeutralTertiary,
-        secondary = foregroundBrandPrimary,
-        secondaryContainer = surfaceBrandPrimaryOpacity12,
-        onSecondaryContainer = foregroundBrandPrimary,
-        surfaceContainer = backgroundNeutralSecondary,
-        error = foregroundNegativePrimary,
+        primary = bgBrandSolid,
+        onPrimary = fgOnBrandSolid,
+        background = bgLayerDefault,
+        onBackground = fgNeutral,
+        surface = bgLayerDefault,
+        onSurface = fgNeutral,
+        onSurfaceVariant = fgNeutralSubtle,
+        secondary = fgBrand,
+        secondaryContainer = bgBrandWeakPressed,
+        onSecondaryContainer = fgBrand,
+        surfaceContainer = bgLayerBasement,
+        error = fgCritical,
     )
 }

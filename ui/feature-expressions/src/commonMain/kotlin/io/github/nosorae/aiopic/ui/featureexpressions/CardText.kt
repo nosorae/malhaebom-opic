@@ -55,10 +55,10 @@ internal fun DiffText(card: ExpressionCard, better: Boolean, style: TextStyle, m
             if (index > 0) append(' ')
             when {
                 op is WordOp.Same -> append(op.word)
-                better -> withStyle(SpanStyle(color = colors.foregroundBrandPrimary, fontWeight = FontWeight.Bold)) { append(op.word) }
-                else -> withStyle(SpanStyle(color = colors.foregroundNegativePrimary, textDecoration = TextDecoration.Underline)) { append(op.word) }
+                better -> withStyle(SpanStyle(color = colors.fgBrand, fontWeight = FontWeight.Bold)) { append(op.word) }
+                else -> withStyle(SpanStyle(color = colors.fgCritical, textDecoration = TextDecoration.Underline)) { append(op.word) }
             }
         }
     }
-    Text(text, style = style, color = colors.foregroundNeutralPrimary, modifier = modifier)
+    Text(text, style = style, color = colors.fgNeutral, modifier = modifier)
 }

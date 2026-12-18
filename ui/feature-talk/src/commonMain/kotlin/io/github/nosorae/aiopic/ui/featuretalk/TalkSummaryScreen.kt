@@ -64,7 +64,7 @@ fun TalkSummaryScreen(state: TalkSummaryUiState, onIntent: (TalkSummaryIntent) -
             state.loaded -> Text(
                 stringResource(Res.string.summary_gone),
                 style = BomTheme.typography.body1.regular,
-                color = BomTheme.colors.foregroundNeutralSecondary,
+                color = BomTheme.colors.fgNeutralMuted,
                 modifier = Modifier.padding(BomSpacing.spacing20),
             )
         }
@@ -81,7 +81,7 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
     ) {
         val seconds = talk.userTalk.inWholeSeconds
         Stat(stringResource(Res.string.summary_talk_time), stringResource(Res.string.summary_minutes, seconds / 60, seconds % 60))
-        HorizontalDivider(color = colors.surfaceNeutralSecondary)
+        HorizontalDivider(color = colors.bgNeutralWeak)
         when (talk.wrapStatus) {
             WrapStatus.Done -> {
                 Stat(stringResource(Res.string.summary_new_mistakes), stringResource(Res.string.summary_count, talk.newMistakes))
@@ -89,7 +89,7 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
             }
 
             WrapStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
-                Text(stringResource(Res.string.summary_failed), style = typography.body1.regular, color = colors.foregroundNeutralPrimary)
+                Text(stringResource(Res.string.summary_failed), style = typography.body1.regular, color = colors.fgNeutral)
                 BomButton(
                     text = stringResource(Res.string.summary_retry),
                     onClick = { onIntent(TalkSummaryIntent.Retry) },
@@ -106,7 +106,7 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
             ) {
                 val writing = stringResource(Res.string.summary_writing)
                 BomGatheringDots(writing)
-                Text(writing, style = typography.body1.regular, color = colors.foregroundNeutralPrimary)
+                Text(writing, style = typography.body1.regular, color = colors.fgNeutral)
             }
         }
     }
@@ -115,8 +115,8 @@ private fun Summary(talk: TalkState, onIntent: (TalkSummaryIntent) -> Unit) {
 @Composable
 private fun Stat(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = BomTheme.typography.body1.medium, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = BomTheme.typography.heading2.bold, color = BomTheme.colors.foregroundNeutralPrimary)
+        Text(label, style = BomTheme.typography.body1.medium, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.weight(1f))
+        Text(value, style = BomTheme.typography.heading2.bold, color = BomTheme.colors.fgNeutral)
     }
 }
 

@@ -86,10 +86,10 @@ fun BomButton(
     val content = buttonContentColor(variant, type, enabled)
     val background = when {
         variant != BomButtonVariant.Solid -> Color.Transparent
-        !enabled -> colors.surfaceDisablePrimary
-        type == BomButtonType.Assistive -> colors.surfaceNeutralSecondary
-        type == BomButtonType.Negative -> colors.foregroundNegativePrimary
-        else -> colors.surfaceBrandPrimary
+        !enabled -> colors.bgDisabled
+        type == BomButtonType.Assistive -> colors.bgNeutralWeak
+        type == BomButtonType.Negative -> colors.fgCritical
+        else -> colors.bgBrandSolid
     }
     val isText = variant == BomButtonVariant.Text
     val interaction = remember { MutableInteractionSource() }
@@ -120,7 +120,7 @@ fun BomButton(
             .background(background)
             .then(
                 if (fill != null) {
-                    val color = colors.surfaceBrandPrimaryOpacity12
+                    val color = colors.bgBrandWeakPressed
                     Modifier.drawBehind { drawRect(color, size = this.size.copy(width = this.size.width * fill().coerceIn(0f, 1f))) }
                 } else {
                     Modifier
@@ -128,7 +128,7 @@ fun BomButton(
             )
             .then(
                 if (variant == BomButtonVariant.Outlined) {
-                    Modifier.border(BorderStroke(1.dp, colors.lineNeutralSecondary), shape)
+                    Modifier.border(BorderStroke(1.dp, colors.strokeNeutralMuted), shape)
                 } else {
                     Modifier
                 },
@@ -202,20 +202,20 @@ private const val POP_FROM = 0.92f
 private fun buttonContentColor(variant: BomButtonVariant, type: BomButtonType, enabled: Boolean): Color {
     val colors = BomTheme.colors
     return when {
-        !enabled -> colors.foregroundDisablePrimary
+        !enabled -> colors.fgDisabled
 
         variant == BomButtonVariant.Solid -> when (type) {
-            BomButtonType.Primary -> colors.onBrand
-            BomButtonType.Assistive -> colors.foregroundNeutralSecondary
-            BomButtonType.Negative -> colors.onBrand
+            BomButtonType.Primary -> colors.fgOnBrandSolid
+            BomButtonType.Assistive -> colors.fgNeutralMuted
+            BomButtonType.Negative -> colors.fgOnBrandSolid
         }
 
-        variant == BomButtonVariant.Outlined && type == BomButtonType.Assistive -> colors.foregroundNeutralPrimary
+        variant == BomButtonVariant.Outlined && type == BomButtonType.Assistive -> colors.fgNeutral
 
-        variant == BomButtonVariant.Text && type == BomButtonType.Assistive -> colors.foregroundNeutralTertiary
+        variant == BomButtonVariant.Text && type == BomButtonType.Assistive -> colors.fgNeutralSubtle
 
-        type == BomButtonType.Negative -> colors.foregroundNegativePrimary
+        type == BomButtonType.Negative -> colors.fgCritical
 
-        else -> colors.foregroundBrandPrimary
+        else -> colors.fgBrand
     }
 }

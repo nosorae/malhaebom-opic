@@ -261,7 +261,7 @@ private fun QuestionText(question: String) {
     Text(
         question,
         style = BomTheme.typography.body1.medium,
-        color = BomTheme.colors.foregroundNeutralPrimary,
+        color = BomTheme.colors.fgNeutral,
         maxLines = if (open) Int.MAX_VALUE else QUESTION_LINES,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (!open) overflow = it.hasVisualOverflow },
@@ -275,8 +275,8 @@ private fun PhaseHeader(phase: CoachPhase) {
     val step = minOf(phase.ordinal + 1, TALK_PHASES)
     Column(Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
         Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.live_phase_step, step, TALK_PHASES), style = BomTheme.typography.label1.medium, color = BomTheme.colors.foregroundNeutralSecondary)
-            Text(stringResource(phase.label), style = BomTheme.typography.heading2.bold, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.live_phase_step, step, TALK_PHASES), style = BomTheme.typography.label1.medium, color = BomTheme.colors.fgNeutralMuted)
+            Text(stringResource(phase.label), style = BomTheme.typography.heading2.bold, color = BomTheme.colors.fgNeutral, modifier = Modifier.semantics { heading() })
         }
         BomStepTrail(total = TALK_PHASES, done = step - 1)
     }
@@ -295,8 +295,8 @@ private fun CostLine(costUsd: Double) {
             .padding(horizontal = Gutter, vertical = BomSpacing.spacing8),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Text(stringResource(Res.string.live_cost, usd(costUsd)), style = BomTheme.typography.label1.medium, color = BomTheme.colors.foregroundNeutralSecondary)
-        if (open) Text(stringResource(Res.string.live_cost_help), style = BomTheme.typography.label1.regular, color = BomTheme.colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.live_cost, usd(costUsd)), style = BomTheme.typography.label1.medium, color = BomTheme.colors.fgNeutralMuted)
+        if (open) Text(stringResource(Res.string.live_cost_help), style = BomTheme.typography.label1.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
@@ -309,7 +309,7 @@ private fun TalkControls(state: LiveCoachUiState, coach: CoachState, onRehearseA
             Text(
                 stringResource(if (state.coachSpeaking) Res.string.live_coach_speaking else Res.string.live_listening),
                 style = BomTheme.typography.label1.medium,
-                color = BomTheme.colors.foregroundBrandPrimary,
+                color = BomTheme.colors.fgBrand,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
             BomVoiceRibbon(if (state.coachSpeaking) state.playbackLevel else state.micLevel)
@@ -353,9 +353,9 @@ private fun TranscriptLine(line: Line) {
         Text(
             stringResource(if (coach) Res.string.live_speaker_coach else Res.string.live_speaker_me),
             style = BomTheme.typography.label1.bold,
-            color = if (coach) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralSecondary,
+            color = if (coach) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutralMuted,
         )
-        Text(line.text.trim(), style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralPrimary)
+        Text(line.text.trim(), style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutral)
     }
 }
 
@@ -367,16 +367,16 @@ private fun ExpressionCard(expression: Expression, onClick: () -> Unit) {
             .padding(horizontal = Gutter)
             .fillMaxWidth()
             .clip(RoundedCornerShape(BomRadius.radius12))
-            .background(BomTheme.colors.surfaceNeutralSecondary)
+            .background(BomTheme.colors.bgNeutralWeak)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(BomSpacing.spacing12),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-            Text(expression.english, style = BomTheme.typography.body1.bold, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
-            Text(expression.grade, style = BomTheme.typography.label1.bold, color = BomTheme.colors.foregroundBrandPrimary)
+            Text(expression.english, style = BomTheme.typography.body1.bold, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
+            Text(expression.grade, style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgBrand)
         }
-        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.label1.regular, color = BomTheme.colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.label1.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
@@ -387,11 +387,11 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
             .padding(horizontal = Gutter)
             .fillMaxWidth()
             .clip(RoundedCornerShape(BomRadius.radius12))
-            .background(BomTheme.colors.surfaceNeutralSecondary)
+            .background(BomTheme.colors.bgNeutralWeak)
             .padding(BomSpacing.spacing12),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(text, style = BomTheme.typography.body2.medium, color = BomTheme.colors.foregroundNeutralPrimary)
+        Text(text, style = BomTheme.typography.body2.medium, color = BomTheme.colors.fgNeutral)
         if (action != null) {
             BomButton(text = action, onClick = onAction, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, size = BomButtonSize.Medium)
         }
@@ -402,7 +402,7 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
 private fun Waiting(text: String) {
     Column(Modifier.fillMaxSize().padding(Gutter), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         BomGatheringDots(description = text)
-        Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = BomSpacing.spacing16))
+        Text(text, style = BomTheme.typography.body1.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
     }
 }
 
@@ -429,14 +429,14 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         style = BomTheme.typography.headline2.bold,
-        color = BomTheme.colors.foregroundNeutralPrimary,
+        color = BomTheme.colors.fgNeutral,
         modifier = Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing16).semantics { heading() },
     )
 }
 
 @Composable
 private fun Body(text: String) {
-    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
 }
 
 /** 한 칸을 고치는 시트. 저장하면 고친 글을 넘긴다. */

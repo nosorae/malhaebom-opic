@@ -137,7 +137,7 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (grade != null) {
-                Text(grade.range, style = typography.title1.bold, color = colors.foregroundNeutralStrong)
+                Text(grade.range, style = typography.title1.bold, color = colors.fgNeutral)
             } else {
                 val gradeError = report.session.gradeError
                 val waiting = if (report.failedCount > 0) {
@@ -152,7 +152,7 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
                 } else {
                     stringResource(Res.string.session_grade_waiting, report.answers.size, report.analyzedCount)
                 }
-                Text(waiting, style = typography.body1Reading.regular, color = colors.foregroundNeutralSecondary)
+                Text(waiting, style = typography.body1Reading.regular, color = colors.fgNeutralMuted)
             }
             if (report.abandoned) Badge(stringResource(Res.string.session_abandoned))
             if (report.mixedModels) Badge(stringResource(Res.string.session_models_mixed))
@@ -161,7 +161,7 @@ private fun GradeHeader(report: SessionReport, gradeUp: Boolean) {
             Text(
                 text = stringResource(Res.string.session_models, report.models.joinToString(", ", transform = report.names::model)),
                 style = typography.label1.regular,
-                color = colors.foregroundNeutralSecondary,
+                color = colors.fgNeutralMuted,
                 modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
             )
         }
@@ -175,9 +175,9 @@ private fun Badge(text: String) {
     Text(
         text = text,
         style = BomTheme.typography.label2.bold,
-        color = colors.foregroundNeutralPrimary,
+        color = colors.fgNeutral,
         modifier = Modifier
-            .border(1.dp, colors.lineNeutralPrimary, RoundedCornerShape(BomRadius.radius8))
+            .border(1.dp, colors.strokeNeutralWeak, RoundedCornerShape(BomRadius.radius8))
             .padding(horizontal = BomSpacing.spacing8, vertical = BomSpacing.spacing4),
     )
 }

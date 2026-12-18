@@ -32,7 +32,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Montage 목록 행(Full 형태, 좌우 여백 20dp). 눌러서 들어가는 행이면 [onClick] 을 주고 [chevron] 을 켠다.
  * [selected] 면 제목이 강조색 굵은 글자가 되고 오른쪽에 체크가 붙는다.
- * [struck] 이 켜지면 제목 위에 주홍 줄이 왼쪽부터 줄을 따라 그어진다. 교정이 틀렸다고 표시한 것을 빨간 펜으로 긋듯 보인다.
+ * [struck] 이 켜지면 제목 위에 강조색 줄이 왼쪽부터 줄을 따라 그어진다. 교정이 틀렸다고 표시한 것을 빨간 펜으로 긋듯 보인다.
  */
 @Composable
 fun BomListCell(
@@ -70,31 +70,31 @@ fun BomListCell(
                 text = title,
                 style = if (selected) typography.body2.bold else typography.body2.medium,
                 color = when {
-                    !enabled -> colors.foregroundDisablePrimary
-                    selected -> colors.foregroundBrandPrimary
-                    else -> colors.foregroundNeutralPrimary
+                    !enabled -> colors.fgDisabled
+                    selected -> colors.fgBrand
+                    else -> colors.fgNeutral
                 },
                 onTextLayout = { layout = it },
-                modifier = Modifier.strike(strike, { layout }, colors.foregroundBrandPrimary),
+                modifier = Modifier.strike(strike, { layout }, colors.fgBrand),
             )
             if (caption != null) {
                 Text(
                     text = caption,
                     style = typography.label2.regular,
-                    color = if (enabled) colors.foregroundNeutralTertiary else colors.foregroundDisablePrimary,
+                    color = if (enabled) colors.fgNeutralSubtle else colors.fgDisabled,
                 )
             }
         }
         trailing()
         if (selected) {
-            Icon(painterResource(Res.drawable.icon_normal_check), null, Modifier.size(22.dp), tint = colors.foregroundBrandPrimary)
+            Icon(painterResource(Res.drawable.icon_normal_check), null, Modifier.size(22.dp), tint = colors.fgBrand)
         }
         if (chevron) {
             Icon(
                 painterResource(Res.drawable.icon_normal_chevron_right_small),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = if (enabled) colors.foregroundNeutralQuaternary else colors.foregroundDisablePrimary,
+                tint = if (enabled) colors.fgPlaceholder else colors.fgDisabled,
             )
         }
     }

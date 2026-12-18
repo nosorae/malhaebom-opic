@@ -166,7 +166,7 @@ private fun Needs(state: SurveyState, group: TopicGroup) {
 /** 조건 한 줄. 채우면 왼쪽에 체크가 그려지고 숫자가 강조색이 된다. 숫자에는 [tag] 를, 체크에는 `[tag]-met` 를 붙인다. */
 @Composable
 private fun Need(label: String, count: Int, met: Boolean, tag: String) {
-    val color = if (met) BomTheme.colors.foregroundBrandPrimary else BomTheme.colors.foregroundNeutralSecondary
+    val color = if (met) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutralMuted
     Row(
         modifier = Modifier.padding(horizontal = Gutter),
         verticalAlignment = Alignment.CenterVertically,
@@ -176,7 +176,7 @@ private fun Need(label: String, count: Int, met: Boolean, tag: String) {
         Text(
             text = label,
             style = BomTheme.typography.body2.medium,
-            color = BomTheme.colors.foregroundNeutralPrimary,
+            color = BomTheme.colors.fgNeutral,
             modifier = Modifier.weight(1f),
         )
         Text(stringResource(Res.string.survey_need_now), style = BomTheme.typography.body2.medium, color = color)
@@ -192,7 +192,7 @@ private fun Title(text: String) {
     Text(
         text = text,
         style = BomTheme.typography.title3.bold,
-        color = BomTheme.colors.foregroundNeutralPrimary,
+        color = BomTheme.colors.fgNeutral,
         modifier = Modifier.padding(horizontal = Gutter).semantics { heading() },
     )
 }
@@ -202,7 +202,7 @@ private fun Help(text: String) {
     Text(
         text = text,
         style = BomTheme.typography.body1.regular,
-        color = BomTheme.colors.foregroundNeutralSecondary,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(horizontal = Gutter),
     )
 }

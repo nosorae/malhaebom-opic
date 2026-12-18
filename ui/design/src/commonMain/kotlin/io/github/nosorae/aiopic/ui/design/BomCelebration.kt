@@ -45,7 +45,7 @@ fun BomCelebration(kind: BomCelebrationSize, modifier: Modifier = Modifier, play
         if (!reduceMotion) progress.animateTo(1f, spec)
     }
     if (reduceMotion) return
-    val palette = listOf(colors.foregroundBrandPrimary, colors.brandDecoration, colors.foregroundCautionaryPrimary, colors.foregroundAccentLightblue, colors.foregroundAccentLime)
+    val palette = listOf(colors.fgBrand, colors.brandDecoration, colors.fgWarning, colors.fgInformative, colors.fgPositive)
     val pieces = remember(large) { if (large) confetti() else sparks() }
     Canvas(modifier) {
         val t = progress.value
@@ -54,7 +54,7 @@ fun BomCelebration(kind: BomCelebrationSize, modifier: Modifier = Modifier, play
         val alpha = ((1f - t) / 0.3f).coerceAtMost(1f)
         val reach = size.minDimension / 2
         pieces.forEach { p ->
-            val color = if (p.color == 0) colors.foregroundBrandPrimary else palette[p.color % palette.size]
+            val color = if (p.color == 0) colors.fgBrand else palette[p.color % palette.size]
             if (large) {
                 // 위로 터졌다가 무게로 떨어진다. 시간에 곡선이 이미 걸려 있어 처음엔 빠르고 끝엔 느리다.
                 val at = Offset(

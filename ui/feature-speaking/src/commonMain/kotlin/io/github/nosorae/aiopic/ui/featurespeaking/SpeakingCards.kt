@@ -70,11 +70,11 @@ fun SpeakingCards(state: SpeakingCardsUiState, onStartSpeaking: () -> Unit, onOp
 private fun HomeCard(title: String, line: String, button: String?, onClick: () -> Unit, variant: BomButtonVariant = BomButtonVariant.Solid) {
     val colors = BomTheme.colors
     Column(
-        Modifier.fillMaxWidth().background(colors.surfaceNeutralSecondary, RoundedCornerShape(BomRadius.radius16)).padding(BomSpacing.spacing20),
+        Modifier.fillMaxWidth().background(colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16)).padding(BomSpacing.spacing20),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(title, style = BomTheme.typography.headline1.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
-        Text(line, style = BomTheme.typography.body1.regular, color = colors.foregroundNeutralPrimary)
+        Text(title, style = BomTheme.typography.headline1.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+        Text(line, style = BomTheme.typography.body1.regular, color = colors.fgNeutral)
         if (button != null) BomButton(text = button, onClick = onClick, variant = variant, modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing8))
     }
 }

@@ -55,7 +55,7 @@ fun BomAnswerSteps(current: AnswerStep, withFeedback: Boolean, modifier: Modifie
             if (index > 0) {
                 Canvas(Modifier.weight(1f).padding(top = NODE / 2 - 1.dp).height(2.dp)) {
                     val y = size.height / 2
-                    drawLine(colors.lineNeutralPrimary, Offset(0f, y), Offset(size.width, y), size.height)
+                    drawLine(colors.strokeNeutralWeak, Offset(0f, y), Offset(size.width, y), size.height)
                     val filled = arrive().coerceAtMost(1f)
                     if (filled > 0f) drawLine(colors.brandDecoration, Offset(0f, y), Offset(size.width * filled, y), size.height, StrokeCap.Round)
                 }
@@ -83,13 +83,13 @@ private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: 
             val radius = size.minDimension / 2
             val filled = if (isCurrent) fill() else 0f
             if (done) {
-                drawCircle(colors.surfaceBrandPrimaryOpacity12, radius)
+                drawCircle(colors.bgBrandWeakPressed, radius)
             } else {
-                drawCircle(colors.lineNeutralPrimary, radius - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
-                if (filled > 0f) drawCircle(colors.surfaceBrandPrimary, radius * filled)
+                drawCircle(colors.strokeNeutralWeak, radius - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
+                if (filled > 0f) drawCircle(colors.bgBrandSolid, radius * filled)
             }
             // 원이 차오르는 동안 아이콘 색도 함께 바뀐다. 그리는 단계에서만 읽어 매 프레임 다시 구성하지 않는다.
-            val tint = if (done) colors.foregroundBrandPrimary else lerp(colors.foregroundNeutralSecondary, colors.onBrand, filled)
+            val tint = if (done) colors.fgBrand else lerp(colors.fgNeutralMuted, colors.fgOnBrandSolid, filled)
             val iconSize = Size(ICON.toPx(), ICON.toPx())
             translate((size.width - iconSize.width) / 2, (size.height - iconSize.height) / 2) {
                 with(icon) { draw(iconSize, colorFilter = ColorFilter.tint(tint)) }
@@ -98,7 +98,7 @@ private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: 
         Text(
             text = step.label,
             style = if (isCurrent) BomTheme.typography.label1.bold else BomTheme.typography.label1.medium,
-            color = if (isCurrent) colors.foregroundNeutralPrimary else colors.foregroundNeutralSecondary,
+            color = if (isCurrent) colors.fgNeutral else colors.fgNeutralMuted,
         )
     }
 }
