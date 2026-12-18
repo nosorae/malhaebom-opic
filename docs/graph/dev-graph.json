@@ -2325,7 +2325,9 @@
       ],
       "owns": [
         "libs/lipsync/",
-        "scripts/lipsync/"
+        "scripts/lipsync/",
+        "ui/avatar/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/avatar/AvatarDriver.kt",
+        "ui/avatar/src/commonTest/"
       ],
       "reqs": [
         "F21.7"
