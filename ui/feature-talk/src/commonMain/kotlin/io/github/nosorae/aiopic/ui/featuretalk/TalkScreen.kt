@@ -1,12 +1,13 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -29,14 +30,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.talk.TalkLine
 import io.github.nosorae.aiopic.engine.talk.TalkPhase
@@ -74,11 +80,6 @@ fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: (
         }
         viewModel.onIntent(TalkIntent.NavigationHandled)
     }
-    // 탭이 보이면 대화를 열고, 탭을 나가거나 앱을 내리면 끝낸다. 권한 창은 화면을 멈추지 않아(onStop 이 아님) 대화가 끊기지 않는다.
-    LifecycleStartEffect(viewModel) {
-        viewModel.onIntent(TalkIntent.Enter)
-        onStopOrDispose { viewModel.onIntent(TalkIntent.Leave) }
-    }
     val requestMic = rememberMicPermission()
     LaunchedEffect(state.needsMic) {
         if (state.needsMic) viewModel.onIntent(if (requestMic()) TalkIntent.MicGranted else TalkIntent.MicDenied)
@@ -89,15 +90,29 @@ fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: (
 /**
  * 대화 탭(S23, F21.8). 가운데 원어민 캐릭터, 아래에서 올라와 캐릭터 머리 위를 살짝 덮는 그라데이션, 그 위에 원어민 말은 왼쪽,
  * 내 말은 오른쪽 말풍선이 쌓이고 위로 스크롤해 지난 말을 본다. 오른쪽 위 버튼은 캐릭터를 빼고 말풍선만 보는 채팅 화면과 오간다.
- * 버튼은 없다. 탭에 들어오면 대화가 열리고 나가면 끝난다. 막힌 이유(키 없음, 마이크 거부, 한도, 연결 실패)만 아래에 보인다.
+ * 버튼은 없다. 캐릭터를 누르면 대화가 열리고 다시 누르면 끝난다. 아래에 그 안내 한 줄과 막힌 이유(키 없음, 마이크 거부, 한도, 연결 실패)만 보인다.
+ * 말풍선을 누르는 것은 캐릭터를 누른 것으로 치지 않는다. 채팅만 보기에서는 아래 안내 줄을 누른다.
  */
 @Composable
 fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MontageTheme.colors
     val talk = state.talk
-    Box(modifier.fillMaxSize().background(colors.backgroundNeutralPrimary)) {
+    val tap = { onIntent(TalkIntent.TapCharacter) }
+    val tapLabel = stringResource(if (talk != null) Res.string.talk_finish_action else Res.string.talk_start_action)
+    val character = stringResource(Res.string.talk_character)
+    // 말풍선 목록이 화면을 덮어도 누름은 목록을 지나 여기까지 온다(목록은 끌기만 쓴다).
+    Box(modifier.fillMaxSize().background(colors.backgroundNeutralPrimary).pointerInput(Unit) { detectTapGestures { tap() } }) {
         if (!state.chatOnly) {
-            avatar(Modifier.fillMaxSize())
+            avatar(
+                Modifier.fillMaxSize().semantics {
+                    contentDescription = character
+                    role = Role.Button
+                    onClick(tapLabel) {
+                        tap()
+                        true
+                    }
+                },
+            )
             Box(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(GRADIENT_HEIGHT).background(
                     Brush.verticalGradient(0f to Color.Transparent, GRADIENT_SOLID_FROM to colors.backgroundNeutralPrimary),
@@ -107,7 +122,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
             TopRow(talk, state.chatOnly) { onIntent(TalkIntent.ToggleChatOnly) }
             Bubbles(talk?.lines.orEmpty(), Modifier.weight(1f))
-            Blocked(state, onIntent, onOpenKeySettings, onOpenSettings)
+            Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
         }
     }
     if (state.askConsent) {
@@ -169,6 +184,8 @@ private fun Bubble(line: TalkLine) {
                 style = MontageTheme.typography.body1.regular,
                 color = colors.foregroundNeutralPrimary,
                 modifier = Modifier
+                    // 말풍선을 누르면 캐릭터 누름(대화 시작, 끝)으로 넘어가지 않게 여기서 받는다
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .background(if (line.fromUser) colors.surfaceBrandSubtle else colors.surfaceNeutralSecondary, RoundedCornerShape(MontageRadius.radius16))
                     .padding(horizontal = MontageSpacing.spacing16, vertical = MontageSpacing.spacing12)
                     .clearAndSetSemantics { contentDescription = "$who: ${line.text}" },
@@ -177,24 +194,33 @@ private fun Bubble(line: TalkLine) {
     }
 }
 
-/** 대화를 열 수 없는 이유와 풀 방법. 막힌 것이 없으면 아무것도 그리지 않는다(F21.10, F21.12). */
+/**
+ * 아래 한 줄. 막힌 것이 없으면 캐릭터를 누를 수 있다는 안내이고(채팅만 보기에서는 이 줄을 눌러 시작하고 끝낸다),
+ * 막혔으면 대화를 열 수 없는 이유와 풀 방법이다(F21.10, F21.12).
+ */
 @Composable
-private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit) {
+private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onTap: () -> Unit) {
     val start = state.start
     val noKey = start != null && !start.hasKey
-    if (state.notice == null && !noKey && !state.micDenied) {
-        Spacer(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)))
-        return
-    }
+    val blocked = state.notice != null || noKey || state.micDenied
     val colors = MontageTheme.colors
     val typography = MontageTheme.typography
     Column(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = MontageSpacing.spacing20, vertical = if (blocked) MontageSpacing.spacing16 else 0.dp),
         verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
     ) {
+        if (!blocked && start != null && !state.starting) {
+            Text(
+                stringResource(if (state.talk != null) Res.string.talk_tap_end else Res.string.talk_tap_start),
+                style = typography.label1.regular,
+                color = colors.foregroundNeutralTertiary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTap).padding(vertical = MontageSpacing.spacing12),
+            )
+        }
         state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = if (it == TalkNotice.ConsentNeeded) colors.foregroundNeutralSecondary else colors.foregroundNegativePrimary) }
         when {
-            state.notice == TalkNotice.ConsentNeeded -> MontageButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.Enter) }, variant = MontageButtonVariant.Outlined, type = MontageButtonType.Assistive, modifier = Modifier.fillMaxWidth())
+            state.notice == TalkNotice.ConsentNeeded -> MontageButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.TapCharacter) }, variant = MontageButtonVariant.Outlined, type = MontageButtonType.Assistive, modifier = Modifier.fillMaxWidth())
 
             noKey -> {
                 Text(stringResource(Res.string.talk_no_key), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)

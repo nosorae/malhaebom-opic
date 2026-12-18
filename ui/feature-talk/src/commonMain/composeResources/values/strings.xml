@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="talk_tap_start">캐릭터를 누르면 대화가 시작돼요</string>
+    <string name="talk_tap_end">캐릭터를 누르면 대화가 끝나요</string>
+    <string name="talk_character">원어민 캐릭터</string>
+    <string name="talk_start_action">대화 시작</string>
+    <string name="talk_finish_action">대화 끝내기</string>
     <string name="talk_consent_title">실시간 음성 전송 동의</string>
     <string name="talk_consent_agree">동의하고 대화하기</string>
     <string name="talk_consent_later">나중에</string>
