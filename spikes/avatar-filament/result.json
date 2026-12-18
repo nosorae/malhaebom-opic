@@ -1,0 +1,63 @@
+{
+  "node": "avatar-android-spike",
+  "issue": 313,
+  "judged_on": "2026-12-18",
+  "device": "에뮬레이터 Pixel 7, API 36, Google APIs arm64, -gpu host (Apple M2 Pro 호스트)",
+  "renderer": "Filament 1.82.0, gltfio UbershaderProvider, OpenGL ES 3.0, SurfaceView(setZOrderOnTop) 투명 배경",
+  "model": "VRM1_Constraint_Twist_Sample (pixiv, VRM Public License 1.0). MToon 대신 KHR_materials_unlit 폴백",
+  "frame_time_ms": {
+    "note": "#330 a91c2b7 병합과 뼈 수정 뒤 말을 시작하고 1200 프레임씩 두 구간. interval 은 Choreographer 프레임 간격, work 는 메인 스레드가 한 프레임에 쓴 시간, skipped 는 beginFrame 이 건너뛴 프레임 수",
+    "window1": {
+      "interval": {
+        "avg": 16.79,
+        "p95": 16.67,
+        "p99": 16.67,
+        "max": 83.3
+      },
+      "work": {
+        "avg": 1.18,
+        "p95": 2.04,
+        "p99": 3.65,
+        "max": 22.2
+      },
+      "skipped": 5
+    },
+    "window2": {
+      "interval": {
+        "avg": 16.69,
+        "p95": 16.67,
+        "p99": 16.67,
+        "max": 50.0
+      },
+      "work": {
+        "avg": 0.89,
+        "p95": 1.42,
+        "p99": 2.08,
+        "max": 3.3
+      },
+      "skipped": 0
+    }
+  },
+  "shader_warmup_ms": 1600,
+  "works": [
+    "VRMC_vrm 표정 14개를 모프에 잇고 AvatarDirector 값을 그대로 걸었다",
+    "head, neck, chest, 눈 뼈 회전. VRM 1.0 뼈 축이 제각각이라 부모의 처음 월드 회전 기준으로 바꿔 건다",
+    "말하는 중 감정 표정은 같은 이름의 눈(Fcl_EYE_), 눈썹(Fcl_BRW_) 모프로 옮긴다. 안 옮기면 웃음 표정이 입을 덮어 립싱크가 안 보인다",
+    "AudioTrack 재생 위치 + 720 샘플로 mouthAt 을 묻는다. 문장마다 LipSync 를 재생 스레드에서 미리 분석한다",
+    "재질 변형을 Material.compile 로 미리 만든다. 안 하면 말하는 도중 1.6~1.8초 멈췄다",
+    "뼈는 엔티티로 들고 매번 TransformManager 인스턴스를 묻는다. 처음 받은 인스턴스 번호를 들고 있으면 첫 프레임 뒤 다른 노드를 돌려 머리가 안 움직였다"
+  ],
+  "not_yet": [
+    "MToon 툰 셰이딩과 외곽선",
+    "VRMC_springBone (머리카락 흔들림), VRMC_node_constraint 전체 (소매 aim 은 팔과 같은 회전으로 흉내만)",
+    "실제 원어민 목소리 기준값",
+    "실기기 측정"
+  ],
+  "impression": {
+    "mouth": "#330 뒤 음절마다 열고 닫힌다. 큰 모음에서 크게, 나머지는 작게 연다. 렌더러 배율 없이도 과하지 않다",
+    "blink": "2~6초마다 자연스럽다. 두 번 연달아 깜빡임도 보인다",
+    "nod": "들을 때 맞장구로 숙였다 드는 게 화면에서 바로 보인다. 말할 때도 첫 강세에 작게 끄덕인다",
+    "expression": "웃음, 아쉬움, 놀람이 문장 낱말에 맞춰 눈과 눈썹에 뜬다. 생각할 때 시선을 옆 위로 돌린다"
+  },
+  "recording": "screenshots/avatar-20s.mp4, adb emu screenrecord 로 소리 포함"
+}
