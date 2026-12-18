@@ -36,6 +36,12 @@ class StartTalkUseCase(private val control: TalkControl, private val consent: Li
     }
 }
 
+/** 대화 탭에 처음 들어올 때 대화상자로 받는 실시간 음성 전송 동의(F15.1, F21.10). 한 번 남기면 다시 묻지 않는다. */
+@Inject
+class GiveTalkConsentUseCase(private val consent: LiveConsent) {
+    suspend operator fun invoke() = consent.giveLive()
+}
+
 @Inject
 class ControlTalkUseCase(private val control: TalkControl) {
     suspend operator fun invoke(command: TalkCommand) = control.command(command)

@@ -2334,9 +2334,36 @@
       ],
       "done": "./gradlew :libs:lipsync:allTests :ui:avatar:allTests",
       "done_desc": "say 영어 음성 녹음으로 calibrate 한 모음 기준값을 앱이 쓰고, 기준값에 쓰지 않은 목소리의 녹음도 90% 넘게 맞힌다",
-      "status": "doing",
+      "status": "done",
       "issue": 348,
-      "start": "2026-12-18"
+      "start": "2026-12-18",
+      "end": "2026-12-18"
+    },
+    {
+      "id": "talk-chat-only",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 탭을 캐릭터와 스크롤 채팅만 남기고 캐릭터를 눌러 대화한다",
+      "dependsOn": [
+        "talk-ui",
+        "mistakes-ui",
+        "partner-settings"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/design/MontageAlert.kt",
+        "scripts/screenshots/annotate.py"
+      ],
+      "reqs": [
+        "F21.8",
+        "F21.10"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "대화 탭에 패턴, 진행, 시작과 끝내기 버튼이 없고, 캐릭터를 누르면 동의(처음 한 번)와 마이크 권한을 거쳐 대화를 열고, 다시 누르면 끝낸다",
+      "status": "done",
+      "issue": 350,
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     }
   ]
 }

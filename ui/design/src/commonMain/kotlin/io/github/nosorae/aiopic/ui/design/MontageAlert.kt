@@ -91,6 +91,19 @@ fun MontageConfirmDialog(
 }
 
 /**
+ * 되돌릴 수 있는 일을 묻는 대화상자(동의 받기 등). 확인 버튼은 파랑이다. 바깥을 누르거나 뒤로가기를 누르면 취소와 같다.
+ */
+@Composable
+fun MontageDialog(
+    title: String,
+    message: String,
+    confirm: String,
+    cancel: String,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) = MontageAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel)
+
+/**
  * 대화상자 창 없이 내용만 그린다. 스크린샷과 미리보기가 쓴다.
  * 큰 모서리 카드에 굵은 제목과 회색 본문, 아래에 채운 버튼을 같은 너비로 나란히 둔다. 시스템 대화상자 모양을 쓰지 않아 Android 와 iOS 에서 같게 보인다.
  */
