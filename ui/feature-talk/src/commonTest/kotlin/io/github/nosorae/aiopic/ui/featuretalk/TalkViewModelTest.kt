@@ -31,7 +31,7 @@ class TalkViewModelTest {
 
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = TalkViewModel(ObserveTalkUseCase(control), LoadTalkStartUseCase(info, consent), StartTalkUseCase(control, consent), ControlTalkUseCase(control))
+    private fun viewModel() = TalkViewModel(ObserveTalkUseCase(control), LoadTalkStartUseCase(info, consent), StartTalkUseCase(control, consent), ControlTalkUseCase(control), GiveTalkConsentUseCase(consent))
 
     @Test
     fun `F26_3 시작 전에는 오늘의 패턴과 진행을 읽는다`() = runTest(dispatcher) {
@@ -44,29 +44,133 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `F21_10 시작은 마이크 권한을 받은 뒤 동의를 남기고 대화를 연다`() = runTest(dispatcher) {
-        consent.given = false
+    fun `탭에 들어오면 마이크 권한을 받고 대화를 연다`() = runTest(dispatcher) {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(TalkIntent.Start)
+        viewModel.onIntent(TalkIntent.Enter)
         val asked = viewModel.uiState.value.needsMic
         viewModel.onIntent(TalkIntent.MicGranted)
         advanceUntilIdle()
 
-        assertTrue(asked && consent.given)
+        assertTrue(asked)
         assertEquals(1, control.started.size)
     }
 
     @Test
-    fun `F21_10 키가 없으면 시작하지 않는다`() = runTest(dispatcher) {
+    fun `F21_10 동의 전이면 처음 한 번 동의를 묻고 동의하면 남긴 뒤 대화를 연다`() = runTest(dispatcher) {
+        consent.given = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
+        val asked = viewModel.uiState.value.askConsent to viewModel.uiState.value.needsMic
+        viewModel.onIntent(TalkIntent.ConsentAccepted)
+        advanceUntilIdle()
+        viewModel.onIntent(TalkIntent.MicGranted)
+        advanceUntilIdle()
+
+        assertEquals(true to false, asked)
+        assertTrue(consent.given && !viewModel.uiState.value.askConsent)
+        assertEquals(1, control.started.size)
+    }
+
+    @Test
+    fun `동의를 거절하면 대화를 열지 않고 다시 들어오면 또 묻는다`() = runTest(dispatcher) {
+        consent.given = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
+        viewModel.onIntent(TalkIntent.ConsentDeclined)
+        advanceUntilIdle()
+        val declined = viewModel.uiState.value
+        viewModel.onIntent(TalkIntent.Leave)
+        viewModel.onIntent(TalkIntent.Enter)
+
+        assertEquals(false to false, declined.askConsent to declined.needsMic)
+        assertTrue(viewModel.uiState.value.askConsent && !consent.given && control.started.isEmpty())
+    }
+
+    @Test
+    fun `동의한 뒤에는 다시 묻지 않는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
+
+        assertEquals(false to true, viewModel.uiState.value.askConsent to viewModel.uiState.value.needsMic)
+    }
+
+    @Test
+    fun `F21_10 키가 없으면 들어와도 시작하지 않는다`() = runTest(dispatcher) {
         info.hasKey = false
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(TalkIntent.Start)
+        viewModel.onIntent(TalkIntent.Enter)
+
+        assertEquals(false to false, viewModel.uiState.value.needsMic to viewModel.uiState.value.askConsent)
+    }
+
+    @Test
+    fun `읽기 전에 들어오면 읽은 뒤에 시작한다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(TalkIntent.Enter)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.needsMic)
+    }
+
+    @Test
+    fun `대화 중에 다시 들어와도 새로 열지 않는다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
 
         assertEquals(false, viewModel.uiState.value.needsMic)
+    }
+
+    @Test
+    fun `탭을 나가면 대화를 끝내고 정리 화면으로 끌고 가지 않는다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Leave)
+        advanceUntilIdle()
+        control.state.value = ended
+        advanceUntilIdle()
+
+        assertEquals(listOf(TalkCommand.Finish), control.sent)
+        assertNull(viewModel.uiState.value.navigation)
+    }
+
+    @Test
+    fun `권한을 묻는 사이 나가면 대화를 열지 않는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
+        viewModel.onIntent(TalkIntent.Leave)
+        viewModel.onIntent(TalkIntent.MicGranted)
+        advanceUntilIdle()
+
+        assertTrue(control.started.isEmpty() && !viewModel.uiState.value.starting)
+    }
+
+    @Test
+    fun `대화가 없을 때 나가면 아무 명령도 보내지 않는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Leave)
+        advanceUntilIdle()
+
+        assertTrue(control.sent.isEmpty())
     }
 
     @Test
@@ -74,7 +178,7 @@ class TalkViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(TalkIntent.Start)
+        viewModel.onIntent(TalkIntent.Enter)
         viewModel.onIntent(TalkIntent.MicDenied)
         advanceUntilIdle()
 

@@ -25,13 +25,13 @@ class TalkScreenshotTest {
     @Test
     fun ready_fontScale200() = shot { talk(TalkSamples.ready) }
 
-    /** 동의 전이면 동의 문구와 "동의하고 시작" 을 보인다(F21.10). */
-    @Test fun readyConsent() = shot { talk(TalkSamples.consent) }
+    /** 마이크를 거절하면 설정 열기를 보인다(F21.10). */
+    @Test fun readyMicDenied() = shot { talk(TalkSamples.micDenied) }
 
-    /** 키가 없으면 시작을 흐리게 두고 키 넣기를 보인다(F21.10). */
+    /** 키가 없으면 키 넣기를 보인다(F21.10). */
     @Test fun readyNoKey() = shot { talk(TalkSamples.noKey) }
 
-    /** 큰 글자에서 안내가 길어져도 시작 버튼이 보이고 패턴 목록만 줄어든다. */
+    /** 큰 글자에서도 키 넣기 버튼이 보인다. */
     @Config(fontScale = 2f)
     @Test
     fun readyNoKey_fontScale200() = shot { talk(TalkSamples.noKey) }

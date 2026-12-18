@@ -12,8 +12,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 대화 탭(S23). [talk] 는 지금 도는 대화이고 없으면 시작 화면을 보인다. [start] 는 읽기 전에 null 이다.
- * [needsMic] 이면 화면이 마이크 권한을 받아 결과를 넘긴다. [starting] 은 시작을 눌러 대화를 여는 중이다.
+ * 대화 탭(S23). [talk] 는 지금 도는 대화이고 없으면 빈 채팅이다. [start] 는 읽기 전에 null 이다.
+ * [askConsent] 이면 화면이 Gemini 전송 동의 대화상자를 띄운다(처음 한 번). [needsMic] 이면 화면이 마이크 권한을 받아 결과를 넘긴다.
+ * [starting] 은 대화를 여는 중이다.
  */
 data class TalkUiState(
     val talk: TalkState? = null,
@@ -22,6 +23,7 @@ data class TalkUiState(
     val needsMic: Boolean = false,
     val micDenied: Boolean = false,
     val starting: Boolean = false,
+    val askConsent: Boolean = false,
     val notice: TalkNotice? = null,
     val navigation: TalkDestination? = null,
 ) {
@@ -37,7 +39,18 @@ sealed interface TalkDestination {
 }
 
 sealed interface TalkIntent {
+    /** 탭이 보이기 시작했다. 대화가 없으면 연다(동의, 마이크 권한을 먼저 받는다). */
+    data object Enter : TalkIntent
+
+    /** 탭을 나갔거나 앱을 내렸다. 도는 대화를 끝낸다. */
+    data object Leave : TalkIntent
+
+    /** 버튼으로 시작하는 화면이 부른다. 지금 대화 탭은 [Enter] 로 시작한다. */
     data object Start : TalkIntent
+
+    data object ConsentAccepted : TalkIntent
+
+    data object ConsentDeclined : TalkIntent
 
     data object MicGranted : TalkIntent
 
@@ -57,9 +70,22 @@ class TalkViewModel(
     private val loadTalkStartUseCase: LoadTalkStartUseCase,
     private val startTalkUseCase: StartTalkUseCase,
     private val controlTalkUseCase: ControlTalkUseCase,
+    private val giveTalkConsentUseCase: GiveTalkConsentUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TalkUiState())
     val uiState: StateFlow<TalkUiState> = _uiState.asStateFlow()
+
+    /** 시작해 달라는 요청이 아직 처리되지 않았다. 시작 값을 읽기 전에 들어오면 읽은 뒤에 처리한다. */
+    private var pendingStart = false
+
+    /** 탭이 보이는 중이다. 나간 뒤에 마이크 권한 결과나 늦게 열린 대화가 와도 대화를 이어 가지 않는다. */
+    private var entered = false
+
+    /** 이 화면이 대화를 열라고 넘겼고 아직 열리지 않았다. */
+    private var opening = false
+
+    /** 탭을 나가서 끝낸 대화다. 끝나도 정리 화면으로 끌고 가지 않는다. */
+    private var leaving = false
 
     init {
         reload()
@@ -68,6 +94,11 @@ class TalkViewModel(
                 val wasRunning = _uiState.value.talk != null
                 val running = talk?.takeIf { !it.finished }
                 _uiState.update { it.copy(talk = running, starting = if (running != null) false else it.starting) }
+                if (running != null && opening) {
+                    opening = false
+                    // 여는 사이에 탭을 나갔으면 열리자마자 끝낸다
+                    if (!entered) finishOnLeave()
+                }
                 // 이 화면에서 지켜보던 대화가 끝날 때만 움직인다. 앞서 끝난 대화로 탭을 열면 시작 화면 그대로다.
                 if (wasRunning && talk != null && talk.finished) ended(talk)
             }
@@ -76,10 +107,35 @@ class TalkViewModel(
 
     fun onIntent(intent: TalkIntent) {
         when (intent) {
-            TalkIntent.Start -> _uiState.update { if (it.canStart && it.talk == null) it.copy(starting = true, needsMic = true, micDenied = false, notice = null) else it }
+            TalkIntent.Enter, TalkIntent.Start -> {
+                entered = true
+                pendingStart = true
+                _uiState.update { it.copy(micDenied = false) }
+                tryStart()
+            }
+
+            TalkIntent.Leave -> {
+                entered = false
+                pendingStart = false
+                val talk = _uiState.value.talk
+                _uiState.update { it.copy(askConsent = false, needsMic = false) }
+                if (talk != null) finishOnLeave()
+            }
+
+            TalkIntent.ConsentAccepted -> viewModelScope.launch {
+                giveTalkConsentUseCase()
+                _uiState.update { it.copy(askConsent = false, start = it.start?.copy(consented = true), starting = true, needsMic = true, notice = null) }
+            }
+
+            TalkIntent.ConsentDeclined -> _uiState.update { it.copy(askConsent = false) }
 
             TalkIntent.MicGranted -> {
                 _uiState.update { it.copy(needsMic = false) }
+                if (!entered) {
+                    _uiState.update { it.copy(starting = false) }
+                    return
+                }
+                opening = true
                 viewModelScope.launch { startTalkUseCase() }
             }
 
@@ -98,6 +154,12 @@ class TalkViewModel(
      * 오늘의 패턴과 진행은 다시 읽는다(F26.2).
      */
     private fun ended(talk: TalkState) {
+        if (leaving) {
+            leaving = false
+            _uiState.update { it.copy(starting = false) }
+            reload()
+            return
+        }
         val empty = talk.lines.isEmpty()
         val notice = when {
             talk.end == TalkEnd.Quota -> TalkNotice.Quota
@@ -113,6 +175,22 @@ class TalkViewModel(
         viewModelScope.launch {
             val start = loadTalkStartUseCase()
             _uiState.update { it.copy(start = start) }
+            tryStart()
         }
+    }
+
+    private fun finishOnLeave() {
+        leaving = true
+        viewModelScope.launch { controlTalkUseCase(TalkCommand.Finish) }
+    }
+
+    /** 키가 있고 대화가 없으면 동의(처음 한 번)나 마이크 권한부터 받는다(F21.10). */
+    private fun tryStart() {
+        val state = _uiState.value
+        val start = state.start ?: return
+        if (!pendingStart) return
+        pendingStart = false
+        if (!start.hasKey || state.talk != null || state.starting) return
+        _uiState.update { if (start.consented) it.copy(starting = true, needsMic = true, notice = null) else it.copy(askConsent = true) }
     }
 }
