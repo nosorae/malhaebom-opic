@@ -2314,6 +2314,29 @@
       "status": "doing",
       "issue": 346,
       "start": "2026-12-18"
+    },
+    {
+      "id": "avatar-vowel-templates",
+      "phase": "P8",
+      "kind": "lib",
+      "title": "립싱크 모음 기준값을 실제 영어 음성으로 맞춘다",
+      "dependsOn": [
+        "avatar-character-6"
+      ],
+      "owns": [
+        "libs/lipsync/",
+        "scripts/lipsync/",
+        "ui/avatar/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/avatar/AvatarDriver.kt",
+        "ui/avatar/src/commonTest/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :libs:lipsync:allTests :ui:avatar:allTests",
+      "done_desc": "say 영어 음성 녹음으로 calibrate 한 모음 기준값을 앱이 쓰고, 기준값에 쓰지 않은 목소리의 녹음도 90% 넘게 맞힌다",
+      "status": "doing",
+      "issue": 348,
+      "start": "2026-12-18"
     }
   ]
 }

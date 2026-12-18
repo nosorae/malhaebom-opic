@@ -33,11 +33,13 @@ public data class Mouth(
 }
 
 /**
- * 고른 원어민 목소리로 미리 뽑은 모음별 MFCC 평균. 목소리가 하나로 고정이라 기준값 몇 개로 충분하다.
- * 모음마다 여러 개를 두면 같은 모음의 높낮이 차이를 받아 준다.
+ * 모음별 MFCC 기준값. 목소리마다 자기 평균을 뺀 값이라 목소리 차이(성별, 억양)보다 모음 차이가 남는다.
+ * 모음마다 여러 개를 두면 목소리마다의 차이를 받아 준다.
  */
 public class VowelProfile(
     public val templates: Map<Vowel, List<FloatArray>>,
+    /** 기준값 목소리들의 MFCC 평균. 처음 듣는 목소리는 여기서 시작해 [LipSync] 가 그 목소리의 평균으로 옮겨 간다. */
+    public val mean: FloatArray,
 )
 
 /**
@@ -76,6 +78,9 @@ public class LipSync(
     private var gateOpen = false
     private var quietFrames = 0
     private val coeff = FloatArray(mfcc.coefficients)
+
+    /** 지금 말하는 목소리의 MFCC 평균. 말소리 프레임마다 조금씩 따라간다. 끼어들기로 비워도 같은 목소리라 두고 간다. */
+    private val mean = profile.mean.copyOf()
 
     /** 재생 대기열에 넣는 것과 같은 16bit 리틀 엔디언 모노 PCM 을 넣는다. */
     public fun push(pcm: ByteArray) {
@@ -128,11 +133,24 @@ public class LipSync(
     }
 
     internal fun classify(c: FloatArray): FloatArray {
-        val d = FloatArray(5) { v -> profile.templates.getValue(Vowel.entries[v]).minOf { distance(c, it) } }
+        val x = FloatArray(c.size) { c[it] - mean[it] }
+        val d = FloatArray(5) { v -> profile.templates.getValue(Vowel.entries[v]).minOf { distance(x, it) } }
         val min = d.min()
         val e = FloatArray(5) { exp(-(d[it] - min) / (temperature * max(min, 1f))) }
         val s = e.sum()
         return FloatArray(5) { e[it] / s }
+    }
+
+    /**
+     * 지금 목소리의 평균을 따라간다. 한 모음을 길게 끌면 평균이 그 모음 쪽으로 끌리지만, 끈 모음으로 무너지지는 않는다(RecordedVowelsTest).
+     * 기준값 평균에서 멀어지지 않게 묶어 보면 처음 듣는 목소리 정확도가 90% 에서 80% 로 떨어져 묶지 않았다.
+     */
+    private fun adapt(
+        c: FloatArray,
+        dt: Float,
+    ) {
+        val a = 1 - exp(-dt / ADAPT)
+        for (k in c.indices) mean[k] += (c[k] - mean[k]) * a
     }
 
     private fun shape(
@@ -156,6 +174,8 @@ public class LipSync(
         if (gateOpen && !dip && db >= gateDb - 6) {
             // 제곱근으로 펴서 중간 크기 소리에서도 입이 충분히 열리게 한다. 말소리는 대부분 중간 크기다.
             val open = sqrt(((db - gateDb) / (loudDb - gateDb)).coerceIn(0.05f, 1f)) * maxOpen
+            // 숨소리, 말끝 잔향은 평균에 넣지 않는다
+            if (db >= gateDb) adapt(c, dt)
             val w = classify(c)
             for (i in 0..4) target[i] = w[i] * open * JAW[i]
         }
@@ -178,16 +198,22 @@ public class LipSync(
         return Mouth.of(state.copyOf())
     }
 
-    private companion object {
+    internal companion object {
         /** 아, 오는 크게 열고 이, 우는 덜 연다. 순서는 [Vowel] 과 같다. */
         val JAW = floatArrayOf(1f, 0.55f, 0.5f, 0.75f, 0.85f)
 
         /** 자음에서 입을 다무는 빠르기. 자음은 60ms 안팎이라 그 안에 절반 넘게 닫혀야 음절이 보인다. */
         const val CONSONANT_CLOSE = 0.025f
+
+        /** 목소리 평균을 따라가는 빠르기(초). 말소리 1초쯤이면 새 목소리에 대부분 맞춰진다. */
+        const val ADAPT = 1f
     }
 }
 
-/** 모음별 녹음(또는 합성)으로 기준값을 만든다. 앱에는 결과만 JSON 으로 넣는다. */
+/**
+ * 모음별 녹음으로 기준값을 만든다. 모음마다 목록의 i 번째는 같은 목소리(i 번째 화자)다.
+ * 화자마다 다섯 모음의 평균을 빼서 목소리 차이를 지운다. 앱에는 결과만 코드로 넣는다([EnglishVowels]).
+ */
 public fun calibrate(
     clips: Map<Vowel, List<FloatArray>>,
     sampleRate: Int = 24_000,
@@ -209,5 +235,12 @@ public fun calibrate(
                 FloatArray(m.coefficients) { acc[it] / max(n, 1) }
             }
         }
-    return VowelProfile(t)
+    require(t.isNotEmpty()) { "녹음이 없다" }
+    val speakers = t.values.first().size
+    require(t.values.all { it.size == speakers }) { "모음마다 같은 화자 수의 녹음이 있어야 한다" }
+    val means = List(speakers) { i -> FloatArray(m.coefficients) { k -> t.values.map { it[i][k] }.average().toFloat() } }
+    return VowelProfile(
+        t.mapValues { (_, list) -> list.mapIndexed { i, f -> FloatArray(f.size) { k -> f[k] - means[i][k] } } },
+        FloatArray(m.coefficients) { k -> means.map { it[k] }.average().toFloat() },
+    )
 }
