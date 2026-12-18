@@ -79,4 +79,18 @@ class TalkLayoutTest {
 
         assertTrue(height(TALK_BUBBLES_TAG) > 400.dp)
     }
+
+    @Test
+    fun `F21_8 말풍선이 없으면 아래 그라데이션도 그리지 않는다`() {
+        show(TalkSamples.ready)
+
+        rule.onNodeWithTag(TALK_BUBBLES_FADE_TAG, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `F21_8 말풍선이 있으면 말풍선 위에 그라데이션을 깐다`() {
+        show(TalkSamples.running)
+
+        rule.onNodeWithTag(TALK_BUBBLES_FADE_TAG, useUnmergedTree = true).assertExists()
+    }
 }

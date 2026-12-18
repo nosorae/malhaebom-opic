@@ -124,9 +124,9 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(EDGE_FADE).background(Brush.verticalGradient(listOf(colors.bgLayerDefault, Color.Transparent))))
                 }
                 val maxBubbles = if (state.chatOnly) maxHeight else maxHeight * BUBBLES_MAX_HEIGHT
-                // 말풍선 뒤만 배경색으로 덮고 그 위를 흐리게 이어 캐릭터와 만나게 한다. 말풍선이 없으면 아래 끝만 흐리게 한다.
+                // 말풍선 뒤만 배경색으로 덮고 그 위를 흐리게 이어 캐릭터와 만나게 한다. 말풍선이 없으면 아무것도 깔지 않아 캐릭터가 아래 끝까지 그대로 보인다.
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                    if (!state.chatOnly) Box(Modifier.fillMaxWidth().height(EDGE_FADE).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
+                    if (!state.chatOnly && state.lines.isNotEmpty()) Box(Modifier.fillMaxWidth().height(EDGE_FADE).testTag(TALK_BUBBLES_FADE_TAG).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
                     Bubbles(state.lines, Modifier.heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
                 }
             }
@@ -273,6 +273,7 @@ private val EDGE_FADE = 64.dp
 internal const val TALK_CHARACTER_TAG = "talk-character"
 internal const val TALK_TOP_ROW_TAG = "talk-top-row"
 internal const val TALK_BUBBLES_TAG = "talk-bubbles"
+internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
 
 /** 말풍선 영역의 최대 높이. 캐릭터 영역 높이에 대한 비율이다. 캐릭터는 영역 위쪽 절반에 얼굴과 어깨가 있어 그 아래만 덮는다. */
 internal const val BUBBLES_MAX_HEIGHT = 0.5f
