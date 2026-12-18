@@ -2206,6 +2206,31 @@
       "status": "done",
       "issue": 330,
       "start": "2026-12-17"
+    },
+    {
+      "id": "avatar-android",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 화면 캐릭터 자리에 Filament VRM 렌더러를 넣는다",
+      "dependsOn": [
+        "tabs-three",
+        "avatar-tuning"
+      ],
+      "owns": [
+        "ui/avatar/",
+        "apps/opic/shared/",
+        "apps/opic/androidApp/",
+        "scripts/avatar/",
+        "settings.gradle.kts"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :ui:avatar:allTests",
+      "done_desc": "새 ui/avatar. AvatarDriver 가 재생 소리를 재생 위치에 맞춰 입 모양으로 바꾸고, 쉬기로 버린 소리 뒤에도 입이 어긋나지 않는다. Android 는 Filament 로 VRM 을 그리고 대화 탭 캐릭터 자리에 꽂힌다. 모델은 스크립트로 내려받는다",
+      "status": "doing",
+      "issue": 340,
+      "start": "2026-12-18"
     }
   ]
 }

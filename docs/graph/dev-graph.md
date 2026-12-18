@@ -2,7 +2,7 @@
 
 `scripts/graph/render.py` 가 `dev-graph.json` 에서 만든다. 손으로 고치지 않는다.
 
-노드 83개: todo 3, doing 4, done 76, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
+노드 84개: todo 3, doing 5, done 76, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
 
 ```mermaid
 flowchart TD
@@ -106,6 +106,7 @@ flowchart TD
     partner_settings["partner-settings #323<br/>내 원어민 화면"]
     tabs_three["tabs-three #324<br/>탭 셋과 앱 연결"]
     duplex_trial["duplex-trial #325<br/>duplex 실기기 대화 확인"]
+    avatar_android["avatar-android #340<br/>대화 화면 캐릭터 자리에 Filament VRM 렌더러를 넣는다"]
   end
   h0 --> h1
   h1 --> h2
@@ -260,10 +261,12 @@ flowchart TD
   speaking_service --> avatar_lipsync
   avatar_lipsync --> avatar_director
   avatar_director --> avatar_tuning
+  tabs_three --> avatar_android
+  avatar_tuning --> avatar_android
   classDef todo fill:#eeeeee,stroke:#999999,color:#000
   class g4,live_activity,duplex_trial todo
   classDef doing fill:#fff3b0,stroke:#d4a017,color:#000
-  class speaking_service,review_notify,review_widget,speaker_mode doing
+  class speaking_service,review_notify,review_widget,speaker_mode,avatar_android doing
   classDef done fill:#c8f7c5,stroke:#2e7d32,color:#000
   class h0,h1,h2,h3,h4,g0,s1,s2,s3,s4,g1,c1,c2,c3,c5,c4,g2,n_state,n_db,n_gemini,n_route,n_key,n_tts,n_rec_a,n_rec_i,n_queue,n_quest,n_weak,n_eval,u_onb,u_shell,u_exam,u_single,u_report,u_flag,u_model,g3,n_data,n_di,u_copy,u_wire,u_settings2,e2e,docs,store,n_json,n_grade,n_flag2,n_gen,n_survey,t_resume,e2e_ios,live,g5,speaking_spec,live_config,review_fsrs,speaking_db,speaking_research,speaking_engine,card_writer,expressions_tab,speaking_ui,simplify_spec,duplex_live,talk_memory,talk_session,talk_wrapup,core_patterns,talk_ui,mistakes_ui,partner_settings,tabs_three,avatar_lipsync,avatar_director,avatar_tuning done
   classDef blocked fill:#ffcdd2,stroke:#c62828,color:#000
