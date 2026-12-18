@@ -1,8 +1,10 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nosorae.aiopic.engine.talk.TalkLine
@@ -58,5 +60,23 @@ class TalkLayoutTest {
         val bubbles = height(TALK_BUBBLES_TAG)
         assertTrue(bubbles > 0.dp)
         assertTrue(bubbles < height(TALK_CHARACTER_TAG) * BUBBLES_MAX_HEIGHT)
+    }
+
+    @Test
+    fun `F21_8 말풍선이 있어도 캐릭터를 누르면 대화 누름이 간다`() {
+        val got = mutableListOf<TalkIntent>()
+        rule.setContent { BomTheme { TalkScreen(TalkSamples.running, { got += it }, PlaceholderAvatar, {}, {}) } }
+
+        rule.onNodeWithTag(TALK_CHARACTER_TAG, useUnmergedTree = true).performTouchInput { click(center.copy(y = height * 0.25f)) }
+
+        assertEquals(listOf<TalkIntent>(TalkIntent.TapCharacter), got)
+    }
+
+    @Test
+    fun `F21_8 채팅만 보기에서는 말풍선이 영역 절반을 넘어 자랄 수 있다`() {
+        val many = (1..30).map { TalkLine(it % 2 == 0, "Line $it", it.toLong()) }
+        show(TalkSamples.chatOnly.copy(talk = TalkSamples.chatOnly.talk!!.copy(lines = many)))
+
+        assertTrue(height(TALK_BUBBLES_TAG) > 400.dp)
     }
 }
