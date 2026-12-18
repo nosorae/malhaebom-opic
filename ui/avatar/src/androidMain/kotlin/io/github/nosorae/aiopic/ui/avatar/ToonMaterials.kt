@@ -9,14 +9,14 @@ import java.nio.ByteBuffer
 
 /**
  * glTF 재질을 모두 툰 재질(materials/toon.mat) 하나로 만든다. gltfio 가 기본색과 텍스처를 채우고 여기서 MToon 그늘 값을 채운다.
- * 재질 이름(label)으로 VRM 의 MToon 값을 찾는다.
+ * 재질 이름(label)으로 VRM 의 MToon 값을 찾는다. toon 은 glTF alphaMode 순서(OPAQUE, MASK, BLEND)의 세 벌이다.
  */
 internal class ToonProvider(
     engine: Engine,
-    toon: ByteBuffer,
+    toon: List<ByteBuffer>,
     private val values: Map<String, Toon>,
 ) : MaterialProvider {
-    private val material = Material.Builder().payload(toon, toon.remaining()).build(engine)
+    private val materials = toon.map { Material.Builder().payload(it, it.remaining()).build(engine) }
 
     override fun createMaterialInstance(
         config: MaterialProvider.MaterialKey,
@@ -27,7 +27,7 @@ internal class ToonProvider(
         // gltfio 가 어느 UV 세트를 쓸지 uvmap 에 적어 받는다. 툰 재질은 uv0 하나만 쓴다.
         config.constrainMaterial(uvmap)
         val t = label?.let(values::get)
-        return material.createInstance(label ?: "").apply {
+        return materials[config.alphaMode].createInstance(label ?: "").apply {
             setParameter("shadeColor", t?.shade?.get(0) ?: 1f, t?.shade?.get(1) ?: 1f, t?.shade?.get(2) ?: 1f)
             setParameter("toony", t?.toony ?: 0.9f)
             setParameter("shift", t?.shift ?: 0f)
@@ -39,9 +39,9 @@ internal class ToonProvider(
         config: MaterialProvider.MaterialKey,
         uvmap: IntArray,
         label: String?,
-    ): Material = material
+    ): Material = materials[config.alphaMode]
 
-    override fun getMaterials(): Array<Material> = arrayOf(material)
+    override fun getMaterials(): Array<Material> = materials.toTypedArray()
 
     override fun needsDummyData(attrib: Int) = attrib == VertexBuffer.VertexAttribute.UV0.ordinal
 

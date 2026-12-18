@@ -12,6 +12,8 @@ if [ ! -x "$TOOLS/filament/bin/matc" ]; then
 fi
 OUT=ui/avatar/src/androidMain/assets/materials
 mkdir -p "$OUT"
-for m in ui/avatar/materials/*.mat; do
-  "$TOOLS/filament/bin/matc" --platform mobile --api opengl -o "$OUT/$(basename "$m" .mat).filamat" "$m"
+MATC="$TOOLS/filament/bin/matc --platform mobile --api opengl"
+for blending in opaque masked transparent; do
+  $MATC -TBLENDING=$blending -o "$OUT/toon_$blending.filamat" ui/avatar/materials/toon.mat
 done
+$MATC -o "$OUT/outline.filamat" ui/avatar/materials/outline.mat
