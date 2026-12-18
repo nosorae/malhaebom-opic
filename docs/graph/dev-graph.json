@@ -2417,9 +2417,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests",
       "done_desc": "비우기를 누르면 확인 대화상자가 뜨고, 비우기를 누를 때만 말풍선을 지우며 취소하면 그대로다",
-      "status": "doing",
+      "status": "done",
       "issue": 358,
-      "start": "2026-12-18"
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     }
   ]
 }
