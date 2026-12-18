@@ -10,7 +10,12 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            // iosApp 이 VRM 화면(VrmViews, VrmNativeView)을 구현해 넣는다.
+            export(project(":ui:avatar"))
         }
+    }
+    sourceSets.iosMain.dependencies {
+        api(project(":ui:avatar"))
     }
     sourceSets.commonMain.dependencies {
         implementation(project(":ui:design"))

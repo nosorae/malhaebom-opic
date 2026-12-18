@@ -2249,6 +2249,29 @@
       "status": "doing",
       "issue": 340,
       "start": "2026-12-18"
+    },
+    {
+      "id": "avatar-ios",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "iOS 대화 탭에 VRM 렌더러를 넣는다",
+      "dependsOn": [
+        "avatar-android"
+      ],
+      "owns": [
+        "ui/avatar/",
+        "apps/opic/iosApp/",
+        "apps/opic/shared/",
+        "scripts/avatar/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :ui:avatar:allTests",
+      "done_desc": "iOS VrmAvatar 가 Swift(VRMKit, RealityKit) 렌더러를 UIKitView 로 감싸 같은 AvatarDriver 값을 건다. 입이 열린 만큼 감정 표정을 줄인다. 시뮬레이터 대화 탭에 캐릭터가 보인다",
+      "status": "doing",
+      "issue": 342,
+      "start": "2026-12-18"
     }
   ]
 }

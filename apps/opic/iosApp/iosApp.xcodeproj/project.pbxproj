@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03C4CFF59A7EF2121D7A6F77 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F207E71A1C4601A6661BAFAD /* Foundation.framework */; };
 		9F6CDEED6D37AEA07C83DF06 /* ReviewWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 65A54AC4D3FF7CB45B39F477 /* ReviewWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7A10001A7A10001A7A10001 /* VRMRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = A7A10003A7A10003A7A10003 /* VRMRealityKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -110,6 +111,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7A10001A7A10001A7A10001 /* VRMRealityKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -183,6 +185,9 @@
 				7599DF68111AC159158D1C0B /* iosApp */,
 			);
 			name = iosApp;
+			packageProductDependencies = (
+				A7A10003A7A10003A7A10003 /* VRMRealityKit */,
+			);
 			productName = iosApp;
 			productReference = 2525B4D3F49BC6DEEF0D41C6 /* AiOpicSelfStudy.app */;
 			productType = "com.apple.product-type.application";
@@ -252,6 +257,9 @@
 			);
 			mainGroup = 47ABFDC20548FD9B65C83A33;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A7A10002A7A10002A7A10002 /* XCRemoteSwiftPackageReference "VRMKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4EB5D2B6A98E747FED38A403 /* Products */;
 			projectDirPath = "";
@@ -653,6 +661,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A7A10002A7A10002A7A10002 /* XCRemoteSwiftPackageReference "VRMKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tattn/VRMKit";
+			requirement = {
+				kind = exactVersion;
+				version = 0.12.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A7A10003A7A10003A7A10003 /* VRMRealityKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7A10002A7A10002A7A10002 /* XCRemoteSwiftPackageReference "VRMKit" */;
+			productName = VRMRealityKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A41A259F2C302D3FB6DF4DF9 /* Project object */;
 }

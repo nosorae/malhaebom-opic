@@ -1,0 +1,24 @@
+{
+  "originHash" : "f9f9dbe0a17e74bde743894dfaae205c941ec643fc2d9af08f347926c045f447",
+  "pins" : [
+    {
+      "identity" : "swift-simd-compat",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tattn/swift-simd-compat",
+      "state" : {
+        "revision" : "e90b8ec81472267e105e4ed433feed0011983639",
+        "version" : "0.1.2"
+      }
+    },
+    {
+      "identity" : "vrmkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tattn/VRMKit",
+      "state" : {
+        "revision" : "34ef46a8c59b2c1de0cf97bb5b534f170bcae148",
+        "version" : "0.12.0"
+      }
+    }
+  ],
+  "version" : 3
+}
