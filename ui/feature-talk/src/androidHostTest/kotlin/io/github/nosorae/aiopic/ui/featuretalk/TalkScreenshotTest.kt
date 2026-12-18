@@ -30,6 +30,9 @@ class TalkScreenshotTest {
 
     /** 동의 대화상자를 닫으면 다시 동의할 버튼을 보인다(F21.10). */
 
+    // 비우기를 누르면 확인 대화상자를 띄운다
+    @Test fun runningAskClear() = shot { talk(TalkSamples.askClear) }
+
     @Test fun readyConsentDeclined() = shot { talk(TalkSamples.consentDeclined) }
 
     /** 키가 없으면 키 넣기를 보인다(F21.10). */
