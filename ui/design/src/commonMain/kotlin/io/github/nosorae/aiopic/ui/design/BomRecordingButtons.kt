@@ -106,7 +106,7 @@ private fun Modifier.shrinkingRing(remaining: () -> Float): Modifier {
     return drawWithCache {
         val stroke = 2.dp.toPx()
         val inset = stroke / 2
-        val r = (BomRadius.radius14.toPx() - inset).coerceAtLeast(0f)
+        val r = (BomRadius.radius12.toPx() - inset).coerceAtLeast(0f)
         val l = inset
         val t = inset
         val rt = size.width - inset

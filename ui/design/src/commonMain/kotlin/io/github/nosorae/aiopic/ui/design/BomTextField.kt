@@ -29,9 +29,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Montage 한 줄 입력칸(Large, 높이 48dp). [title] 은 칸 위 이름, [description] 은 칸 아래 도움말이나 오류 문구다.
- * 초점이 있으면 테두리가 강조색이 되고, [error] 면 빨강이 된다.
- * [trailing] 은 칸 오른쪽 끝의 48dp 아이콘 버튼 자리다(지우기 같은 것). 칸 높이는 그대로 48dp 다.
+ * 한 줄 입력칸(SEED text-input outline large, 높이 52dp). [title] 은 칸 위 이름, [description] 은 칸 아래 도움말이나 오류 문구다.
+ * 초점이 있으면 테두리가 진한 글자색이 되고, [error] 면 빨강이 된다.
+ * [trailing] 은 칸 오른쪽 끝의 48dp 아이콘 버튼 자리다(지우기 같은 것). 칸 높이는 그대로 52dp 다.
  * [fontFamily] 는 입력 글자 서체다. API 키처럼 l, 1, I 를 가려 읽어야 하는 값은 고정폭을 넣는다.
  * 도움말과 오류 문구는 줄 수를 막지 않는다. 글자를 키운 화면에서 잘리지 않게 하려는 것이다.
  * [singleLine] 이 false 면 글이 길어지는 대로 칸이 아래로 늘어난다(스크립트 문단).
@@ -58,13 +58,12 @@ fun BomTextField(
     val typography = BomTheme.typography
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(BomRadius.radius14)
+    val shape = RoundedCornerShape(BomRadius.radius12)
     val border = when {
         !enabled -> colors.strokeNeutralSubtle
-        error && focused -> colors.fgCritical.copy(alpha = 0.52f)
-        error -> colors.fgCritical.copy(alpha = 0.43f)
-        focused -> colors.bgBrandSolid.copy(alpha = 0.43f)
-        else -> colors.strokeNeutralMuted
+        error -> colors.fgCritical
+        focused -> colors.fgNeutral
+        else -> colors.strokeNeutralWeak
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (title != null) {
@@ -87,10 +86,10 @@ fun BomTextField(
             decorationBox = { inner ->
                 Row(
                     modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
+                        .defaultMinSize(minHeight = 52.dp)
                         .background(if (enabled) colors.bgLayerDefault else colors.bgNeutralMuted, shape)
                         .border(1.dp, border, shape)
-                        .padding(start = 12.dp, end = if (trailing == null) 12.dp else 0.dp),
+                        .padding(start = 16.dp, end = if (trailing == null) 16.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {

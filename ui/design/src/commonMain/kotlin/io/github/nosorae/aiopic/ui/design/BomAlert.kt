@@ -122,15 +122,15 @@ internal fun BomAlertContent(
     val typography = BomTheme.typography
     Column(
         modifier
-            .clip(RoundedCornerShape(BomRadius.radius24))
+            .clip(RoundedCornerShape(BomRadius.radius20))
             .background(colors.bgLayerFloating)
-            .padding(BomSpacing.spacing24),
+            .padding(BomSpacing.spacing20),
     ) {
         if (title != null) {
-            Text(title, style = typography.t8.bold, color = colors.fgNeutral)
+            Text(title, style = typography.t7.bold, color = colors.fgNeutral)
             Spacer(Modifier.height(BomSpacing.spacing8))
         }
-        Text(message, style = typography.t5.regular, color = colors.fgNeutralSubtle)
+        Text(message, style = typography.t5.regular, color = colors.fgNeutralMuted)
         Spacer(Modifier.height(BomSpacing.spacing24))
         AlertButtons {
             BomButton(

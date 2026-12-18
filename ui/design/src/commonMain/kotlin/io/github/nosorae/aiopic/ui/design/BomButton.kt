@@ -47,20 +47,20 @@ enum class BomButtonVariant { Solid, Outlined, Text }
 /** Assistive 는 회색 보조 버튼, Negative 는 지우기처럼 되돌릴 수 없는 동작이다(Solid 만). */
 enum class BomButtonType { Primary, Assistive, Negative }
 
-/** Text 변형은 배경이 없어 Montage 가 높이를 따로 둔다([textMinHeight]). */
+/** 높이와 좌우 여백은 SEED action-button 의 large, medium, small 값이다. Text 변형은 배경이 없어 높이를 따로 둔다([textMinHeight]). */
 enum class BomButtonSize(
     internal val minHeight: Dp,
     internal val textMinHeight: Dp,
     internal val horizontalPadding: Dp,
     internal val iconSize: Dp,
 ) {
-    Large(48.dp, 40.dp, 20.dp, 20.dp),
+    Large(52.dp, 40.dp, 20.dp, 20.dp),
     Medium(40.dp, 32.dp, 16.dp, 18.dp),
-    Small(32.dp, 28.dp, 12.dp, 16.dp),
+    Small(36.dp, 28.dp, 14.dp, 16.dp),
 }
 
 /**
- * Montage 버튼. 모양은 Montage 값을 따르고, 눈에 보이는 높이가 48dp 보다 작아도 눌리는 영역은 48dp 로 넓힌다.
+ * 버튼. 모양은 SEED action-button 값을 따르고, 눈에 보이는 높이가 48dp 보다 작아도 눌리는 영역은 48dp 로 넓힌다.
  * [loading] 이면 글자 대신 진행 표시를 보이고 누를 수 없다. 글자는 투명하게 남겨 버튼 크기가 바뀌지 않게 한다.
  * [fill] 을 주면 배경 위에 왼쪽부터 그 비율(0~1)만큼 옅은 강조색을 채운다. 버튼이 켜지기까지 남은 시간을 보일 때 쓰고, 그리는 단계에서만 읽는다.
  * 누르는 동안 살짝 줄어 눌린 것이 손가락 밑에서도 보인다. 꺼져 있던 버튼이 켜지면 한 번 살짝 튀어 이제 누를 수 있다는 것이 보인다.
@@ -97,17 +97,15 @@ fun BomButton(
     val pop = rememberEnablePop(enabled)
     val shape = RoundedCornerShape(
         when (size) {
-            BomButtonSize.Large -> if (isText) BomRadius.radius10 else BomRadius.radius14
-            BomButtonSize.Medium -> if (isText) BomRadius.radius8 else BomRadius.radius12
-            BomButtonSize.Small -> if (isText) BomRadius.radius8 else BomRadius.radius10
+            BomButtonSize.Large -> if (isText) BomRadius.radius10 else BomRadius.radius12
+            BomButtonSize.Medium, BomButtonSize.Small -> BomRadius.radius8
         },
     )
     val textStyle = when {
         isText && size == BomButtonSize.Small -> typography.t4.bold
         isText -> typography.t5.bold
-        size == BomButtonSize.Large -> typography.t5.bold
-        size == BomButtonSize.Medium -> typography.t4.bold
-        else -> typography.t2.bold
+        size == BomButtonSize.Large -> typography.t6.bold
+        else -> typography.t4.bold
     }
     Row(
         modifier = modifier

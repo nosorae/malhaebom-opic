@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 enum class BomChipVariant { Solid, Outlined }
 
 /**
- * Montage 칩(Medium 크기, 높이 36dp). [active] 는 선택된 칩이다. 서베이 주제 고르기, 필터에 쓴다.
+ * 칩(SEED chip medium, 높이 36dp, 알약 모양). [active] 는 선택된 칩이다. 서베이 주제 고르기, 필터에 쓴다.
  * 고르면 배경이 짧게 강조색으로 차올라 무엇을 골랐는지 바로 보인다. 누르는 동안 버튼처럼 살짝 줄어든다.
  */
 @Composable
@@ -40,7 +40,7 @@ fun BomChip(
     enabled: Boolean = true,
 ) {
     val colors = BomTheme.colors
-    val shape = RoundedCornerShape(BomRadius.radius10)
+    val shape = RoundedCornerShape(percent = 50)
     val solid = variant == BomChipVariant.Solid
     val interaction = remember { MutableInteractionSource() }
     val press = rememberPressScale(interaction)
@@ -83,12 +83,12 @@ fun BomChip(
                 onValueChange = { onClick() },
             )
             .defaultMinSize(minHeight = 36.dp)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = BomTheme.typography.t3.medium,
+            style = BomTheme.typography.t4.medium,
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
