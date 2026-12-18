@@ -27,6 +27,8 @@ data class TalkUiState(
     val starting: Boolean = false,
     val askConsent: Boolean = false,
     val notice: TalkNotice? = null,
+    /** 비우기를 눌러 확인 대화상자를 띄운 상태. */
+    val askClear: Boolean = false,
 ) {
     /** 채팅에 보이는 말. 끊겨 다시 붙기 전 말과 지금 대화의 말이다. */
     val lines: List<TalkLine> get() = earlier + talk?.lines.orEmpty()
@@ -52,8 +54,13 @@ sealed interface TalkIntent {
     /** 오른쪽 위 채팅만 보기(F21.8). */
     data object ToggleChatOnly : TalkIntent
 
-    /** 오른쪽 위 비우기. 말풍선을 지우고 원어민 기억(Gemini 맥락)을 새로 시작한다. 실수 목록은 그대로다. */
+    /** 오른쪽 위 비우기. 바로 지우지 않고 확인 대화상자를 띄운다. */
     data object Clear : TalkIntent
+
+    /** 비우기 확인. 말풍선을 지우고 원어민 기억(Gemini 맥락)을 새로 시작한다. 실수 목록은 그대로다. */
+    data object ClearConfirmed : TalkIntent
+
+    data object ClearCanceled : TalkIntent
 }
 
 @Inject
@@ -114,8 +121,12 @@ class TalkViewModel(
 
             TalkIntent.ToggleChatOnly -> _uiState.update { it.copy(chatOnly = !it.chatOnly) }
 
-            TalkIntent.Clear -> {
-                _uiState.update { it.copy(earlier = emptyList()) }
+            TalkIntent.Clear -> _uiState.update { it.copy(askClear = true) }
+
+            TalkIntent.ClearCanceled -> _uiState.update { it.copy(askClear = false) }
+
+            TalkIntent.ClearConfirmed -> {
+                _uiState.update { it.copy(earlier = emptyList(), askClear = false) }
                 if (_uiState.value.talk != null) {
                     clearing = true
                     viewModelScope.launch { controlTalkUseCase(TalkCommand.Finish) }

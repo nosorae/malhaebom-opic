@@ -124,6 +124,17 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
             Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
         }
     }
+    if (state.askClear) {
+        MontageDialog(
+            title = stringResource(Res.string.talk_clear_title),
+            message = stringResource(Res.string.talk_clear_message),
+            confirm = stringResource(Res.string.talk_clear_confirm),
+            cancel = stringResource(Res.string.talk_clear_cancel),
+            onConfirm = { onIntent(TalkIntent.ClearConfirmed) },
+            onCancel = { onIntent(TalkIntent.ClearCanceled) },
+            negative = true,
+        )
+    }
     if (state.askConsent) {
         MontageDialog(
             title = stringResource(Res.string.talk_consent_title),
@@ -289,6 +300,7 @@ internal object TalkSamples {
     val running = ready.copy(talk = talk)
     val paused = ready.copy(talk = talk.copy(paused = true))
     val chatOnly = running.copy(chatOnly = true)
+    val askClear = running.copy(askClear = true)
 }
 
 /** 캐릭터 렌더러가 붙기 전에 앱이 넘기는 빈 자리. 미리보기와 스크린샷도 쓴다. */
