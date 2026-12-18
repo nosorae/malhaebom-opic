@@ -2272,6 +2272,27 @@
       "status": "doing",
       "issue": 342,
       "start": "2026-12-18"
+    },
+    {
+      "id": "avatar-android-mtoon",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "Android 캐릭터에 툰 셰이딩, 외곽선, springBone 을 넣는다",
+      "dependsOn": [
+        "avatar-ios"
+      ],
+      "owns": [
+        "ui/avatar/",
+        "scripts/avatar/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :ui:avatar:allTests",
+      "done_desc": "springBone 물리가 공통 Kotlin 테스트를 통과하고, Android 렌더러가 MToon 그늘과 외곽선, 머리카락 움직임을 그린다",
+      "status": "doing",
+      "issue": 344,
+      "start": "2026-12-18"
     }
   ]
 }
