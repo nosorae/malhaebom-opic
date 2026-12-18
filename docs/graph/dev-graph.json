@@ -2208,6 +2208,24 @@
       "start": "2026-12-17"
     },
     {
+      "id": "avatar-android-spike",
+      "phase": "P7",
+      "kind": "spike",
+      "title": "Android Filament 로 VRM 원어민을 띄워 본다",
+      "dependsOn": [
+        "avatar-director"
+      ],
+      "owns": [
+        "spikes/avatar-filament/"
+      ],
+      "reqs": [],
+      "done": "human",
+      "done_desc": "spikes/avatar-filament 앱이 에뮬레이터에서 VRM 을 그리고 소리에 맞춰 입, 깜빡임, 끄덕임, 표정이 움직인다. 60fps 에서 프레임 시간 16ms 안. 결과는 result.json 과 screenshots/ 에 둔다",
+      "status": "doing",
+      "issue": 313,
+      "start": "2026-12-17"
+    },
+    {
       "id": "avatar-android",
       "phase": "P8",
       "kind": "ui",
