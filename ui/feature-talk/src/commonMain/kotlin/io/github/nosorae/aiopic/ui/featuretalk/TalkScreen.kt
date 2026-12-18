@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -128,9 +129,10 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                     if (!state.chatOnly && state.lines.isNotEmpty()) Box(Modifier.fillMaxWidth().height(EDGE_FADE).testTag(TALK_BUBBLES_FADE_TAG).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
                     Bubbles(state.lines, Modifier.heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
+                    // 안내 줄도 캐릭터 위에 겹쳐 띄운다. 캐릭터가 탭 바 바로 위까지 이어진다.
+                    Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
                 }
             }
-            Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
         }
     }
     if (state.askClear) {
@@ -229,10 +231,12 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     val start = state.start
     val noKey = start != null && !start.hasKey
     val blocked = state.notice != null || noKey || state.micDenied
+    // 캐릭터 위에 겹치므로 글이 읽히게 바탕을 깐다. 말풍선이 있거나 안내가 길면 줄 전체, 짧은 누름 안내만 있으면 그 글 뒤에만 깐다.
+    val solid = blocked || state.lines.isNotEmpty()
     val colors = BomTheme.colors
     val typography = BomTheme.typography
     Column(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
+        Modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         if (!blocked && start != null && !state.starting) {
@@ -247,7 +251,9 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
                 style = typography.t4.regular,
                 color = colors.fgNeutralSubtle,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTap).padding(vertical = BomSpacing.spacing12),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = if (solid) 0.dp else BomSpacing.spacing8)
+                    .clip(RoundedCornerShape(BomRadius.radius20)).background(if (solid) Color.Transparent else colors.bgLayerFloating)
+                    .clickable(role = Role.Button, onClick = onTap).padding(horizontal = BomSpacing.spacing16, vertical = BomSpacing.spacing12),
             )
         }
         state.notice?.let { Text(stringResource(it.text), style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
@@ -274,6 +280,7 @@ internal const val TALK_CHARACTER_TAG = "talk-character"
 internal const val TALK_TOP_ROW_TAG = "talk-top-row"
 internal const val TALK_BUBBLES_TAG = "talk-bubbles"
 internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
+internal const val TALK_HINT_TAG = "talk-hint"
 
 /** 말풍선 영역의 최대 높이. 캐릭터 영역 높이에 대한 비율이다. 캐릭터는 영역 위쪽 절반에 얼굴과 어깨가 있어 그 아래만 덮는다. */
 internal const val BUBBLES_MAX_HEIGHT = 0.5f

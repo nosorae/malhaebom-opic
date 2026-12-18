@@ -93,4 +93,18 @@ class TalkLayoutTest {
 
         rule.onNodeWithTag(TALK_BUBBLES_FADE_TAG, useUnmergedTree = true).assertExists()
     }
+
+    @Test
+    fun `F21_8 안내 문구는 캐릭터 위에 겹쳐 캐릭터가 아래 끝까지 이어진다`() {
+        show(TalkSamples.ready)
+
+        assertTrue(bounds(TALK_CHARACTER_TAG).bottom >= bounds(TALK_HINT_TAG).bottom)
+    }
+
+    @Test
+    fun `F21_8 키 없음 안내도 캐릭터 위에 겹친다`() {
+        show(TalkSamples.noKey)
+
+        assertTrue(bounds(TALK_CHARACTER_TAG).bottom >= bounds(TALK_HINT_TAG).bottom)
+    }
 }
