@@ -159,12 +159,13 @@ private fun springs(
     val spring = json.optJSONObject("extensions")?.optJSONObject("VRMC_springBone") ?: return emptyList()
     val colliders =
         spring.optJSONArray("colliders").let { a ->
+            // 구 와 캡슐이 아닌 확장 충돌체는 null 로 두고 건너뛴다. 인덱스는 colliderGroups 가 가리키므로 자리는 지킨다
             List(a?.length() ?: 0) {
                 val c = a!!.getJSONObject(it)
                 val shape = c.getJSONObject("shape")
                 val sphere = shape.optJSONObject("sphere")
                 val capsule = shape.optJSONObject("capsule")
-                val s = sphere ?: capsule!!
+                val s = sphere ?: capsule ?: return@List null
                 SpringColliderInfo(
                     name(c.getInt("node")),
                     s.optJSONArray("offset").vec3(Vec3.ZERO),
@@ -177,7 +178,7 @@ private fun springs(
         spring.optJSONArray("colliderGroups").let { a ->
             List(a?.length() ?: 0) {
                 val ids = a!!.getJSONObject(it).getJSONArray("colliders")
-                List(ids.length()) { k -> colliders[ids.getInt(k)] }
+                List(ids.length()) { k -> colliders[ids.getInt(k)] }.filterNotNull()
             }
         }
     val springs = spring.optJSONArray("springs") ?: return emptyList()

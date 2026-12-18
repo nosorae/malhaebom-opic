@@ -60,6 +60,9 @@ internal class VrmRenderer(
 
     /** 렌더러블 인스턴스 -> 같은 노드의 외곽선 인스턴스 쪽 렌더러블 인스턴스. 모프를 같이 건다. */
     private val mirror = mutableMapOf<Int, Int>()
+
+    // 첫 인스턴스와 외곽선 인스턴스의 노드를 같은 순서로 짝지어 둔다. 매 프레임 entities 를 다시 받으면 JNI 배열이 새로 생긴다
+    private val pairs by lazy { main.entities.zip(hull.entities) }
     private val springs: SpringRig
     private var lastFrame = 0L
     private val transform = FloatArray(16)
@@ -116,7 +119,7 @@ internal class VrmRenderer(
     /** 외곽선 인스턴스의 프리미티브마다 같은 자리 툰 재질 이름에 맞는 외곽선 재질을 건다. */
     private fun useOutlines(outlines: OutlineMaterials) {
         val rm = engine.renderableManager
-        for ((m, h) in main.entities.zip(hull.entities)) {
+        for ((m, h) in pairs) {
             if (!rm.hasComponent(m)) continue
             val mi = rm.getInstance(m)
             val hi = rm.getInstance(h)
@@ -267,7 +270,7 @@ internal class VrmRenderer(
     /** 외곽선 인스턴스의 노드를 첫 인스턴스와 같은 자세로 맞추고 두 인스턴스의 스키닝 행렬을 새로 만든다. */
     private fun follow() {
         val tm = engine.transformManager
-        for ((m, h) in main.entities.zip(hull.entities)) {
+        for ((m, h) in pairs) {
             if (!tm.hasComponent(m)) continue
             tm.getTransform(tm.getInstance(m), transform)
             tm.setTransform(tm.getInstance(h), transform)

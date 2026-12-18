@@ -130,7 +130,9 @@ internal class SpringJoint(
         p: Vec3,
     ): Vec3 {
         val ab = b - a
-        val t = ((p - a).dot(ab) / ab.dot(ab)).coerceIn(0f, 1f)
+        val d = ab.dot(ab)
+        if (d < 1e-12f) return a
+        val t = ((p - a).dot(ab) / d).coerceIn(0f, 1f)
         return a + ab * t
     }
 }
