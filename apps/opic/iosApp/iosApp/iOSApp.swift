@@ -12,6 +12,8 @@ struct iOSApp: App {
 
     init() {
         AppDelegate.shell = shell
+        // 대화 탭 캐릭터 화면. 처음 그릴 때 한 번만 만든다.
+        VrmViews.shared.factory = { VrmAvatarView.make() }
     }
 
     var body: some Scene {

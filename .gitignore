@@ -33,3 +33,4 @@ fastlane/report.xml
 
 # 대화 탭 캐릭터 모델. scripts/avatar/fetch_model.sh 로 내려받는다.
 apps/opic/androidApp/src/main/assets/avatar.vrm
+apps/opic/iosApp/iosApp/avatar.vrm
