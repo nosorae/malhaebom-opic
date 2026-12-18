@@ -80,7 +80,11 @@ private suspend fun load(context: Context): VrmRenderer? {
                 .getOrNull()
                 ?.takeIf { runCatching { "head" in readVrm(ByteBuffer.wrap(it)).bones }.getOrDefault(false) }
         } ?: return null
-    return shared ?: runCatching { VrmRenderer(bytes) }
+    val materials =
+        withContext(Dispatchers.IO) {
+            listOf("toon", "outline").map { name -> context.assets.open("materials/$name.filamat").use { it.readBytes() } }
+        }
+    return shared ?: runCatching { VrmRenderer(bytes, materials[0], materials[1]) }
         .onFailure { Log.e("VrmAvatar", "캐릭터 모델을 그리지 못했다", it) }
         .getOrNull()
         .also { shared = it }

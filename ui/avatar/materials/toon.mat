@@ -1,0 +1,41 @@
+// MToon 의 그늘만 옮긴 툰 재질(VRMC_materials_mtoon). 빛 쪽은 기본색, 반대쪽은 shadeColor 를 곱한 색이고 둘 사이를 toony 로 좁게 가른다.
+// 매개변수 baseColorFactor, baseColorMap 은 gltfio 가 glTF 값으로 채운다. shadeColor 부터는 VrmRenderer 가 MToon 값으로 채운다.
+// emissiveFactor 부터 끝까지는 쓰지 않는다. gltfio 가 glTF 에 있으면 넣는 값이라 없으면 Filament 가 죽는다.
+// ponytail: 법선 텍스처와 발광은 무시한다. 툰 그늘은 면 법선으로 충분하고 지금 모델의 발광 색은 0 이다.
+// 고치면 scripts/avatar/build_materials.sh 로 다시 컴파일한다.
+material {
+    name : vrm_toon,
+    shadingModel : unlit,
+    // gltfio 가 glTF UV 를 이미 Filament 방향으로 바꿔 넣는다. matc 기본값(true)으로 두면 텍스처가 위아래로 뒤집힌다.
+    flipUV : false,
+    doubleSided : true,
+    requires : [ uv0, tangents ],
+    parameters : [
+        { type : float4, name : baseColorFactor },
+        { type : sampler2d, name : baseColorMap },
+        { type : float3, name : shadeColor },
+        { type : float, name : toony },
+        { type : float, name : shift },
+        { type : float3, name : lightDirection },
+        { type : float3, name : emissiveFactor },
+        { type : float, name : metallicFactor },
+        { type : float, name : roughnessFactor },
+        { type : float, name : normalScale },
+        { type : float, name : aoStrength },
+        { type : sampler2d, name : normalMap },
+        { type : sampler2d, name : emissiveMap },
+        { type : sampler2d, name : occlusionMap },
+        { type : sampler2d, name : metallicRoughnessMap }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec4 base = materialParams.baseColorFactor * texture(materialParams_baseColorMap, getUV0());
+        float lit = dot(getWorldGeometricNormalVector(), materialParams.lightDirection) + materialParams.shift;
+        float edge = 1.0 - materialParams.toony;
+        float t = clamp((lit + edge) / max(2.0 * edge, 1e-4), 0.0, 1.0);
+        material.baseColor = vec4(mix(base.rgb * materialParams.shadeColor, base.rgb, t), 1.0);
+    }
+}
