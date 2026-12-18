@@ -1,10 +1,13 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nosorae.aiopic.engine.talk.TalkLine
@@ -106,5 +109,31 @@ class TalkLayoutTest {
         show(TalkSamples.noKey)
 
         assertTrue(bounds(TALK_CHARACTER_TAG).bottom >= bounds(TALK_HINT_TAG).bottom)
+    }
+
+    @Test
+    fun `F21_8 채팅만 보기에서 말풍선이 많아도 아래 안내 줄이 보인다`() {
+        val many = (1..30).map { TalkLine(it % 2 == 0, "Line $it", it.toLong()) }
+        show(TalkSamples.chatOnly.copy(talk = TalkSamples.chatOnly.talk!!.copy(lines = many)))
+
+        assertTrue(height(TALK_HINT_TAG) >= 48.dp)
+    }
+
+    @Test
+    fun `F21_8 누름 안내는 48dp 이상 눌린다`() {
+        show(TalkSamples.ready)
+
+        assertTrue(height(TALK_HINT_PILL_TAG) >= 48.dp)
+    }
+
+    @Test
+    fun `F21_8 글자 200 퍼센트 키 없음 안내도 캐릭터 영역 절반을 넘지 않는다`() {
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                BomTheme { TalkScreen(TalkSamples.noKey, {}, PlaceholderAvatar, {}, {}) }
+            }
+        }
+
+        assertTrue(height(TALK_HINT_TAG) <= height(TALK_CHARACTER_TAG) * BUBBLES_MAX_HEIGHT + 1.dp)
     }
 }

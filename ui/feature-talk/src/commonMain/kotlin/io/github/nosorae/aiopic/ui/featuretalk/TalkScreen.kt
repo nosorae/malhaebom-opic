@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -125,12 +127,14 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(EDGE_FADE).background(Brush.verticalGradient(listOf(colors.bgLayerDefault, Color.Transparent))))
                 }
                 val maxBubbles = if (state.chatOnly) maxHeight else maxHeight * BUBBLES_MAX_HEIGHT
+                val maxBlocked = maxHeight * BUBBLES_MAX_HEIGHT
                 // 말풍선 뒤만 배경색으로 덮고 그 위를 흐리게 이어 캐릭터와 만나게 한다. 말풍선이 없으면 아무것도 깔지 않아 캐릭터가 아래 끝까지 그대로 보인다.
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                     if (!state.chatOnly && state.lines.isNotEmpty()) Box(Modifier.fillMaxWidth().height(EDGE_FADE).testTag(TALK_BUBBLES_FADE_TAG).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
-                    Bubbles(state.lines, Modifier.heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
-                    // 안내 줄도 캐릭터 위에 겹쳐 띄운다. 캐릭터가 탭 바 바로 위까지 이어진다.
-                    Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
+                    // 안내 줄을 먼저 재고 말풍선은 남은 높이만 쓴다. 채팅만 보기에서 말풍선이 많아도 안내 줄이 밀려나지 않는다.
+                    Bubbles(state.lines, Modifier.weight(1f, fill = false).heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
+                    // 안내 줄도 캐릭터 위에 겹쳐 띄운다. 캐릭터가 탭 바 바로 위까지 이어진다. 글자가 커져도 얼굴을 가리지 않게 절반까지만 자라고 스크롤된다.
+                    Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap, Modifier.heightIn(max = maxBlocked))
                 }
             }
         }
@@ -227,7 +231,7 @@ private fun Bubble(line: TalkLine) {
  * 막혔으면 대화를 열 수 없는 이유와 풀 방법이다(F21.10, F21.12).
  */
 @Composable
-private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onTap: () -> Unit) {
+private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onTap: () -> Unit, modifier: Modifier = Modifier) {
     val start = state.start
     val noKey = start != null && !start.hasKey
     val blocked = state.notice != null || noKey || state.micDenied
@@ -236,25 +240,29 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     val colors = BomTheme.colors
     val typography = BomTheme.typography
     Column(
-        Modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
+        modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         if (!blocked && start != null && !state.starting) {
-            Text(
-                stringResource(
-                    when {
-                        state.talk == null -> Res.string.talk_tap_start
-                        state.talk.paused -> Res.string.talk_tap_resume
-                        else -> Res.string.talk_tap_pause
-                    },
-                ),
-                style = typography.t4.regular,
-                color = colors.fgNeutralSubtle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = if (solid) 0.dp else BomSpacing.spacing8)
-                    .clip(RoundedCornerShape(BomRadius.radius20)).background(if (solid) Color.Transparent else colors.bgLayerFloating)
-                    .clickable(role = Role.Button, onClick = onTap).padding(horizontal = BomSpacing.spacing16, vertical = BomSpacing.spacing12),
-            )
+            Box(
+                Modifier.align(Alignment.CenterHorizontally).padding(bottom = BomSpacing.spacing8)
+                    .testTag(TALK_HINT_PILL_TAG).clip(RoundedCornerShape(BomRadius.radius20)).then(if (solid) Modifier else Modifier.background(colors.bgLayerFloating))
+                    .clickable(role = Role.Button, onClick = onTap).heightIn(min = 48.dp).padding(horizontal = BomSpacing.spacing16),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            state.talk == null -> Res.string.talk_tap_start
+                            state.talk.paused -> Res.string.talk_tap_resume
+                            else -> Res.string.talk_tap_pause
+                        },
+                    ),
+                    style = typography.t4.regular,
+                    color = colors.fgNeutralSubtle,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         state.notice?.let { Text(stringResource(it.text), style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
         when {
@@ -281,6 +289,7 @@ internal const val TALK_TOP_ROW_TAG = "talk-top-row"
 internal const val TALK_BUBBLES_TAG = "talk-bubbles"
 internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
 internal const val TALK_HINT_TAG = "talk-hint"
+internal const val TALK_HINT_PILL_TAG = "talk-hint-pill"
 
 /** 말풍선 영역의 최대 높이. 캐릭터 영역 높이에 대한 비율이다. 캐릭터는 영역 위쪽 절반에 얼굴과 어깨가 있어 그 아래만 덮는다. */
 internal const val BUBBLES_MAX_HEIGHT = 0.5f
