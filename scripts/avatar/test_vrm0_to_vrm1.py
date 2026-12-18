@@ -39,7 +39,7 @@ def tiny_vrm0():
         ],
         "extensionsUsed": ["VRM"],
         "extensions": {"VRM": {
-            "meta": {"title": "t", "author": "a", "otherLicenseUrl": "https://example.invalid/license"},
+            "meta": {"title": "t", "author": "a", "allowedUserName": "Everyone", "commercialUssageName": "Allow", "otherLicenseUrl": "https://hub.vroid.com/license?corporate_commercial_use=allow&credit=unnecessary&modification=allow&redistribution=allow"},
             "humanoid": {"humanBones": [{"bone": "head", "node": 1}, {"bone": "leftThumbProximal", "node": 2}]},
             "blendShapeMaster": {"blendShapeGroups": [
                 {"name": n, "presetName": p, "binds": [{"mesh": 0, "index": 0, "weight": 100}]} for n, p in V0_GROUPS
@@ -64,8 +64,10 @@ def tiny_vrm0():
 
 
 class ConvertTest(unittest.TestCase):
-    def convert(self):
+    def convert(self, edit=None):
         j, views = tiny_vrm0()
+        if edit:
+            edit(j)
         with tempfile.TemporaryDirectory() as d:
             src, dst = os.path.join(d, "a.vrm"), os.path.join(d, "b.vrm")
             conv.write_glb(src, j, views)
@@ -114,6 +116,15 @@ class ConvertTest(unittest.TestCase):
         self.assertTrue(vrm["meta"]["allowRedistribution"])
         self.assertNotIn("VRM", j["extensions"])
         self.assertEqual(j["meshes"][0]["extras"]["targetNames"], ["Fcl_ALL_Joy"])
+
+
+    def test_refuses_model_without_redistribution(self):
+        def no_redistribution(j):
+            meta = j["extensions"]["VRM"]["meta"]
+            meta["otherLicenseUrl"] = meta["otherLicenseUrl"].replace("redistribution=allow", "redistribution=disallow")
+
+        with self.assertRaises(AssertionError):
+            self.convert(no_redistribution)
 
 
 if __name__ == "__main__":

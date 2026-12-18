@@ -39,7 +39,11 @@ fragment {
         float edge = 1.0 - materialParams.toony;
         float t = clamp((lit + edge) / max(2.0 * edge, 1e-4), 0.0, 1.0);
         vec3 color = mix(base.rgb * materialParams.shadeColor, base.rgb, t);
-        // transparent 는 Filament 가 미리 알파를 곱한 색을 받는다. opaque 에서는 알파를 쓰지 않는다.
+        // transparent 는 Filament 가 미리 알파를 곱한 색을 받는다. masked 는 알파로 자르기만 하므로 색에 곱하지 않는다.
+#if defined(BLEND_MODE_TRANSPARENT)
         material.baseColor = vec4(color * base.a, base.a);
+#else
+        material.baseColor = vec4(color, base.a);
+#endif
     }
 }

@@ -122,8 +122,15 @@ def mesh_nodes(j):
     return nodes
 
 
+# 아래 meta 는 원본이 이만큼 허락할 때만 맞다. 다른 모델을 넣으면 여기서 멈추고 조건을 새로 옮긴다
+PERMISSIVE = {"allowedUserName": "Everyone", "commercialUssageName": "Allow"}
+PERMISSIVE_TERMS = ("redistribution=allow", "modification=allow", "credit=unnecessary", "corporate_commercial_use=allow")
+
+
 def vrm_extension(j, v0):
     meta = v0["meta"]
+    assert all(meta.get(k) == v for k, v in PERMISSIVE.items()), "원본 이용 조건이 이 스크립트가 적는 1.0 meta 보다 좁다"
+    assert all(t in meta.get("otherLicenseUrl", "") for t in PERMISSIVE_TERMS), "원본이 재배포, 수정, 상업 이용을 허락하는지 알 수 없다"
     by_mesh = mesh_nodes(j)
     thumb = meta.get("texture", -1)
     bones = {}
