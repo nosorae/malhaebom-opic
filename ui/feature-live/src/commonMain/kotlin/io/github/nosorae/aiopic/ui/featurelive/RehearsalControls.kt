@@ -10,12 +10,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import io.github.nosorae.aiopic.engine.coach.CoachPhase
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageVoiceRibbon
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomVoiceRibbon
 import io.github.nosorae.aiopic.ui.design.clockText
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -29,24 +29,24 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 internal fun RehearsalControls(state: RehearsalUiState, onStart: () -> Unit, onStop: () -> Unit, onRetry: () -> Unit, onSkip: () -> Unit) {
     Column(
-        Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         val message = state.error?.message ?: when (state.step) {
             RehearsalStep.Ready -> Res.string.live_rehearse_hint
             RehearsalStep.Recording -> null
             RehearsalStep.Transcribing -> Res.string.live_rehearse_transcribing
         }
-        message?.let { Text(stringResource(it), style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralPrimary) }
+        message?.let { Text(stringResource(it), style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral) }
         if (state.step == RehearsalStep.Recording) {
             Text(
                 stringResource(Res.string.live_rehearse_recording, state.recorded.clockText()),
-                style = MontageTheme.typography.heading2.bold,
-                color = MontageTheme.colors.foregroundBrandPrimary,
+                style = BomTheme.typography.t7.bold,
+                color = BomTheme.colors.fgBrand,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-            MontageVoiceRibbon(state.voiceLevel)
+            BomVoiceRibbon(state.voiceLevel)
         }
         val (text, action) = when {
             state.step == RehearsalStep.Recording -> Res.string.live_rehearse_stop to onStop
@@ -55,15 +55,15 @@ internal fun RehearsalControls(state: RehearsalUiState, onStart: () -> Unit, onS
             state.error != null -> Res.string.live_rehearse_record_again to onStart
             else -> Res.string.live_rehearse_start to onStart
         }
-        MontageButton(text = stringResource(text), onClick = { action?.invoke() }, loading = action == null, modifier = Modifier.fillMaxWidth())
+        BomButton(text = stringResource(text), onClick = { action?.invoke() }, loading = action == null, modifier = Modifier.fillMaxWidth())
         // 받아쓰기가 계속 실패하거나 리허설을 하기 싫을 때 빠져나간다. 첫 리허설이면 스크립트 정리로, 두 번째면 피드백으로 간다(F13.3).
         if (state.step == RehearsalStep.Ready) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.live_rehearse_skip),
                 onClick = onSkip,
                 modifier = Modifier.fillMaxWidth(),
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
             )
         }
     }

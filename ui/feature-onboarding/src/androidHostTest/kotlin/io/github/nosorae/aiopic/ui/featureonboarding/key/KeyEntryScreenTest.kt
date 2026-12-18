@@ -18,8 +18,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,7 +47,7 @@ class KeyEntryScreenTest {
 
     private fun show(state: KeyEntryUiState) = rule.setContent {
         CompositionLocalProvider(LocalUriHandler provides uriHandler, LocalHaptics provides Haptics { played += it }) {
-            MontageTheme { KeyEntryScreen(state = state, onIntent = { intents += it }, onOpenFreeTierNotice = {}) }
+            BomTheme { KeyEntryScreen(state = state, onIntent = { intents += it }, onOpenFreeTierNotice = {}) }
         }
     }
 
@@ -131,7 +131,7 @@ class KeyEntryScreenTest {
     fun `동작 줄이기면 확인 체크가 첫 프레임부터 다 그려져 있다`() {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(reduceMotion = true) { KeyEntryScreen(state = KeyEntrySamples.saved, onIntent = {}, onOpenFreeTierNotice = {}) }
+            BomTheme(reduceMotion = true) { KeyEntryScreen(state = KeyEntrySamples.saved, onIntent = {}, onOpenFreeTierNotice = {}) }
         }
         val first = rule.onRoot().captureToImage().asAndroidBitmap()
 
@@ -158,7 +158,7 @@ class KeyEntryScreenTest {
         var state by mutableStateOf(KeyEntrySamples.ready)
         rule.setContent {
             CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
-                MontageTheme { KeyEntryScreen(state = state, onIntent = {}, onOpenFreeTierNotice = {}) }
+                BomTheme { KeyEntryScreen(state = state, onIntent = {}, onOpenFreeTierNotice = {}) }
             }
         }
 

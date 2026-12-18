@@ -32,13 +32,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.engine.talk.MistakeStatus
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.montageItemMotion
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.bomItemMotion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -54,18 +54,18 @@ fun MistakesRoute(viewModel: MistakesViewModel, modifier: Modifier = Modifier) {
  */
 @Composable
 fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, modifier: Modifier = Modifier) {
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.mistakes_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.mistakes_title)) }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8),
-                horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
+                horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
             ) {
                 MISTAKE_FILTERS.forEach { status ->
-                    MontageChip(
+                    BomChip(
                         "${stringResource(status.label)} ${state.count(status)}",
                         onClick = { onIntent(MistakesIntent.Filter(status)) },
                         active = status == state.filter,
-                        variant = MontageChipVariant.Outlined,
+                        variant = BomChipVariant.Outlined,
                     )
                 }
             }
@@ -74,16 +74,16 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
 
                 state.shown.isEmpty() -> Text(
                     stringResource(state.filter.empty),
-                    style = MontageTheme.typography.body1.regular,
-                    color = MontageTheme.colors.foregroundNeutralSecondary,
-                    modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing24),
+                    style = BomTheme.typography.t5.regular,
+                    color = BomTheme.colors.fgNeutralMuted,
+                    modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing24),
                 )
 
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     items(state.shown, key = { it.id }) { mistake ->
-                        Column(montageItemMotion()) {
+                        Column(bomItemMotion()) {
                             MistakeRow(mistake) { onIntent(MistakesIntent.Report(mistake.id)) }
-                            HorizontalDivider(Modifier.padding(horizontal = MontageSpacing.spacing20), color = MontageTheme.colors.surfaceNeutralSecondary)
+                            HorizontalDivider(Modifier.padding(horizontal = BomSpacing.spacing20), color = BomTheme.colors.bgNeutralWeak)
                         }
                     }
                 }
@@ -94,8 +94,8 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
 
 @Composable
 private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     val report = stringResource(Res.string.mistakes_report)
     val said = stringResource(Res.string.mistakes_said)
     val better = stringResource(Res.string.mistakes_better)
@@ -104,19 +104,19 @@ private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(colors.backgroundNeutralPrimary)
+                .background(colors.bgLayerDefault)
                 // 탭 동작은 없고 길게 누르기만 있다. clickable 을 쓰면 화면 읽기 프로그램이 누를 수 있는 줄로 읽는다.
                 .pointerInput(Unit) { detectTapGestures(onLongPress = { menu = true }) }
                 .clearAndSetSemantics {
                     contentDescription = listOf("$said: ${mistake.said}", "$better: ${mistake.better}", mistake.note).filter { it.isNotBlank() }.joinToString(". ")
                     customActions = listOf(CustomAccessibilityAction(report) { onReport().let { true } })
                 }
-                .padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+                .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(mistake.said, style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
-            Text(mistake.better, style = typography.body1.bold, color = colors.foregroundNeutralPrimary)
-            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
+            Text(mistake.said, style = typography.t5.regular, color = colors.fgNeutralMuted)
+            Text(mistake.better, style = typography.t5.bold, color = colors.fgNeutral)
+            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.t4.regular, color = colors.fgNeutralMuted)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(report) }, onClick = {
@@ -158,5 +158,5 @@ internal object MistakesSamples {
 @Preview
 @Composable
 private fun MistakesScreenPreview() {
-    MontageTheme { MistakesScreen(MistakesSamples.list, {}) }
+    BomTheme { MistakesScreen(MistakesSamples.list, {}) }
 }

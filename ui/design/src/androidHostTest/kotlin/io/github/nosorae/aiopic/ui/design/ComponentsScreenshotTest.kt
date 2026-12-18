@@ -57,8 +57,8 @@ class ComponentsScreenshotTest {
     @Test fun selectionControl_dark() = shot(dark = true) { SelectionControlSamples() }
 
     private fun shot(dark: Boolean, content: @Composable () -> Unit) = captureRoboImage {
-        MontageTheme(darkTheme = dark) {
-            Column(Modifier.background(MontageTheme.colors.backgroundNeutralPrimary)) { content() }
+        BomTheme(darkTheme = dark) {
+            Column(Modifier.background(BomTheme.colors.bgLayerDefault)) { content() }
         }
     }
 }

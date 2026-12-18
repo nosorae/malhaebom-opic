@@ -19,35 +19,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.coach.CoachState
-import io.github.nosorae.aiopic.ui.design.MontageBottomSheet
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomBottomSheet
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** 연습 탭 질문 줄과 기록 탭 약점 유형에 두는 진입 버튼(F10.1). */
 @Composable
 fun CoachStartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    MontageButton(
+    BomButton(
         text = stringResource(Res.string.live_coach_start),
         onClick = onClick,
         modifier = modifier,
-        variant = MontageButtonVariant.Outlined,
-        size = MontageButtonSize.Medium,
+        variant = BomButtonVariant.Outlined,
+        size = BomButtonSize.Medium,
     )
 }
 
 /** 목표 등급 칩. 시작 시트와 설정 화면이 같이 쓴다(F10.2, F10.3). */
 @Composable
 fun TargetGradeChips(grades: List<String>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         grades.forEach { grade ->
-            MontageChip(text = grade, onClick = { onSelect(grade) }, active = grade == selected, variant = MontageChipVariant.Outlined)
+            BomChip(text = grade, onClick = { onSelect(grade) }, active = grade == selected, variant = BomChipVariant.Outlined)
         }
     }
 }
@@ -82,66 +82,66 @@ fun CoachStartRoute(
  */
 @Composable
 fun CoachStartSheet(state: CoachStartUiState, onIntent: (CoachStartIntent) -> Unit, onResume: (CoachState) -> Unit, onDismiss: () -> Unit) {
-    MontageBottomSheet(onDismissRequest = onDismiss) {
+    BomBottomSheet(onDismissRequest = onDismiss) {
         CoachStartContent(state, onSelectGrade = { onIntent(CoachStartIntent.SelectTargetGrade(it)) }, onStart = { onIntent(CoachStartIntent.Start) }, onResume = onResume)
     }
 }
 
 @Composable
 private fun CoachStartContent(state: CoachStartUiState, onSelectGrade: (String) -> Unit, onStart: () -> Unit, onResume: (CoachState) -> Unit) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     // 큰 글자에서 안내가 길어져도 시작 버튼은 스크롤 밖 아래에 늘 보인다.
-    Column(Modifier.padding(horizontal = MontageSpacing.spacing20).padding(bottom = MontageSpacing.spacing16)) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.padding(horizontal = BomSpacing.spacing20).padding(bottom = BomSpacing.spacing16)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
             Text(
                 stringResource(Res.string.live_sheet_title),
-                style = typography.heading2.bold,
-                color = colors.foregroundNeutralPrimary,
+                style = typography.t7.bold,
+                color = colors.fgNeutral,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(stringResource(Res.string.live_sheet_body), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+            Text(stringResource(Res.string.live_sheet_body), style = typography.t5.regular, color = colors.fgNeutralMuted)
             Text(
                 stringResource(Res.string.live_target_grade),
-                style = typography.label1.bold,
-                color = colors.foregroundNeutralSecondary,
-                modifier = Modifier.padding(top = MontageSpacing.spacing16),
+                style = typography.t4.bold,
+                color = colors.fgNeutralMuted,
+                modifier = Modifier.padding(top = BomSpacing.spacing16),
             )
             TargetGradeChips(state.grades, state.selected, onSelectGrade)
-            Text(stringResource(Res.string.live_target_grade_help), style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
+            Text(stringResource(Res.string.live_target_grade_help), style = typography.t4.regular, color = colors.fgNeutralMuted)
             Text(
                 stringResource(Res.string.live_sheet_earphones),
-                style = typography.body2.regular,
-                color = colors.foregroundNeutralPrimary,
-                modifier = Modifier.padding(top = MontageSpacing.spacing16),
+                style = typography.t5.regular,
+                color = colors.fgNeutral,
+                modifier = Modifier.padding(top = BomSpacing.spacing16),
             )
-            Text(stringResource(Res.string.live_sheet_duration), style = typography.body2.regular, color = colors.foregroundNeutralPrimary)
+            Text(stringResource(Res.string.live_sheet_duration), style = typography.t5.regular, color = colors.fgNeutral)
             state.unfinished?.let { session ->
                 Text(
                     stringResource(Res.string.live_sheet_unfinished),
-                    style = typography.label1.bold,
-                    color = colors.foregroundNeutralSecondary,
-                    modifier = Modifier.padding(top = MontageSpacing.spacing16),
+                    style = typography.t4.bold,
+                    color = colors.fgNeutralMuted,
+                    modifier = Modifier.padding(top = BomSpacing.spacing16),
                 )
-                Text(session.question, style = typography.body2.medium, color = colors.foregroundNeutralPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(session.question, style = typography.t5.medium, color = colors.fgNeutral, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         val unfinished = state.unfinished
         if (unfinished != null) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.live_sheet_resume),
                 onClick = { onResume(unfinished) },
                 enabled = !state.starting,
-                modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing16),
+                modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing16),
             )
         }
-        MontageButton(
+        BomButton(
             text = stringResource(if (unfinished != null) Res.string.live_sheet_restart else Res.string.live_sheet_start),
             onClick = onStart,
             enabled = state.selected != null,
             loading = state.starting,
-            modifier = Modifier.fillMaxWidth().padding(top = if (unfinished != null) MontageSpacing.spacing8 else MontageSpacing.spacing16),
-            variant = if (unfinished != null) MontageButtonVariant.Outlined else MontageButtonVariant.Solid,
+            modifier = Modifier.fillMaxWidth().padding(top = if (unfinished != null) BomSpacing.spacing8 else BomSpacing.spacing16),
+            variant = if (unfinished != null) BomButtonVariant.Outlined else BomButtonVariant.Solid,
         )
     }
 }
@@ -157,5 +157,5 @@ internal object CoachStartSamples {
 @Preview
 @Composable
 private fun CoachStartContentPreview() {
-    MontageTheme { CoachStartContent(CoachStartSamples.unfinished, onSelectGrade = {}, onStart = {}, onResume = {}) }
+    BomTheme { CoachStartContent(CoachStartSamples.unfinished, onSelectGrade = {}, onStart = {}, onResume = {}) }
 }

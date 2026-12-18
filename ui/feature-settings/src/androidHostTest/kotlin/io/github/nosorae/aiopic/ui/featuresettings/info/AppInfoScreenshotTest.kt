@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featuresettings.info
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -25,6 +25,6 @@ class AppInfoScreenshotTest {
     fun fontScale200() = shot()
 
     private fun shot(dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { AppInfoScreen(licenses) }
+        BomTheme(darkTheme = dark) { AppInfoScreen(licenses) }
     }
 }

@@ -14,11 +14,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,7 +39,7 @@ fun SpeakingCardsRoute(viewModel: SpeakingCardsViewModel, onStartSpeaking: () ->
 @Composable
 fun SpeakingCards(state: SpeakingCardsUiState, onStartSpeaking: () -> Unit, onOpenRunning: () -> Unit, onOpenReview: () -> Unit, modifier: Modifier = Modifier) {
     if (!state.loaded) return
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
         val last = state.lastPractice
         HomeCard(
             title = stringResource(Res.string.cards_speaking_title),
@@ -60,22 +60,22 @@ fun SpeakingCards(state: SpeakingCardsUiState, onStartSpeaking: () -> Unit, onOp
             },
             button = stringResource(Res.string.cards_review_start).takeIf { state.todayCount > 0 },
             onClick = onOpenReview,
-            variant = MontageButtonVariant.Outlined,
+            variant = BomButtonVariant.Outlined,
         )
     }
 }
 
 /** 눌러서 들어가는 단위라 카드로 묶는다. 버튼이 없으면 글만 보인다. */
 @Composable
-private fun HomeCard(title: String, line: String, button: String?, onClick: () -> Unit, variant: MontageButtonVariant = MontageButtonVariant.Solid) {
-    val colors = MontageTheme.colors
+private fun HomeCard(title: String, line: String, button: String?, onClick: () -> Unit, variant: BomButtonVariant = BomButtonVariant.Solid) {
+    val colors = BomTheme.colors
     Column(
-        Modifier.fillMaxWidth().background(colors.surfaceNeutralSecondary, RoundedCornerShape(MontageRadius.radius16)).padding(MontageSpacing.spacing20),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        Modifier.fillMaxWidth().background(colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16)).padding(BomSpacing.spacing20),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(title, style = MontageTheme.typography.headline1.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
-        Text(line, style = MontageTheme.typography.body1.regular, color = colors.foregroundNeutralPrimary)
-        if (button != null) MontageButton(text = button, onClick = onClick, variant = variant, modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing8))
+        Text(title, style = BomTheme.typography.t6.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+        Text(line, style = BomTheme.typography.t5.regular, color = colors.fgNeutral)
+        if (button != null) BomButton(text = button, onClick = onClick, variant = variant, modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing8))
     }
 }
 
@@ -90,5 +90,5 @@ object SpeakingCardsSamples {
 @Preview
 @Composable
 private fun SpeakingCardsPreview() {
-    MontageTheme { SpeakingCards(SpeakingCardsSamples.default, {}, {}, {}) }
+    BomTheme { SpeakingCards(SpeakingCardsSamples.default, {}, {}, {}) }
 }

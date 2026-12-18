@@ -20,16 +20,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.review.CardKind
 import io.github.nosorae.aiopic.engine.review.ErrorType
 import io.github.nosorae.aiopic.engine.review.ExpressionCard
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.montageItemMotion
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.bomItemMotion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -56,16 +56,16 @@ fun ExpressionsScreen(
     modifier: Modifier = Modifier,
     onStartPractice: () -> Unit = {},
 ) {
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.expressions_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.expressions_title)) }) {
         when {
             !state.loaded -> Unit
 
             state.cards.isEmpty() -> Column(
-                Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = MontageSpacing.spacing24),
-                verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+                Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing24),
+                verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
             ) {
                 Body(stringResource(Res.string.expressions_empty))
-                MontageButton(text = stringResource(Res.string.expressions_start_practice), onClick = onStartPractice, modifier = Modifier.fillMaxWidth())
+                BomButton(text = stringResource(Res.string.expressions_start_practice), onClick = onStartPractice, modifier = Modifier.fillMaxWidth())
             }
 
             else -> LazyColumn(Modifier.fillMaxWidth()) {
@@ -74,23 +74,23 @@ fun ExpressionsScreen(
                     item {
                         SectionTitle(stringResource(Res.string.expressions_error_types))
                         state.errorCounts.forEach { (type, count) ->
-                            MontageListCell(title = stringResource(type.label)) {
-                                Text(stringResource(Res.string.expressions_error_count, count), style = MontageTheme.typography.body2.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+                            BomListCell(title = stringResource(type.label)) {
+                                Text(stringResource(Res.string.expressions_error_count, count), style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral)
                             }
                         }
                     }
                 }
                 item {
                     Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = MontageSpacing.spacing12),
-                        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = BomSpacing.spacing12),
+                        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
                     ) {
                         ExpressionFilter.entries.forEach { filter ->
-                            MontageChip(
+                            BomChip(
                                 text = stringResource(filter.label),
                                 onClick = { onIntent(ExpressionsIntent.SelectFilter(filter)) },
                                 active = filter == state.filter,
-                                variant = MontageChipVariant.Outlined,
+                                variant = BomChipVariant.Outlined,
                             )
                         }
                     }
@@ -98,12 +98,12 @@ fun ExpressionsScreen(
                 val shown = state.shown
                 if (shown.isEmpty()) item { Body(stringResource(Res.string.expressions_empty_filter), Modifier.padding(horizontal = Gutter)) }
                 items(shown, key = { it.id }) { card ->
-                    MontageListCell(
+                    BomListCell(
                         title = card.better,
                         caption = "${card.meaning} · ${cardTag(card)}",
                         chevron = true,
                         onClick = { onOpenCard(card.id) },
-                        modifier = montageItemMotion(),
+                        modifier = bomItemMotion(),
                     )
                 }
             }
@@ -114,28 +114,28 @@ fun ExpressionsScreen(
 /** 오늘 남은 장 수와 분, 이번 주 복습한 날 수, 시작 버튼. 할 카드가 없으면 버튼을 끈다. */
 @Composable
 private fun TodayReview(state: ExpressionsUiState, onStartReview: () -> Unit) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     Column(
         Modifier
-            .padding(horizontal = Gutter, vertical = MontageSpacing.spacing12)
+            .padding(horizontal = Gutter, vertical = BomSpacing.spacing12)
             .fillMaxWidth()
-            .background(colors.surfaceNeutralSecondary, RoundedCornerShape(MontageRadius.radius16))
-            .padding(MontageSpacing.spacing20),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            .background(colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16))
+            .padding(BomSpacing.spacing20),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(stringResource(Res.string.expressions_today), style = typography.headline1.bold, color = colors.foregroundNeutralPrimary)
+        Text(stringResource(Res.string.expressions_today), style = typography.t6.bold, color = colors.fgNeutral)
         Text(
             text = if (state.todayCount > 0) stringResource(Res.string.expressions_today_left, state.todayCount, state.minutesLeft) else stringResource(Res.string.expressions_today_done),
-            style = typography.body1.regular,
-            color = colors.foregroundNeutralPrimary,
+            style = typography.t5.regular,
+            color = colors.fgNeutral,
         )
-        Text(stringResource(Res.string.expressions_week_days, state.weekDays), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
-        MontageButton(
+        Text(stringResource(Res.string.expressions_week_days, state.weekDays), style = typography.t5.regular, color = colors.fgNeutralMuted)
+        BomButton(
             text = stringResource(Res.string.expressions_start_review),
             onClick = onStartReview,
             enabled = state.todayCount > 0,
-            modifier = Modifier.fillMaxWidth().padding(top = MontageSpacing.spacing8),
+            modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing8),
         )
     }
 }
@@ -144,15 +144,15 @@ private fun TodayReview(state: ExpressionsUiState, onStartReview: () -> Unit) {
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = MontageTheme.typography.headline2.bold,
-        color = MontageTheme.colors.foregroundNeutralPrimary,
-        modifier = Modifier.padding(start = Gutter, end = Gutter, top = MontageSpacing.spacing20, bottom = MontageSpacing.spacing4),
+        style = BomTheme.typography.t6.bold,
+        color = BomTheme.colors.fgNeutral,
+        modifier = Modifier.padding(start = Gutter, end = Gutter, top = BomSpacing.spacing20, bottom = BomSpacing.spacing4),
     )
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = modifier)
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
 }
 
 private val ExpressionFilter.label
@@ -162,7 +162,7 @@ private val ExpressionFilter.label
         else -> kind!!.label
     }
 
-internal val Gutter = MontageSpacing.spacing20
+internal val Gutter = BomSpacing.spacing20
 
 /** 미리보기와 스크린샷 테스트가 함께 쓰는 고정 카드와 상태. */
 internal object ExpressionSamples {
@@ -184,5 +184,5 @@ internal object ExpressionSamples {
 @Preview
 @Composable
 private fun ExpressionsScreenPreview() {
-    MontageTheme { ExpressionsScreen(ExpressionSamples.tab, {}, {}, {}) }
+    BomTheme { ExpressionsScreen(ExpressionSamples.tab, {}, {}, {}) }
 }

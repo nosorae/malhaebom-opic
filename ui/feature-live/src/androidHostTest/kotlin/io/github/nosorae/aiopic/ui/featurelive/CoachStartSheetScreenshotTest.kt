@@ -4,7 +4,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +37,7 @@ class CoachStartSheetScreenshotTest {
 
     private fun open(state: CoachStartUiState = CoachStartSamples.default, dark: Boolean = false, button: String = "시작") {
         rule.setContent {
-            MontageTheme(darkTheme = dark, reduceMotion = true) { CoachStartSheet(state, onIntent = {}, onResume = {}, onDismiss = {}) }
+            BomTheme(darkTheme = dark, reduceMotion = true) { CoachStartSheet(state, onIntent = {}, onResume = {}, onDismiss = {}) }
         }
         rule.waitForIdle()
         rule.onNodeWithText(button).assertExists()

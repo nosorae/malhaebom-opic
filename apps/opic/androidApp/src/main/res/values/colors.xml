@@ -2,6 +2,6 @@
 <!-- 위젯은 Compose 테마 밖이라 ui/design 의 라이트 색을 옮겨 둔다. 다크는 values-night 에 있다. -->
 <resources>
     <color name="review_widget_surface">#FFFFFF</color>
-    <color name="review_widget_text">#171719</color>
-    <color name="review_widget_text_secondary">#5A5C63</color>
+    <color name="review_widget_text">#1D1D1F</color>
+    <color name="review_widget_text_secondary">#6E6E73</color>
 </resources>

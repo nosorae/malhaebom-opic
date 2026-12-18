@@ -59,12 +59,12 @@ class MotionTest {
         rule.setContent {
             Row {
                 listOf(false, true).forEach { dark ->
-                    MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) {
+                    BomTheme(darkTheme = dark, reduceMotion = reduceMotion) {
                         Column(
                             Modifier.width(180.dp)
-                                .background(MontageTheme.colors.backgroundNeutralPrimary)
-                                .padding(MontageSpacing.spacing16),
-                            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+                                .background(BomTheme.colors.bgLayerDefault)
+                                .padding(BomSpacing.spacing16),
+                            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
                         ) { part() }
                     }
                 }
@@ -115,19 +115,19 @@ class MotionTest {
     }
 
     @Composable
-    private fun CountUp(key: String? = null) = MontageCountUp(77, style = MontageTheme.typography.display1.bold, playOnceKey = key)
+    private fun CountUp(key: String? = null) = BomCountUp(77, style = BomTheme.typography.t14.bold, playOnceKey = key)
 
     @Composable
-    private fun CheckMark() = MontageCheckMark(Modifier.size(96.dp))
+    private fun CheckMark() = BomCheckMark(Modifier.size(96.dp))
 
     @Composable
-    private fun GradeScale(key: String? = null) = MontageGradeScale(listOf("NL", "NM", "NH", "IL", "IM", "IH", "AL"), low = 4, high = 5, description = "IM~IH", playOnceKey = key)
+    private fun GradeScale(key: String? = null) = BomGradeScale(listOf("NL", "NM", "NH", "IL", "IM", "IH", "AL"), low = 4, high = 5, description = "IM~IH", playOnceKey = key)
 
     @Composable
-    private fun VoiceRibbon() = MontageVoiceRibbon(level = 0.7f)
+    private fun VoiceRibbon() = BomVoiceRibbon(level = 0.7f)
 
     @Composable
-    private fun GatheringDots() = MontageGatheringDots("질문을 불러오는 중")
+    private fun GatheringDots() = BomGatheringDots("질문을 불러오는 중")
 
     @Test fun countUp() = assertAppears { CountUp() }
 
@@ -162,7 +162,7 @@ class MotionTest {
     fun `한 번 움직인 등급 눈금은 화면을 떠났다 다시 그려도 끝 장면 그대로다`() {
         var visible by mutableStateOf(true)
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme { if (visible) Box(Modifier.width(360.dp).testTag(PART)) { GradeScale(key = "s1:IM~IH") } } }
+        rule.setContent { BomTheme { if (visible) Box(Modifier.width(360.dp).testTag(PART)) { GradeScale(key = "s1:IM~IH") } } }
         settle()
         val end = part()
         change { visible = false }
@@ -180,7 +180,7 @@ class MotionTest {
     private fun backFromScroll(content: @Composable () -> Unit): Boolean {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme {
+            BomTheme {
                 LazyColumn(Modifier.width(360.dp).height(300.dp).testTag(LIST)) {
                     item { Box(Modifier.fillMaxWidth().testTag(PART)) { content() } }
                     items(30) { Spacer(Modifier.height(100.dp)) }
@@ -234,13 +234,13 @@ class MotionTest {
         assertTrue("동작 줄이기인데 차오른다", moving.sameAs(end))
     }
 
-    @Test fun playButtonPlaying() = assertKeepsMoving { MontagePlayButton(text = "Play", busy = true, onClick = {}) }
+    @Test fun playButtonPlaying() = assertKeepsMoving { BomPlayButton(text = "Play", busy = true, onClick = {}) }
 
-    @Test fun playButtonPlaying_reduceMotion() = assertStill { MontagePlayButton(text = "Play", busy = true, onClick = {}) }
+    @Test fun playButtonPlaying_reduceMotion() = assertStill { BomPlayButton(text = "Play", busy = true, onClick = {}) }
 
     /** 한 번 터지는 축하: 0.4초 지점은 첫 프레임(빈 영역)과도 끝(다 사라짐)과도 다르다. 0.4초 장면을 기준 이미지로 남긴다. */
-    private fun assertBursts(size: MontageCelebrationSize) {
-        show { MontageCelebration(size, Modifier.size(148.dp)) }
+    private fun assertBursts(size: BomCelebrationSize) {
+        show { BomCelebration(size, Modifier.size(148.dp)) }
         val first = frame()
         rule.mainClock.advanceTimeBy(400)
         val moving = frame()
@@ -251,21 +251,21 @@ class MotionTest {
         assertTrue("다 끝났는데 조각이 남는다", frame().sameAs(first))
     }
 
-    @Test fun celebrationLarge() = assertBursts(MontageCelebrationSize.Large)
+    @Test fun celebrationLarge() = assertBursts(BomCelebrationSize.Large)
 
-    @Test fun celebrationSmall() = assertBursts(MontageCelebrationSize.Small)
+    @Test fun celebrationSmall() = assertBursts(BomCelebrationSize.Small)
 
     /** 동작 줄이기면 축하는 끝 장면(빈 영역) 그대로다. 라이트, 다크 배경 두 색 말고는 아무것도 그려지지 않는다. */
-    private fun assertCelebrationEmpty(size: MontageCelebrationSize) {
-        assertStill { MontageCelebration(size, Modifier.size(148.dp)) }
+    private fun assertCelebrationEmpty(size: BomCelebrationSize) {
+        assertStill { BomCelebration(size, Modifier.size(148.dp)) }
         val shot = frame()
         val pixels = IntArray(shot.width * shot.height).also { shot.getPixels(it, 0, shot.width, 0, 0, shot.width, shot.height) }
         assertEquals("동작 줄이기인데 조각이 남는다", 2, pixels.toSet().size)
     }
 
-    @Test fun celebrationLarge_reduceMotion() = assertCelebrationEmpty(MontageCelebrationSize.Large)
+    @Test fun celebrationLarge_reduceMotion() = assertCelebrationEmpty(BomCelebrationSize.Large)
 
-    @Test fun celebrationSmall_reduceMotion() = assertCelebrationEmpty(MontageCelebrationSize.Small)
+    @Test fun celebrationSmall_reduceMotion() = assertCelebrationEmpty(BomCelebrationSize.Small)
 
     @Test
     fun `큰 축하는 축하 진동, 작은 축하는 성공 진동을 한 번 내고 같은 키로 다시 그려도 내지 않는다`() {
@@ -273,11 +273,11 @@ class MotionTest {
         var visible by mutableStateOf(true)
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme {
+            BomTheme {
                 CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) {
                     if (visible) {
-                        MontageCelebration(MontageCelebrationSize.Large, Modifier.size(148.dp), playOnceKey = "grade:s1")
-                        MontageCelebration(MontageCelebrationSize.Small, Modifier.size(48.dp))
+                        BomCelebration(BomCelebrationSize.Large, Modifier.size(148.dp), playOnceKey = "grade:s1")
+                        BomCelebration(BomCelebrationSize.Small, Modifier.size(48.dp))
                     }
                 }
             }
@@ -296,8 +296,8 @@ class MotionTest {
         val played = mutableListOf<HapticEffect>()
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(reduceMotion = true) {
-                CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { MontageCelebration(MontageCelebrationSize.Large, Modifier.size(148.dp)) }
+            BomTheme(reduceMotion = true) {
+                CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { BomCelebration(BomCelebrationSize.Large, Modifier.size(148.dp)) }
             }
         }
         settle()
@@ -319,7 +319,7 @@ class MotionTest {
 
     private fun assertEnables(reduceMotion: Boolean, check: (Bitmap, Bitmap, Bitmap) -> Unit) {
         var enabled by mutableStateOf(false)
-        show(reduceMotion) { MontageButton("다음", onClick = {}, enabled = enabled, modifier = Modifier.fillMaxWidth()) }
+        show(reduceMotion) { BomButton("다음", onClick = {}, enabled = enabled, modifier = Modifier.fillMaxWidth()) }
         val start = frame()
         change { enabled = true }
         rule.mainClock.advanceTimeBy(100)
@@ -328,7 +328,7 @@ class MotionTest {
         check(start, moving, frame())
     }
 
-    /** 틀림으로 표시하면 제목 위에 주홍 줄이 왼쪽부터 그어진다. 끝 장면을 기준 이미지로 남긴다. */
+    /** 틀림으로 표시하면 제목 위에 강조색 줄이 왼쪽부터 그어진다. 끝 장면을 기준 이미지로 남긴다. */
     @Test
     fun strike() = assertStrikes(reduceMotion = false) { start, moving, end ->
         assertFalse("표시했는데 그대로다", moving.sameAs(start))
@@ -343,7 +343,7 @@ class MotionTest {
 
     private fun assertStrikes(reduceMotion: Boolean, check: (Bitmap, Bitmap, Bitmap) -> Unit) {
         var struck by mutableStateOf(false)
-        show(reduceMotion) { MontageListCell(title = "I went to the park yesterday with my friends.", struck = struck) }
+        show(reduceMotion) { BomListCell(title = "I went to the park yesterday with my friends.", struck = struck) }
         assertChange({ struck = true }, check)
     }
 
@@ -363,7 +363,7 @@ class MotionTest {
         var rows by mutableStateOf(listOf("2회차", "1회차"))
         show(reduceMotion) {
             LazyColumn(Modifier.height(180.dp)) {
-                items(rows, key = { it }) { MontageListCell(title = it, modifier = montageItemMotion()) }
+                items(rows, key = { it }) { BomListCell(title = it, modifier = bomItemMotion()) }
             }
         }
         val first = frame()
@@ -375,21 +375,21 @@ class MotionTest {
     /** 듣기에서 답하기로 넘어간다. 피드백 단계까지 셋을 보인다. */
     private fun assertNextAnswerStep(reduceMotion: Boolean, check: (Bitmap, Bitmap, Bitmap) -> Unit) {
         var step by mutableStateOf(AnswerStep.Listen)
-        show(reduceMotion) { MontageAnswerSteps(current = step, withFeedback = true) }
+        show(reduceMotion) { BomAnswerSteps(current = step, withFeedback = true) }
         assertChange({ step = AnswerStep.Answer }, check)
     }
 
     /** 0.2 로 보인 막대를 0.8 로 바꾸고, 바꾸고 0.2초 뒤(400ms 움직임의 중간쯤)와 끝을 잡는다. */
     private fun assertFills(reduceMotion: Boolean, check: (Bitmap, Bitmap, Bitmap) -> Unit) {
         var progress by mutableFloatStateOf(0.2f)
-        show(reduceMotion) { MontageProgressBar(progress) }
+        show(reduceMotion) { BomProgressBar(progress) }
         assertChange({ progress = 0.8f }, check)
     }
 
     /** 15문항 중 3문항을 끝낸 진행 점에서 4번째를 끝낸다. */
     private fun assertNextStep(reduceMotion: Boolean, check: (Bitmap, Bitmap, Bitmap) -> Unit) {
         var done by mutableIntStateOf(3)
-        show(reduceMotion) { MontageStepTrail(total = 15, done = done) }
+        show(reduceMotion) { BomStepTrail(total = 15, done = done) }
         assertChange({ done = 4 }, check)
     }
 

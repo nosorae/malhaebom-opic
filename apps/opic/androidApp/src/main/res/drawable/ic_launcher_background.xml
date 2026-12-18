@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 적응형 아이콘 배경: 주홍 대각선 그라디언트. 원본 apps/opic/icon/app-icon.svg 와 같은 세 색이다. -->
+<!-- 적응형 아이콘 배경: 파랑 대각선 그라디언트. 원본 apps/opic/icon/app-icon.svg 와 같은 세 색이다. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -15,13 +15,13 @@
                 android:startY="0"
                 android:type="linear">
                 <item
-                    android:color="#FFFF8A62"
+                    android:color="#FF409CFF"
                     android:offset="0" />
                 <item
-                    android:color="#FFC83F1A"
+                    android:color="#FF0071E3"
                     android:offset="0.55" />
                 <item
-                    android:color="#FFA43415"
+                    android:color="#FF0058B0"
                     android:offset="1" />
             </gradient>
         </aapt:attr>

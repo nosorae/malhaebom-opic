@@ -18,7 +18,7 @@ import io.github.nosorae.aiopic.engine.answer.model.JobState
 import io.github.nosorae.aiopic.engine.session.model.AnalysisError
 import io.github.nosorae.aiopic.engine.session.model.ExamSession
 import io.github.nosorae.aiopic.engine.session.model.ExamStatus
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -189,7 +189,7 @@ class HistoryScreenshotTest {
     private fun show(state: HistoryUiState, dark: Boolean = false, reduceMotion: Boolean = false, onOpenAnswer: (String) -> Unit = {}, onOpenScript: (HistoryScript) -> Unit = {}) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) { HistoryScreen(state = state, onOpenSession = {}, onOpenAnswer = onOpenAnswer, onOpenCoach = {}, onIntent = {}, onOpenScript = onOpenScript) }
+            BomTheme(darkTheme = dark, reduceMotion = reduceMotion) { HistoryScreen(state = state, onOpenSession = {}, onOpenAnswer = onOpenAnswer, onOpenCoach = {}, onIntent = {}, onOpenScript = onOpenScript) }
         }
     }
 

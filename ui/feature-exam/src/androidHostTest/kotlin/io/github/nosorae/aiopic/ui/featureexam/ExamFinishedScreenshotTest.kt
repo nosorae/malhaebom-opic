@@ -8,8 +8,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +39,7 @@ class ExamFinishedScreenshotTest {
         val played = mutableListOf<HapticEffect>()
         val restoration = StateRestorationTester(rule)
         restoration.setContent {
-            MontageTheme { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { ExamFinished(questionCount = 15, sessionId = "s1") } }
+            BomTheme { CompositionLocalProvider(LocalHaptics provides Haptics { played += it }) { ExamFinished(questionCount = 15, sessionId = "s1") } }
         }
 
         rule.waitForIdle()
@@ -51,7 +51,7 @@ class ExamFinishedScreenshotTest {
 
     private fun shot(dark: Boolean = false, reduceMotion: Boolean = false) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) { ExamFinished(questionCount = 15, sessionId = "s1") } }
+        rule.setContent { BomTheme(darkTheme = dark, reduceMotion = reduceMotion) { ExamFinished(questionCount = 15, sessionId = "s1") } }
         rule.mainClock.advanceTimeBy(500)
         rule.onRoot().captureRoboImage()
     }

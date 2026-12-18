@@ -56,25 +56,25 @@ import io.github.nosorae.aiopic.engine.session.model.ExamStep
 import io.github.nosorae.aiopic.engine.session.model.Recalibration
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.ui.design.AnswerStep
+import io.github.nosorae.aiopic.ui.design.BomAnswerSteps
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomConfirmDialog
+import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomMotion
+import io.github.nosorae.aiopic.ui.design.BomPlayButton
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomRecordingButtons
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomStepTrail
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.BomVoiceRibbon
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageAnswerSteps
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageConfirmDialog
-import io.github.nosorae.aiopic.ui.design.MontageIconButton
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageMotion
-import io.github.nosorae.aiopic.ui.design.MontagePlayButton
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageRecordingButtons
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageStepTrail
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.MontageVoiceRibbon
 import io.github.nosorae.aiopic.ui.design.RecordHaptics
 import io.github.nosorae.aiopic.ui.design.clockText
 import io.github.nosorae.aiopic.ui.design.icon_normal_close
@@ -150,7 +150,7 @@ fun ExamScreen(state: ExamUiState, onIntent: (ExamIntent) -> Unit, modifier: Mod
     var confirmingExit by rememberSaveable { mutableStateOf(false) }
     val onExit = { confirmingExit = true }
     if (confirmingExit) {
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.exam_exit_title),
             message = stringResource(state.exitMessage),
             confirm = stringResource(Res.string.exam_exit),
@@ -219,17 +219,17 @@ private fun StepScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
         topBar = {
-            MontageTopBar(title = title) { ExitButton(onExit) }
+            BomTopBar(title = title) { ExitButton(onExit) }
         },
-        bottomBar = { Row(Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing12)) { bottomBar() } },
+        bottomBar = { Row(Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing12)) { bottomBar() } },
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = MontageSpacing.spacing16),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing16),
             horizontalAlignment = horizontalAlignment,
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
             content()
         }
@@ -242,9 +242,9 @@ private fun SurveyStep(state: ExamUiState, onIntent: (ExamIntent) -> Unit, onExi
     // 회차를 읽으며 서베이를 먼저 채우고 단계를 정해서 서베이 단계에서는 늘 있다.
     val survey = state.survey ?: return
     val haptics = LocalHaptics.current
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.exam_survey_title)) { ExitButton(onExit) } },
+        topBar = { BomTopBar(title = stringResource(Res.string.exam_survey_title)) { ExitButton(onExit) } },
         bottomBar = {
             SurveyButtons(
                 state = survey,
@@ -256,7 +256,7 @@ private fun SurveyStep(state: ExamUiState, onIntent: (ExamIntent) -> Unit, onExi
                     haptics.play(HapticEffect.Tap)
                     onIntent(ExamIntent.SubmitSurvey)
                 },
-                modifier = Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing12),
+                modifier = Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing12),
             )
         },
     ) {
@@ -319,7 +319,7 @@ private fun QuestionStep(
         horizontalAlignment = Alignment.CenterHorizontally,
         bottomBar = {
             if (recording) {
-                MontageRecordingButtons(
+                BomRecordingButtons(
                     recorded = state.recorded,
                     replayWindow = ReplayWindow,
                     nextDelay = NextDelay,
@@ -334,22 +334,22 @@ private fun QuestionStep(
         },
     ) {
         if (state.step is ExamStep.Ask && state.questionCount > 0) {
-            MontageStepTrail(total = state.questionCount, done = state.questionNumber - 1, modifier = Modifier.padding(horizontal = Gutter))
+            BomStepTrail(total = state.questionCount, done = state.questionNumber - 1, modifier = Modifier.padding(horizontal = Gutter))
         }
         state.remaining?.let { RemainingTime(it, state.timeLimit) }
-        MontageAnswerSteps(
+        BomAnswerSteps(
             current = if (recording) AnswerStep.Answer else AnswerStep.Listen,
             withFeedback = false,
-            modifier = Modifier.padding(horizontal = Gutter + MontageSpacing.spacing48),
+            modifier = Modifier.padding(horizontal = Gutter + BomSpacing.spacing48),
         )
         description?.let { Description(it, TextAlign.Center) }
-        Spacer(Modifier.height(MontageSpacing.spacing16))
+        Spacer(Modifier.height(BomSpacing.spacing16))
         if (recording) {
-            MontageVoiceRibbon(state.voiceLevel, Modifier.testTag("exam-voice"))
+            BomVoiceRibbon(state.voiceLevel, Modifier.testTag("exam-voice"))
         } else {
             // 질문을 다 읽어야 녹음이 시작돼서 그동안 Play 가 소리 물결로 바뀐다. 모델 질문을 기다리면 아래 문구가 무엇을 만드는지 알린다(F6.1).
             val retry = state.error in RetryErrors
-            MontagePlayButton(
+            BomPlayButton(
                 text = stringResource(if (retry) Res.string.exam_retry else Res.string.exam_play),
                 busy = state.phase == QuestionPhase.Speaking,
                 onClick = {
@@ -366,19 +366,19 @@ private fun QuestionStep(
         state.error?.let {
             Text(
                 text = stringResource(it.message),
-                style = MontageTheme.typography.body2.medium,
-                color = MontageTheme.colors.foregroundNegativePrimary,
+                style = BomTheme.typography.t5.medium,
+                color = BomTheme.colors.fgCritical,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Gutter).testTag("exam-error"),
             )
         }
         if (state.error == ExamError.MicDenied) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.exam_open_settings),
                 onClick = onOpenSettings,
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
-                size = MontageButtonSize.Medium,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
+                size = BomButtonSize.Medium,
                 modifier = Modifier.testTag("exam-open-settings"),
             )
         }
@@ -388,13 +388,13 @@ private fun QuestionStep(
 /** 남은 시간을 40분 중 남은 만큼의 원과 숫자로 보인다. 원은 1초마다 값만 바뀌고 움직이지 않는다(F2.5). */
 @Composable
 private fun RemainingTime(remaining: Duration, limit: Duration?) {
-    val colors = MontageTheme.colors
-    val style = MontageTheme.typography.label1.bold
+    val colors = BomTheme.colors
+    val style = BomTheme.typography.t4.bold
     // 원은 옆 글자 높이에 맞춰 글자 크기 설정을 따른다.
     val ring = with(LocalDensity.current) { style.fontSize.toDp() }
     Row(
         modifier = Modifier.padding(horizontal = Gutter),
-        horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (limit != null) {
@@ -403,14 +403,14 @@ private fun RemainingTime(remaining: Duration, limit: Duration?) {
                 val stroke = size.minDimension * 0.18f
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
-                drawArc(colors.lineNeutralPrimary, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+                drawArc(colors.strokeNeutralWeak, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
                 drawArc(colors.brandDecoration, -90f, 360f * left, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             }
         }
         Text(
             text = stringResource(Res.string.exam_remaining, remaining.clockText()),
             style = style,
-            color = MontageTheme.colors.foregroundNeutralSecondary,
+            color = BomTheme.colors.fgNeutralMuted,
         )
     }
 }
@@ -422,22 +422,22 @@ private fun RemainingTime(remaining: Duration, limit: Duration?) {
 @Composable
 private fun LevelChoices(count: Int, selected: Int?, onSelect: (Int) -> Unit) {
     val haptics = LocalHaptics.current
-    val band = MontageTheme.colors.surfaceBrandPrimaryOpacity8
+    val band = BomTheme.colors.bgBrandWeak
     val position = remember { Animatable(selected?.toFloat() ?: -1f) }
-    val settle = MontageMotion.settle<Float>()
+    val settle = BomMotion.settle<Float>()
     LaunchedEffect(selected) {
         val target = selected?.toFloat() ?: return@LaunchedEffect
         if (position.value < 0f) position.snapTo(target) else position.animateTo(target, settle)
     }
     Column(
-        Modifier.padding(horizontal = MontageSpacing.spacing8).drawBehind {
+        Modifier.padding(horizontal = BomSpacing.spacing8).drawBehind {
             if (position.value < 0f) return@drawBehind
             val row = size.height / count
-            drawRoundRect(band, Offset(0f, row * position.value), Size(size.width, row), CornerRadius(MontageRadius.radius12.toPx()))
+            drawRoundRect(band, Offset(0f, row * position.value), Size(size.width, row), CornerRadius(BomRadius.radius12.toPx()))
         },
     ) {
         repeat(count) { index ->
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.exam_level_item, index + 1),
                 selected = index == selected,
                 onClick = {
@@ -456,12 +456,12 @@ private fun LevelChoices(count: Int, selected: Int?, onSelect: (Int) -> Unit) {
 @Composable
 private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibration) -> Unit) {
     val haptics = LocalHaptics.current
-    val colors = MontageTheme.colors
-    val shape = RoundedCornerShape(MontageRadius.radius16)
-    Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    val colors = BomTheme.colors
+    val shape = RoundedCornerShape(BomRadius.radius16)
+    Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         Recalibration.entries.forEachIndexed { index, choice ->
             val chosen = choice == selected
-            val scale by animateFloatAsState(if (selected == null || chosen) 1f else 0.98f, MontageMotion.spec(MontageMotion.SHORT_MILLIS))
+            val scale by animateFloatAsState(if (selected == null || chosen) 1f else 0.98f, BomMotion.spec(BomMotion.SHORT_MILLIS))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -470,21 +470,21 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
                         scaleY = scale
                     }
                     .clip(shape)
-                    .background(if (chosen) colors.surfaceBrandPrimaryOpacity8 else colors.surfaceNeutralSecondary)
-                    .border(1.dp, if (chosen) colors.lineBrandPrimary else Color.Transparent, shape)
+                    .background(if (chosen) colors.bgBrandWeak else colors.bgNeutralWeak)
+                    .border(1.dp, if (chosen) colors.strokeBrandWeak else Color.Transparent, shape)
                     .selectable(selected = chosen, role = Role.RadioButton) {
                         haptics.play(HapticEffect.Selection)
                         onSelect(choice)
                     }
-                    .padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing20)
+                    .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing20)
                     .testTag("exam-choice-$index"),
-                horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+                horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(choice.label),
-                    style = if (chosen) MontageTheme.typography.body1.bold else MontageTheme.typography.body1.medium,
-                    color = if (chosen) colors.foregroundBrandPrimary else colors.foregroundNeutralPrimary,
+                    style = if (chosen) BomTheme.typography.t5.bold else BomTheme.typography.t5.medium,
+                    color = if (chosen) colors.fgBrand else colors.fgNeutral,
                     modifier = Modifier.weight(1f),
                 )
                 DifficultyBars(filled = index + 1, total = Recalibration.entries.size, strong = chosen)
@@ -496,9 +496,9 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
 /** 왼쪽부터 높아지는 막대 [total] 개 중 [filled] 개를 채운다. 난이도가 높을수록 많이 찬다. [strong] 이면 강조색이다. */
 @Composable
 private fun DifficultyBars(filled: Int, total: Int, strong: Boolean) {
-    val on = if (strong) MontageTheme.colors.brandDecoration else MontageTheme.colors.foregroundNeutralTertiary
-    val off = MontageTheme.colors.lineNeutralPrimary
-    Canvas(Modifier.size(width = MontageSpacing.spacing6 * total, height = MontageSpacing.spacing16).clearAndSetSemantics {}) {
+    val on = if (strong) BomTheme.colors.brandDecoration else BomTheme.colors.fgNeutralSubtle
+    val off = BomTheme.colors.strokeNeutralWeak
+    Canvas(Modifier.size(width = BomSpacing.spacing6 * total, height = BomSpacing.spacing16).clearAndSetSemantics {}) {
         val slot = size.width / total
         val bar = slot * 0.6f
         for (i in 0 until total) {
@@ -536,8 +536,8 @@ private fun PhaseText(state: ExamUiState) {
     }
     Text(
         text = text,
-        style = MontageTheme.typography.heading2.bold,
-        color = if (state.phase == QuestionPhase.Recording) MontageTheme.colors.foregroundBrandPrimary else MontageTheme.colors.foregroundNeutralPrimary,
+        style = BomTheme.typography.t7.bold,
+        color = if (state.phase == QuestionPhase.Recording) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = Gutter).testTag("exam-phase"),
     )
@@ -547,8 +547,8 @@ private fun PhaseText(state: ExamUiState) {
 private fun Description(text: String, align: TextAlign = TextAlign.Start) {
     Text(
         text = text,
-        style = MontageTheme.typography.body1.regular,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.t5.regular,
+        color = BomTheme.colors.fgNeutralMuted,
         textAlign = align,
         modifier = Modifier.padding(horizontal = Gutter),
     )
@@ -557,7 +557,7 @@ private fun Description(text: String, align: TextAlign = TextAlign.Start) {
 /** 시험 중에는 탭이 없고 앞으로만 가서 위쪽에 나가기 X 하나만 둔다. */
 @Composable
 private fun ExitButton(onExit: () -> Unit) {
-    MontageIconButton(DesignRes.drawable.icon_normal_close, stringResource(Res.string.exam_exit), onExit, Modifier.testTag("exam-exit"))
+    BomIconButton(DesignRes.drawable.icon_normal_close, stringResource(Res.string.exam_exit), onExit, Modifier.testTag("exam-exit"))
 }
 
 /**
@@ -574,7 +574,7 @@ private val ExamUiState.exitMessage: StringResource
 /** 저장하는 동안([loading]) 진행 표시를 보인다. 그동안 다른 입력은 ViewModel 이 받지 않는다. */
 @Composable
 private fun NextButton(enabled: Boolean, loading: Boolean, onClick: () -> Unit) {
-    MontageButton(
+    BomButton(
         text = stringResource(Res.string.exam_next_step),
         onClick = onClick,
         enabled = enabled,
@@ -583,7 +583,7 @@ private fun NextButton(enabled: Boolean, loading: Boolean, onClick: () -> Unit) 
     )
 }
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20
 
 /** 분:초. 40분 타이머와 녹음 시간에 쓴다. */
 
@@ -651,7 +651,7 @@ internal object ExamSamples {
 @Preview
 @Composable
 private fun ExamScreenPreview() {
-    MontageTheme { ExamScreen(state = ExamSamples.questionReplayable, onIntent = {}) }
+    BomTheme { ExamScreen(state = ExamSamples.questionReplayable, onIntent = {}) }
 }
 
 /** 다 마친 축하(1.4초)가 끝나고 문구를 읽을 틈까지 보인다. 동작 줄이기여도 같다. */

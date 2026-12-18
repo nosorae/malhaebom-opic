@@ -150,20 +150,20 @@
 
 ### 9.2 디자인 시스템
 
-Montage(MIT, v4.0.0 태그 고정)의 토큰과 컴포넌트를 Compose 공통 코드로 옮겨 `ui/design` 에 둔다(ADR 0018).
+SEED Design(Apache-2.0, 당근)의 토큰 구조와 크기 값에 애플 스타일 색과 IBM Plex Sans KR 을 얹어 `ui/design` 에 둔다(ADR 0059). 컴포넌트 구조와 아이콘은 처음 옮긴 Montage(MIT, v4.0.0) 것을 쓴다(ADR 0018).
 
-- 옮기는 것: 색 238개와 다크 색 148개(XML 값을 Kotlin 상수로), Pretendard 글꼴 4종, 아이콘 vector, 컴포넌트
-- 안 옮기는 것: 원티드 로고, 워드마크, 로딩 애니메이션
-- 고지: MIT 전문과 "Copyright (c) Wanted Lab, Inc.", Pretendard SIL OFL 1.1 을 `THIRD_PARTY_LICENSES.md` 에, "디자인 시스템: Montage by Wantedlab (MIT)" 를 앱 정보 화면과 README 에
-- 강조색: 시맨틱 색 가운데 brand 계열만 우리 주홍으로 바꾼다. 라이트 `#C83F1A`(버튼, 글자), 장식 `#E9572B`(그래프, 진행 막대. 글자 배경에는 쓰지 않는다), 다크 `#FF8A62`(위 글자는 검정 계열). 값과 대비는 `product.md` 의 「디자인 시스템」 절에 있다
+- 옮기는 것: SEED 의 시맨틱 색 이름, 글자 스케일 t1~t14, 버튼, 칩, 입력칸, 알림 대화상자의 크기와 모서리. 색 값은 iOS 시스템 색. IBM Plex Sans KR 글꼴 3종
+- 안 옮기는 것: 당근 로고, 상호, 캐릭터, 당근 주황. 원티드 로고, 워드마크, 로딩 애니메이션
+- 고지: SEED 의 NOTICE 와 Apache-2.0 전문, Montage MIT 전문, IBM Plex Sans KR SIL OFL 1.1 을 `THIRD_PARTY_LICENSES.md` 에, "디자인 시스템: SEED Design by 당근마켓 (Apache-2.0), Montage by Wantedlab (MIT)" 를 앱 정보 화면에
+- 강조색: 애플 파랑. 버튼 면 `#0071E3`, 강조 글자 라이트 `#0066CC`, 다크 `#409CFF`, 장식 `#007AFF`(그래프, 진행 막대. 글자 배경에는 쓰지 않는다). 값과 대비는 ADR 0059 에 있다
 
-네이티브로 그리는 곳은 하단 탭(Android Material 3 Expressive NavigationBar 계열, iOS SwiftUI TabView 와 Liquid Glass)과 뒤로가기(Android 예측 뒤로가기, iOS 뒤로 버튼과 가장자리 스와이프)다. 이 두 곳은 사용자가 OS 마다 손에 익은 동작이라 플랫폼 것을 쓴다. 하위 화면의 탭 표시도 플랫폼을 따른다. Android 는 최상위 탭 화면(모의고사, 연습, 표현, 기록, 설정)에서만 탭을 보이고 하위 화면에서 숨기고, iOS 는 리포트 상세 같은 하위 화면에도 탭을 남긴다. 시험 진행과 녹음 화면은 두 플랫폼 모두 탭 없는 전체 화면이다. 이 차이는 앱 틀의 화면 경로 표 하나에 두고 화면 모듈은 모른다. 나머지 화면 안 요소는 모두 Montage 로 그린다. 공유 시트와 파일 고르기는 네이티브 후보로만 둔다.
+네이티브로 그리는 곳은 하단 탭(Android Material 3 Expressive NavigationBar 계열, iOS SwiftUI TabView 와 Liquid Glass)과 뒤로가기(Android 예측 뒤로가기, iOS 뒤로 버튼과 가장자리 스와이프)다. 이 두 곳은 사용자가 OS 마다 손에 익은 동작이라 플랫폼 것을 쓴다. 하위 화면의 탭 표시도 플랫폼을 따른다. Android 는 최상위 탭 화면(모의고사, 연습, 표현, 기록, 설정)에서만 탭을 보이고 하위 화면에서 숨기고, iOS 는 리포트 상세 같은 하위 화면에도 탭을 남긴다. 시험 진행과 녹음 화면은 두 플랫폼 모두 탭 없는 전체 화면이다. 이 차이는 앱 틀의 화면 경로 표 하나에 두고 화면 모듈은 모른다. 나머지 화면 안 요소는 모두 `ui/design` 으로 그린다. 공유 시트와 파일 고르기는 네이티브 후보로만 둔다.
 
 네이티브 부분이 관리하기 어려우면 Montage 로 완전히 통일한다. 미리 확인 노드 `s4` 에서 Montage 화면 위에 네이티브 탭과 뒤로가기를 얹어 보고, `product.md` 「디자인 시스템」 절의 기준 넷 가운데 하나라도 걸리면 통일로 바꾸고 이 절에 적는다.
 
 확인 결과 네이티브를 유지한다. `s4` 에서 기준 넷 모두 해당하지 않았다(`spikes/native-chrome/result.json`). iOS 시험 화면의 탭 숨기기는 보일 때 `.automatic`, 숨길 때 `.hidden` 으로 쓴다.
 
-화면 모드는 설정에서 시스템 따라가기, 라이트, 다크 중에 고르고 기본값은 시스템 따라가기다(F9.1). Montage 의 라이트, 다크 토큰을 이 값으로 고른다.
+화면 모드는 설정에서 시스템 따라가기, 라이트, 다크 중에 고르고 기본값은 시스템 따라가기다(F9.1). `ui/design` 의 라이트, 다크 토큰을 이 값으로 고른다.
 
 모든 화면에서 edge-to-edge 를 켠다. 배경과 스크롤 콘텐츠는 시스템 바 아래까지 그리고, 버튼과 글은 시스템 바, 컷아웃, 키보드 인셋 안쪽에 둔다. iOS Compose 화면도 배경은 안전 영역 밖까지, 콘텐츠는 안전 영역 안에 둔다.
 

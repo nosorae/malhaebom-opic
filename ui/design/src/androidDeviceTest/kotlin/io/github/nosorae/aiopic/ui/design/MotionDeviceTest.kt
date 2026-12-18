@@ -50,15 +50,15 @@ class MotionDeviceTest {
     @Test
     fun eachPartKeepsUiThreadUnderHalfFrame() {
         val parts: List<Pair<String, @Composable () -> Unit>> = listOf(
-            "목소리 띠" to { MontageVoiceRibbon(speakingLevel()) },
-            "모이는 점" to { MontageGatheringDots("질문을 불러오는 중") },
-            "등급 눈금" to { Replay(1_500) { MontageGradeScale(grades, low = 4, high = 5, description = "IM~IH") } },
-            "완료 체크" to { Replay(1_000) { MontageCheckMark(Modifier.size(96.dp)) } },
-            "숫자" to { Replay(1_500) { MontageCountUp(77, style = MontageTheme.typography.display1.bold) } },
-            "진행 점" to { MontageStepTrail(total = 15, done = ticks(500) % 16) },
+            "목소리 띠" to { BomVoiceRibbon(speakingLevel()) },
+            "모이는 점" to { BomGatheringDots("질문을 불러오는 중") },
+            "등급 눈금" to { Replay(1_500) { BomGradeScale(grades, low = 4, high = 5, description = "IM~IH") } },
+            "완료 체크" to { Replay(1_000) { BomCheckMark(Modifier.size(96.dp)) } },
+            "숫자" to { Replay(1_500) { BomCountUp(77, style = BomTheme.typography.t14.bold) } },
+            "진행 점" to { BomStepTrail(total = 15, done = ticks(500) % 16) },
         )
         val slow = parts.mapNotNull { (name, part) ->
-            val ms = measure(name, 3_000) { Column(Modifier.padding(MontageSpacing.spacing16)) { part() } }
+            val ms = measure(name, 3_000) { Column(Modifier.padding(BomSpacing.spacing16)) { part() } }
             name.takeIf { median(ms) >= UI_BUDGET_MILLIS }
         }
         assertTrue("UI 스레드 중앙값이 8ms 를 넘는 부품: $slow", slow.isEmpty())
@@ -69,17 +69,17 @@ class MotionDeviceTest {
     fun showAllPartsForRecording() {
         val ms = measure("함께", 12_000) {
             Column(
-                Modifier.fillMaxSize().background(MontageTheme.colors.backgroundNeutralPrimary).systemBarsPadding().padding(MontageSpacing.spacing16),
-                verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+                Modifier.fillMaxSize().background(BomTheme.colors.bgLayerDefault).systemBarsPadding().padding(BomSpacing.spacing16),
+                verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
             ) {
-                MontageVoiceRibbon(speakingLevel())
-                MontageGatheringDots("질문을 불러오는 중")
+                BomVoiceRibbon(speakingLevel())
+                BomGatheringDots("질문을 불러오는 중")
                 Replay(4_000) {
-                    MontageGradeScale(grades, low = 4, high = 5, description = "IM~IH")
-                    MontageCheckMark(Modifier.size(96.dp))
-                    MontageCountUp(77, style = MontageTheme.typography.display1.bold)
+                    BomGradeScale(grades, low = 4, high = 5, description = "IM~IH")
+                    BomCheckMark(Modifier.size(96.dp))
+                    BomCountUp(77, style = BomTheme.typography.t14.bold)
                 }
-                MontageStepTrail(total = 15, done = ticks(1_000) % 16)
+                BomStepTrail(total = 15, done = ticks(1_000) % 16)
             }
         }
         assertTrue(ms.isNotEmpty())
@@ -90,7 +90,7 @@ class MotionDeviceTest {
     fun frameClockStopsWhileInBackground() {
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             lateinit var seconds: State<Float>
-            scenario.onActivity { activity -> activity.setContent { MontageTheme { seconds = rememberFrameSeconds() } } }
+            scenario.onActivity { activity -> activity.setContent { BomTheme { seconds = rememberFrameSeconds() } } }
             Thread.sleep(500)
             scenario.moveToState(Lifecycle.State.CREATED)
             Thread.sleep(200)
@@ -117,7 +117,7 @@ class MotionDeviceTest {
                 },
                 Handler(Looper.getMainLooper()),
             )
-            activity.setContent { MontageTheme(content = content) }
+            activity.setContent { BomTheme(content = content) }
         }
         Thread.sleep(millis)
         scenario.onActivity { }

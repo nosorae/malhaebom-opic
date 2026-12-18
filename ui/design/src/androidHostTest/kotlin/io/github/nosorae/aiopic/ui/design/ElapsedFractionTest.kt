@@ -20,7 +20,7 @@ class ElapsedFractionTest {
         lateinit var state: State<Float>
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme(reduceMotion = reduceMotion) { state = rememberElapsedFraction(elapsed = 2.seconds, total = 10.seconds, running = true) }
+            BomTheme(reduceMotion = reduceMotion) { state = rememberElapsedFraction(elapsed = 2.seconds, total = 10.seconds, running = true) }
         }
         rule.mainClock.advanceTimeByFrame()
         return state

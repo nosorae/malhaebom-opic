@@ -25,15 +25,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.talk.DEFAULT_WISHES
 import io.github.nosorae.aiopic.engine.talk.Fact
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTextField
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTextField
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -46,16 +46,16 @@ fun PartnerRoute(viewModel: PartnerViewModel, modifier: Modifier = Modifier) {
 /** 내 원어민 화면(S26). 바라는 점 고치기(F22.1)와 원어민이 기억하는 내 정보 보기, 고치기, 지우기(F22.3)다. */
 @Composable
 fun PartnerScreen(state: PartnerUiState, onIntent: (PartnerIntent) -> Unit, modifier: Modifier = Modifier) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     val wishesLabel = stringResource(Res.string.partner_wishes)
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.partner_title)) }) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.partner_title)) }) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
-            Text(stringResource(Res.string.partner_wishes), style = typography.heading2.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
-            MontageTextField(
+            Text(stringResource(Res.string.partner_wishes), style = typography.t7.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+            BomTextField(
                 value = state.wishesDraft,
                 onValueChange = { onIntent(PartnerIntent.TypeWishes(it)) },
                 description = stringResource(Res.string.partner_wishes_hint),
@@ -63,19 +63,19 @@ fun PartnerScreen(state: PartnerUiState, onIntent: (PartnerIntent) -> Unit, modi
                 contentDescription = wishesLabel,
                 modifier = Modifier.fillMaxWidth(),
             )
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.partner_save),
                 onClick = { onIntent(PartnerIntent.SaveWishes) },
                 enabled = state.canSaveWishes,
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
                 modifier = Modifier.fillMaxWidth(),
             )
-            HorizontalDivider(Modifier.padding(vertical = MontageSpacing.spacing12), color = colors.surfaceNeutralSecondary)
-            Text(stringResource(Res.string.partner_facts), style = typography.heading2.bold, color = colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
-            Text(stringResource(Res.string.partner_facts_hint), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
+            HorizontalDivider(Modifier.padding(vertical = BomSpacing.spacing12), color = colors.bgNeutralWeak)
+            Text(stringResource(Res.string.partner_facts), style = typography.t7.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.partner_facts_hint), style = typography.t5.regular, color = colors.fgNeutralMuted)
             if (state.loaded && state.facts.isEmpty()) {
-                Text(stringResource(Res.string.partner_facts_empty), style = typography.body1.regular, color = colors.foregroundNeutralSecondary)
+                Text(stringResource(Res.string.partner_facts_empty), style = typography.t5.regular, color = colors.fgNeutralMuted)
             }
             state.facts.forEach { fact ->
                 if (fact.id == state.editing) EditingFact(state, onIntent) else FactRow(fact, onIntent)
@@ -89,26 +89,26 @@ private fun FactRow(fact: Fact, onIntent: (PartnerIntent) -> Unit) {
     // 화면 읽기 프로그램은 버튼마다 어느 정보를 고치고 지우는지 듣는다.
     val edit = stringResource(Res.string.partner_edit_fact, fact.text)
     val delete = stringResource(Res.string.partner_delete_fact, fact.text)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-        Text(fact.text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
-        MontageButton(
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+        Text(fact.text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
+        BomButton(
             text = stringResource(Res.string.partner_edit),
             onClick = { onIntent(PartnerIntent.StartEdit(fact.id)) },
-            variant = MontageButtonVariant.Outlined,
-            type = MontageButtonType.Assistive,
-            size = MontageButtonSize.Small,
+            variant = BomButtonVariant.Outlined,
+            type = BomButtonType.Assistive,
+            size = BomButtonSize.Small,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = edit
                 role = Role.Button
                 onClick { onIntent(PartnerIntent.StartEdit(fact.id)).let { true } }
             },
         )
-        MontageButton(
+        BomButton(
             text = stringResource(Res.string.partner_delete),
             onClick = { onIntent(PartnerIntent.Delete(fact.id)) },
-            variant = MontageButtonVariant.Outlined,
-            type = MontageButtonType.Assistive,
-            size = MontageButtonSize.Small,
+            variant = BomButtonVariant.Outlined,
+            type = BomButtonType.Assistive,
+            size = BomButtonSize.Small,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = delete
                 role = Role.Button
@@ -120,24 +120,24 @@ private fun FactRow(fact: Fact, onIntent: (PartnerIntent) -> Unit) {
 
 @Composable
 private fun EditingFact(state: PartnerUiState, onIntent: (PartnerIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         val label = stringResource(Res.string.partner_editing)
-        MontageTextField(
+        BomTextField(
             value = state.factDraft,
             onValueChange = { onIntent(PartnerIntent.TypeFact(it)) },
             singleLine = false,
             contentDescription = label,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-            MontageButton(
+        Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+            BomButton(
                 text = stringResource(Res.string.partner_cancel),
                 onClick = { onIntent(PartnerIntent.CancelEdit) },
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
-                size = MontageButtonSize.Small,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
+                size = BomButtonSize.Small,
             )
-            MontageButton(text = stringResource(Res.string.partner_save), onClick = { onIntent(PartnerIntent.SaveFact) }, enabled = state.canSaveFact, size = MontageButtonSize.Small)
+            BomButton(text = stringResource(Res.string.partner_save), onClick = { onIntent(PartnerIntent.SaveFact) }, enabled = state.canSaveFact, size = BomButtonSize.Small)
         }
     }
 }
@@ -158,5 +158,5 @@ internal object PartnerSamples {
 @Preview
 @Composable
 private fun PartnerScreenPreview() {
-    MontageTheme { PartnerScreen(PartnerSamples.list, {}) }
+    BomTheme { PartnerScreen(PartnerSamples.list, {}) }
 }

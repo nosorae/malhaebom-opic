@@ -14,7 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nosorae.aiopic.engine.answer.model.JobState
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -248,7 +248,7 @@ class ReportScreenshotTest {
 
     private fun show(dark: Boolean = false, reduceMotion: Boolean = false, screen: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme(darkTheme = dark, reduceMotion = reduceMotion) { screen() } }
+        rule.setContent { BomTheme(darkTheme = dark, reduceMotion = reduceMotion) { screen() } }
     }
 
     private fun shot(dark: Boolean, settleMillis: Long = SETTLE_MILLIS, screen: @Composable () -> Unit) {

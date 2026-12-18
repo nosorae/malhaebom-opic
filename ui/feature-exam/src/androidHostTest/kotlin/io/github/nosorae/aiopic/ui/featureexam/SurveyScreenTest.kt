@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +23,7 @@ class SurveyScreenTest {
     private var closed = 0
 
     private fun show(state: SurveyUiState) = rule.setContent {
-        MontageTheme { SurveyScreen(state = state, onIntent = {}, onClose = { closed++ }) }
+        BomTheme { SurveyScreen(state = state, onIntent = {}, onClose = { closed++ }) }
     }
 
     @Test

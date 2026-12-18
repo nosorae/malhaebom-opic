@@ -18,14 +18,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.nosorae.aiopic.engine.answer.model.ContentFix
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomCheckMark
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageCheckMark
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -34,15 +34,15 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ContentFixRow(fix: ContentFix) {
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing12),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Text(fix.problem, style = typography.body2.bold, color = colors.foregroundNeutralStrong)
-        Text(stringResource(Res.string.answer_original, fix.original), style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
-        Text(stringResource(Res.string.answer_corrected, fix.corrected), style = typography.body2.regular, color = colors.foregroundNeutralPrimary)
+        Text(fix.problem, style = typography.t5.bold, color = colors.fgNeutral)
+        Text(stringResource(Res.string.answer_original, fix.original), style = typography.t4.regular, color = colors.fgNeutralMuted)
+        Text(stringResource(Res.string.answer_corrected, fix.corrected), style = typography.t5.regular, color = colors.fgNeutral)
     }
 }
 
@@ -62,46 +62,46 @@ internal fun FinalScript(
     onListenClick: () -> Unit,
 ) {
     val haptics = LocalHaptics.current
-    val colors = MontageTheme.colors
-    val typography = MontageTheme.typography
-    Column(Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
-        Text(stringResource(Res.string.answer_script_help), style = typography.label1.regular, color = colors.foregroundNeutralSecondary)
+    val colors = BomTheme.colors
+    val typography = BomTheme.typography
+    Column(Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
+        Text(stringResource(Res.string.answer_script_help), style = typography.t4.regular, color = colors.fgNeutralMuted)
         Text(
             text = script,
-            style = typography.body1Reading.regular,
-            color = colors.foregroundNeutralStrong,
+            style = typography.t5Reading.regular,
+            color = colors.fgNeutral,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(colors.backgroundNeutralSecondary, RoundedCornerShape(MontageRadius.radius16))
-                .padding(MontageSpacing.spacing16)
+                .background(colors.bgLayerBasement, RoundedCornerShape(BomRadius.radius16))
+                .padding(BomSpacing.spacing16)
                 .testTag("final-script"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-            MontageButton(
+        Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+            BomButton(
                 text = stringResource(if (playback == ScriptPlayback.Playing) Res.string.answer_script_stop else Res.string.answer_script_listen),
                 onClick = onListenClick,
-                size = MontageButtonSize.Medium,
+                size = BomButtonSize.Medium,
                 loading = playback == ScriptPlayback.Preparing,
                 modifier = Modifier.weight(1f).testTag("script-listen"),
             )
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.answer_script_copy),
                 onClick = {
                     haptics.play(HapticEffect.Success)
                     onCopyClick()
                 },
-                variant = MontageButtonVariant.Outlined,
-                size = MontageButtonSize.Medium,
+                variant = BomButtonVariant.Outlined,
+                size = BomButtonSize.Medium,
                 modifier = Modifier.weight(1f).testTag("script-copy"),
             )
         }
         if (copied) {
-            Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4), verticalAlignment = Alignment.CenterVertically) {
-                MontageCheckMark(Modifier.size(MontageSpacing.spacing40), playOnceKey = "script-copied:$answerId")
+            Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing4), verticalAlignment = Alignment.CenterVertically) {
+                BomCheckMark(Modifier.size(BomSpacing.spacing40), playOnceKey = "script-copied:$answerId")
                 Text(
                     text = stringResource(Res.string.answer_script_copied),
-                    style = typography.body2.regular,
-                    color = colors.foregroundNeutralPrimary,
+                    style = typography.t5.regular,
+                    color = colors.fgNeutral,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }

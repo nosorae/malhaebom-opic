@@ -15,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featureonboarding.Res
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_agree
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_eligibility
@@ -49,28 +49,28 @@ fun ConsentRoute(viewModel: ConsentViewModel, onDone: () -> Unit, modifier: Modi
 /** 그리기만 하는 안쪽 겹. 그릴 상태가 없어 [onIntent] 만 받는다. 동의는 아래 버튼으로만 한다. 뒤로가기는 가로채지 않는다. */
 @Composable
 fun ConsentScreen(onIntent: (ConsentIntent) -> Unit, modifier: Modifier = Modifier) {
-    val gutter = MontageSpacing.spacing20
-    MontageScreen(
+    val gutter = BomSpacing.spacing20
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.consent_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.consent_title)) },
         bottomBar = {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.consent_agree),
                 onClick = { onIntent(ConsentIntent.GiveConsent) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = gutter, vertical = MontageSpacing.spacing12).testTag("consent-agree"),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = gutter, vertical = BomSpacing.spacing12).testTag("consent-agree"),
             )
         },
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = gutter, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = gutter, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
         ) {
             consentNotices.forEach { notice ->
-                val style = MontageTheme.typography.body1Reading
+                val style = BomTheme.typography.t5Reading
                 Text(
                     text = stringResource(notice),
                     style = if (notice == Res.string.consent_free_tier) style.bold else style.regular,
-                    color = MontageTheme.colors.foregroundNeutralPrimary,
+                    color = BomTheme.colors.fgNeutral,
                 )
             }
         }
@@ -80,5 +80,5 @@ fun ConsentScreen(onIntent: (ConsentIntent) -> Unit, modifier: Modifier = Modifi
 @Preview
 @Composable
 private fun ConsentScreenPreview() {
-    MontageTheme { ConsentScreen(onIntent = {}) }
+    BomTheme { ConsentScreen(onIntent = {}) }
 }

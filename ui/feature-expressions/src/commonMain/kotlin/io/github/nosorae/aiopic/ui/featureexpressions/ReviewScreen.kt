@@ -19,17 +19,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.review.CardKind
 import io.github.nosorae.aiopic.engine.review.ExpressionCard
 import io.github.nosorae.aiopic.engine.review.Rating
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageChipVariant
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.stringResource
 
 /** 복습 화면의 바깥 겹. [onExit] 는 끝내기로 나간다. */
@@ -47,30 +47,30 @@ fun ReviewRoute(viewModel: ReviewViewModel, onExit: () -> Unit, modifier: Modifi
 @Composable
 fun ReviewScreen(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onExit: () -> Unit, modifier: Modifier = Modifier) {
     val card = state.current
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.review_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.review_title)) },
         bottomBar = { if (state.loaded) Actions(state, card, onIntent, onExit) },
     ) {
-        if (!state.loaded) return@MontageScreen
+        if (!state.loaded) return@BomScreen
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = MontageSpacing.spacing16),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = BomSpacing.spacing16),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
         ) {
             when {
                 card != null -> {
-                    Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                         Text(
                             stringResource(Res.string.review_progress, state.results.size + 1, state.total),
-                            style = MontageTheme.typography.body2.bold,
-                            color = MontageTheme.colors.foregroundNeutralSecondary,
-                            modifier = Modifier.weight(1f).padding(top = MontageSpacing.spacing8),
+                            style = BomTheme.typography.t5.bold,
+                            color = BomTheme.colors.fgNeutralMuted,
+                            modifier = Modifier.weight(1f).padding(top = BomSpacing.spacing8),
                         )
-                        MontageChip(
+                        BomChip(
                             text = stringResource(Res.string.review_silent),
                             onClick = { onIntent(ReviewIntent.SetSilent(!state.silent)) },
                             active = state.silent,
-                            variant = MontageChipVariant.Outlined,
+                            variant = BomChipVariant.Outlined,
                         )
                     }
                     if (card.firstSeen || state.revealed) Answer(card, state.silent, prompt = card.firstSeen) else Front(card, state.silent)
@@ -87,7 +87,7 @@ fun ReviewScreen(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onExit:
 /** 정답을 가린 앞면(F18.4). 몰랐던 표현과 정형 표현은 뜻과 상황, 고칠 표현은 빈칸으로 가린 내가 한 말과 틀린 유형, 더 자연스럽게는 내가 한 말이다. */
 @Composable
 private fun Front(card: ExpressionCard, silent: Boolean) {
-    val typography = MontageTheme.typography
+    val typography = BomTheme.typography
     when (card.kind) {
         CardKind.UnknownExpression, CardKind.Formulaic -> {
             Sentence(card.meaning)
@@ -102,7 +102,7 @@ private fun Front(card: ExpressionCard, silent: Boolean) {
         }
 
         CardKind.MoreNatural -> {
-            Text(card.said, style = typography.title3.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+            Text(card.said, style = typography.t9.bold, color = BomTheme.colors.fgNeutral)
             Prompt(stringResource(if (silent) Res.string.review_silent_prompt else Res.string.review_more_natural))
         }
     }
@@ -111,9 +111,9 @@ private fun Front(card: ExpressionCard, silent: Boolean) {
 /** 더 나은 표현을 위에, 내가 한 말을 아래에 두고 다른 부분을 칠한다(F18.5). 처음 봄 카드는 따라 말하라는 문구를 붙인다(F18.4). */
 @Composable
 private fun Answer(card: ExpressionCard, silent: Boolean, prompt: Boolean) {
-    val typography = MontageTheme.typography
-    DiffText(card, better = true, style = typography.title3.bold)
-    DiffText(card, better = false, style = typography.body1Reading.regular)
+    val typography = BomTheme.typography
+    DiffText(card, better = true, style = typography.t9.bold)
+    DiffText(card, better = false, style = typography.t5Reading.regular)
     Caption(card.meaning)
     if (prompt) Prompt(stringResource(if (silent) Res.string.review_silent_prompt else Res.string.review_repeat))
 }
@@ -121,11 +121,11 @@ private fun Answer(card: ExpressionCard, silent: Boolean, prompt: Boolean) {
 /** 복습 끝(F18.8). 알았음, 다시, 처음 본 장 수와 이번 주 며칠째인지. 이번 주 처음 복습한 날이면 축하한다. */
 @Composable
 private fun Done(state: ReviewUiState) {
-    Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16)) {
+    Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16)) {
         Box {
-            Text(stringResource(Res.string.review_done_title), style = MontageTheme.typography.title3.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+            Text(stringResource(Res.string.review_done_title), style = BomTheme.typography.t9.bold, color = BomTheme.colors.fgNeutral)
             // 이번 주 처음 복습한 날에만 제목 둘레에 작은 축하가 한 번 터진다. 조각은 자리를 차지하지 않는다.
-            if (state.celebrate) MontageCelebration(MontageCelebrationSize.Small, Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(MontageSpacing.spacing48 * 2))
+            if (state.celebrate) BomCelebration(BomCelebrationSize.Small, Modifier.matchParentSize().wrapContentSize(unbounded = true).requiredSize(BomSpacing.spacing48 * 2))
         }
         Prompt(stringResource(Res.string.review_done_counts, state.knewCount, state.againCount, state.firstSeenCount))
         Prompt(stringResource(Res.string.review_done_week, state.weekDays))
@@ -135,38 +135,38 @@ private fun Done(state: ReviewUiState) {
 @Composable
 private fun Actions(state: ReviewUiState, card: ExpressionCard?, onIntent: (ReviewIntent) -> Unit, onExit: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = MontageSpacing.spacing16),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing16),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         when {
             card == null -> {
-                if (state.total > 0 && state.canDoMore) MontageButton(stringResource(Res.string.review_more), onClick = { onIntent(ReviewIntent.MoreCards) }, modifier = Modifier.fillMaxWidth())
-                MontageButton(stringResource(Res.string.review_close), onClick = onExit, type = MontageButtonType.Assistive, modifier = Modifier.fillMaxWidth())
+                if (state.total > 0 && state.canDoMore) BomButton(stringResource(Res.string.review_more), onClick = { onIntent(ReviewIntent.MoreCards) }, modifier = Modifier.fillMaxWidth())
+                BomButton(stringResource(Res.string.review_close), onClick = onExit, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
             }
 
-            card.firstSeen -> MontageButton(stringResource(Res.string.review_next), onClick = { onIntent(ReviewIntent.Next) }, modifier = Modifier.fillMaxWidth())
+            card.firstSeen -> BomButton(stringResource(Res.string.review_next), onClick = { onIntent(ReviewIntent.Next) }, modifier = Modifier.fillMaxWidth())
 
-            !state.revealed -> MontageButton(stringResource(Res.string.review_reveal), onClick = { onIntent(ReviewIntent.Reveal) }, modifier = Modifier.fillMaxWidth())
+            !state.revealed -> BomButton(stringResource(Res.string.review_reveal), onClick = { onIntent(ReviewIntent.Reveal) }, modifier = Modifier.fillMaxWidth())
 
             else -> {
                 val ratings = if (state.allRatings) Rating.entries else listOf(Rating.Again, Rating.Good)
-                Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                     ratings.forEach { rating ->
-                        MontageButton(
+                        BomButton(
                             text = stringResource(rating.label),
                             onClick = { onIntent(ReviewIntent.Rate(rating)) },
                             onLongClick = { onIntent(ReviewIntent.ShowAllRatings) },
-                            type = if (rating == Rating.Again) MontageButtonType.Assistive else MontageButtonType.Primary,
+                            type = if (rating == Rating.Again) BomButtonType.Assistive else BomButtonType.Primary,
                             modifier = Modifier.weight(1f),
                         )
                     }
                 }
                 if (!state.allRatings) {
-                    MontageButton(
+                    BomButton(
                         text = stringResource(Res.string.review_long_press),
                         onClick = { onIntent(ReviewIntent.ShowAllRatings) },
-                        variant = MontageButtonVariant.Text,
-                        type = MontageButtonType.Assistive,
+                        variant = BomButtonVariant.Text,
+                        type = BomButtonType.Assistive,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -185,17 +185,17 @@ private val Rating.label
 
 @Composable
 private fun Sentence(text: String) {
-    Text(text, style = MontageTheme.typography.title3.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.t9.bold, color = BomTheme.colors.fgNeutral)
 }
 
 @Composable
 private fun Caption(text: String) {
-    Text(text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary)
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted)
 }
 
 @Composable
 private fun Prompt(text: String) {
-    Text(text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralPrimary)
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral)
 }
 
 internal object ReviewSamples {
@@ -213,5 +213,5 @@ internal object ReviewSamples {
 @Preview
 @Composable
 private fun ReviewScreenPreview() {
-    MontageTheme { ReviewScreen(ReviewSamples.revealed, {}, {}) }
+    BomTheme { ReviewScreen(ReviewSamples.revealed, {}, {}) }
 }

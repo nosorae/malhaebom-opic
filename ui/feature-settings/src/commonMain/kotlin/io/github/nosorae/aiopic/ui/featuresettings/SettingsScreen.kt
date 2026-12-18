@@ -20,18 +20,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.Stability
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomCheckbox
+import io.github.nosorae.aiopic.ui.design.BomConfirmDialog
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageCheckbox
-import io.github.nosorae.aiopic.ui.design.MontageConfirmDialog
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
 import io.github.nosorae.aiopic.ui.design.icon_normal_external_link
 import io.github.nosorae.aiopic.ui.featurelive.TargetGradeChips
 import io.github.nosorae.aiopic.ui.featureonboarding.key.KeyProvider
@@ -97,11 +97,11 @@ fun SettingsScreen(
     onOpenDeveloperTools: (() -> Unit)? = null,
     onOpenPartner: (() -> Unit)? = null,
 ) {
-    MontageScreen(modifier = modifier, topBar = { MontageTopBar(title = stringResource(Res.string.settings_title)) }) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = MontageSpacing.spacing16)) {
+    BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.settings_title)) }) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = BomSpacing.spacing16)) {
             // 원어민 대화 설정이 맨 위다(F24.2). 앱이 넘길 때만 줄이 있다.
             onOpenPartner?.let {
-                MontageListCell(
+                BomListCell(
                     title = stringResource(Res.string.settings_partner),
                     caption = stringResource(Res.string.settings_partner_caption),
                     chevron = true,
@@ -114,7 +114,7 @@ fun SettingsScreen(
                 Notice(stringResource(Res.string.settings_model_fell_back, removed, state.selectedModel?.displayName.orEmpty()))
             }
             state.models.forEach { model ->
-                MontageListCell(
+                BomListCell(
                     title = model.displayName,
                     caption = modelCaption(model),
                     selected = model.id == state.selectedModelId,
@@ -122,13 +122,13 @@ fun SettingsScreen(
                 )
             }
             if (state.showsPreviewNotice) Notice(stringResource(Res.string.settings_model_preview_notice))
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.settings_free_tier_link),
                 onClick = onOpenFreeTierNotice,
-                variant = MontageButtonVariant.Text,
-                size = MontageButtonSize.Medium,
+                variant = BomButtonVariant.Text,
+                size = BomButtonSize.Medium,
                 // 글자 버튼의 안쪽 여백에 12dp 를 더해 글자를 다른 줄의 20dp 에 거의 맞춘다.
-                modifier = Modifier.padding(horizontal = MontageSpacing.spacing12),
+                modifier = Modifier.padding(horizontal = BomSpacing.spacing12),
             )
 
             SectionLabel(Res.string.settings_key_section)
@@ -138,13 +138,13 @@ fun SettingsScreen(
             }
             // 키를 새로 받거나 바꿀 때 제공사의 키 발급 페이지를 시스템 브라우저로 연다(F1.1).
             state.keys.forEach { key ->
-                MontageButton(
+                BomButton(
                     text = stringResource(Res.string.settings_key_get, key.provider.label),
                     onClick = { uriHandler.openUri(key.provider.keyPageUrl) },
-                    variant = MontageButtonVariant.Text,
-                    size = MontageButtonSize.Medium,
+                    variant = BomButtonVariant.Text,
+                    size = BomButtonSize.Medium,
                     leadingIcon = DesignRes.drawable.icon_normal_external_link,
-                    modifier = Modifier.padding(horizontal = MontageSpacing.spacing12),
+                    modifier = Modifier.padding(horizontal = BomSpacing.spacing12),
                 )
             }
 
@@ -156,19 +156,19 @@ fun SettingsScreen(
             )
 
             SectionLabel(Res.string.settings_practice_section)
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_survey),
                 caption = stringResource(Res.string.settings_survey_caption),
                 chevron = true,
                 onClick = onOpenSurvey,
                 modifier = Modifier.testTag("settings-survey"),
             )
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_answer_timer),
                 caption = stringResource(Res.string.settings_answer_timer_caption),
                 onClick = { onIntent(SettingsIntent.SetAnswerTimer(!state.answerTimerOn)) },
             ) {
-                MontageCheckbox(checked = state.answerTimerOn, onCheckedChange = { onIntent(SettingsIntent.SetAnswerTimer(it)) })
+                BomCheckbox(checked = state.answerTimerOn, onCheckedChange = { onIntent(SettingsIntent.SetAnswerTimer(it)) })
             }
             val haptics = LocalHaptics.current
             val setHaptics = { on: Boolean ->
@@ -176,14 +176,14 @@ fun SettingsScreen(
                 // 켜는 즉시 저장돼 앱 틀의 켜기/끄기를 통과하므로, 켰을 때만 느낌을 한 번 보여 준다.
                 if (on) haptics.play(HapticEffect.Selection)
             }
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_haptics),
                 caption = stringResource(Res.string.settings_haptics_caption),
                 onClick = { setHaptics(!state.hapticsOn) },
             ) {
-                MontageCheckbox(checked = state.hapticsOn, onCheckedChange = setHaptics)
+                BomCheckbox(checked = state.hapticsOn, onCheckedChange = setHaptics)
             }
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_question_file),
                 caption = if (state.importedQuestionCount > 0) {
                     stringResource(Res.string.settings_question_file_count, state.importedQuestionCount)
@@ -200,19 +200,19 @@ fun SettingsScreen(
                 grades = state.targetGrades,
                 selected = state.targetGrade,
                 onSelect = { onIntent(SettingsIntent.SelectTargetGrade(it)) },
-                modifier = Modifier.padding(horizontal = MontageSpacing.spacing20),
+                modifier = Modifier.padding(horizontal = BomSpacing.spacing20),
             )
             Notice(stringResource(Res.string.settings_target_grade_caption))
 
             SectionLabel(Res.string.settings_voice_section)
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_voice_natural),
                 caption = stringResource(Res.string.settings_voice_natural_caption),
                 selected = state.naturalVoiceOn,
                 onClick = { onIntent(SettingsIntent.SetNaturalVoice(on = true)) },
                 modifier = Modifier.testTag("settings-voice-natural"),
             )
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_voice_device),
                 caption = stringResource(Res.string.settings_voice_device_caption),
                 selected = !state.naturalVoiceOn,
@@ -223,26 +223,26 @@ fun SettingsScreen(
 
             SectionLabel(Res.string.settings_theme_section)
             ThemeMode.entries.forEach { mode ->
-                MontageListCell(
+                BomListCell(
                     title = stringResource(themeLabel(mode)),
                     selected = mode == state.themeMode,
                     onClick = { onIntent(SettingsIntent.SelectThemeMode(mode)) },
                 )
             }
 
-            MontageListCell(
+            BomListCell(
                 title = stringResource(Res.string.settings_privacy_policy),
                 // 화면 모드 선택지로 읽히지 않게 묶음 사이 간격만큼 띄운다.
-                modifier = Modifier.padding(top = MontageSpacing.spacing24),
+                modifier = Modifier.padding(top = BomSpacing.spacing24),
                 chevron = true,
                 onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
             )
             // 리포트에서 "틀림"을 누른 교정을 JSON 으로 복사하는 화면(F8.3).
-            MontageListCell(title = stringResource(Res.string.export_title), chevron = true, onClick = onOpenFlagExport)
-            MontageListCell(title = stringResource(Res.string.app_info_title), chevron = true, onClick = onOpenAppInfo)
+            BomListCell(title = stringResource(Res.string.export_title), chevron = true, onClick = onOpenFlagExport)
+            BomListCell(title = stringResource(Res.string.app_info_title), chevron = true, onClick = onOpenAppInfo)
             onOpenDeveloperTools?.let {
                 // 계측 테스트와 XCUITest 는 기기를 흔들 수 없어 이 줄로 디버깅 화면을 연다.
-                MontageListCell(
+                BomListCell(
                     title = stringResource(Res.string.settings_developer_tools),
                     modifier = Modifier.testTag("settings-developer-tools"),
                     chevron = true,
@@ -252,7 +252,7 @@ fun SettingsScreen(
         }
     }
     state.deletingKey?.let { provider ->
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.settings_key_delete_title, provider.label),
             message = stringResource(Res.string.settings_key_delete_message),
             confirm = stringResource(Res.string.settings_key_delete),
@@ -262,7 +262,7 @@ fun SettingsScreen(
         )
     }
     if (state.revokingConsent) {
-        MontageConfirmDialog(
+        BomConfirmDialog(
             title = stringResource(Res.string.settings_consent_revoke_title),
             message = stringResource(Res.string.settings_consent_revoke_message),
             confirm = stringResource(Res.string.settings_consent_revoke),
@@ -280,13 +280,13 @@ private const val PRIVACY_POLICY_URL = "https://github.com/nosorae/malhaebom-opi
 private fun SectionLabel(text: StringResource) {
     Text(
         text = stringResource(text),
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.t4.bold,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(
-            start = MontageSpacing.spacing20,
-            end = MontageSpacing.spacing20,
-            top = MontageSpacing.spacing24,
-            bottom = MontageSpacing.spacing8,
+            start = BomSpacing.spacing20,
+            end = BomSpacing.spacing20,
+            top = BomSpacing.spacing24,
+            bottom = BomSpacing.spacing8,
         ),
     )
 }
@@ -295,28 +295,28 @@ private fun SectionLabel(text: StringResource) {
 private fun Notice(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.label1.regular,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
-        modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8),
+        style = BomTheme.typography.t4.regular,
+        color = BomTheme.colors.fgNeutralMuted,
+        modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
     )
 }
 
 /** 동의했으면 철회 버튼을, 철회했으면 다시 동의할 수 있게 동의 화면으로 가는 줄을 보인다(F1.3). */
 @Composable
 private fun ConsentRow(given: Boolean, onRevoke: () -> Unit, onOpenConsent: () -> Unit) {
-    MontageListCell(
+    BomListCell(
         title = stringResource(Res.string.settings_consent),
         caption = stringResource(if (given) Res.string.settings_consent_given else Res.string.settings_consent_revoked),
         chevron = !given,
         onClick = if (given) null else onOpenConsent,
     ) {
         if (given) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.settings_consent_revoke),
                 onClick = onRevoke,
-                variant = MontageButtonVariant.Text,
-                type = MontageButtonType.Assistive,
-                size = MontageButtonSize.Medium,
+                variant = BomButtonVariant.Text,
+                type = BomButtonType.Assistive,
+                size = BomButtonSize.Medium,
             )
         }
     }
@@ -332,29 +332,29 @@ private fun QuestionImportNotice(result: QuestionImportResult) {
     }
     Text(
         text = text,
-        style = MontageTheme.typography.label1.regular,
-        color = if (result is QuestionImportResult.Imported) MontageTheme.colors.foregroundNeutralSecondary else MontageTheme.colors.foregroundNegativePrimary,
+        style = BomTheme.typography.t4.regular,
+        color = if (result is QuestionImportResult.Imported) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgCritical,
         modifier = Modifier
-            .padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8)
+            .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
 @Composable
 private fun KeyRow(key: KeyStatus, onOpen: () -> Unit, onDelete: () -> Unit) {
-    MontageListCell(
+    BomListCell(
         title = key.provider.label,
         caption = key.maskedKey?.let { stringResource(Res.string.settings_key_saved, it) } ?: stringResource(Res.string.settings_key_missing),
         chevron = !key.saved,
         onClick = onOpen,
     ) {
         if (key.saved) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.settings_key_delete),
                 onClick = onDelete,
-                variant = MontageButtonVariant.Text,
-                type = MontageButtonType.Assistive,
-                size = MontageButtonSize.Medium,
+                variant = BomButtonVariant.Text,
+                type = BomButtonType.Assistive,
+                size = BomButtonSize.Medium,
             )
         }
     }
@@ -407,5 +407,5 @@ internal object SettingsSamples {
 @Preview
 @Composable
 private fun SettingsScreenPreview() {
-    MontageTheme { SettingsScreen(SettingsSamples.practiceSet, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}) }
+    BomTheme { SettingsScreen(SettingsSamples.practiceSet, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}) }
 }

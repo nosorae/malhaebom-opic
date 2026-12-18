@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -32,7 +32,7 @@ class HomeScreenTest {
     private fun show(state: HomeUiState) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            MontageTheme { HomeScreen(state = state, onExamClick = { opened += it }, onSessionClick = { reviewed += it }) }
+            BomTheme { HomeScreen(state = state, onExamClick = { opened += it }, onSessionClick = { reviewed += it }) }
         }
         rule.mainClock.advanceTimeBy(SETTLE_MILLIS)
     }

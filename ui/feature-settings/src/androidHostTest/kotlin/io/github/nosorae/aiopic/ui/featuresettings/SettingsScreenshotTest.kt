@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featuresettings
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -41,7 +41,7 @@ class SettingsScreenshotTest {
     @Test fun partner() = shot(SettingsSamples.default, partner = true)
 
     private fun shot(state: SettingsUiState, dark: Boolean = false, partner: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) {
+        BomTheme(darkTheme = dark) {
             SettingsScreen(state, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}, onOpenPartner = if (partner) ({}) else null)
         }
     }

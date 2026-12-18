@@ -37,16 +37,16 @@ import io.github.nosorae.aiopic.engine.speaking.OralReview
 import io.github.nosorae.aiopic.engine.speaking.QuestionKind
 import io.github.nosorae.aiopic.engine.speaking.ReviewValues
 import io.github.nosorae.aiopic.engine.speaking.SpeakingRecord
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageChip
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomChip
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.featureexpressions.cardTag
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -67,12 +67,12 @@ fun SpeakingSummaryRoute(viewModel: SpeakingSummaryViewModel, onOpenCard: (Long)
  */
 @Composable
 fun SpeakingSummaryScreen(state: SpeakingSummaryUiState, onIntent: (SpeakingSummaryIntent) -> Unit, onOpenCard: (Long) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.summary_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.summary_title)) },
         bottomBar = { BottomBar(state.notice, onUndo = { onIntent(SpeakingSummaryIntent.Undo) }, onDone = onDone) },
     ) {
-        val record = state.record ?: return@MontageScreen
+        val record = state.record ?: return@BomScreen
         LazyColumn(Modifier.fillMaxSize()) {
             item { Summary(record, state.userPercent) }
             if (state.oral.isNotEmpty()) {
@@ -82,15 +82,15 @@ fun SpeakingSummaryScreen(state: SpeakingSummaryUiState, onIntent: (SpeakingSumm
             item { SectionTitle(stringResource(Res.string.summary_expressions)) }
             when {
                 record.cardStatus == CardStatus.Failed -> item {
-                    Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
+                    Column(Modifier.padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
                         Body(stringResource(Res.string.summary_failed))
-                        MontageButton(stringResource(Res.string.summary_retry), onClick = { onIntent(SpeakingSummaryIntent.Retry) }, variant = MontageButtonVariant.Outlined, size = MontageButtonSize.Medium)
+                        BomButton(stringResource(Res.string.summary_retry), onClick = { onIntent(SpeakingSummaryIntent.Retry) }, variant = BomButtonVariant.Outlined, size = BomButtonSize.Medium)
                     }
                 }
 
                 record.cardStatus != CardStatus.Done -> item {
                     Column(Modifier.padding(horizontal = Gutter)) {
-                        MontageGatheringDots(description = stringResource(Res.string.summary_writing))
+                        BomGatheringDots(description = stringResource(Res.string.summary_writing))
                         Body(stringResource(Res.string.summary_writing))
                     }
                 }
@@ -98,7 +98,7 @@ fun SpeakingSummaryScreen(state: SpeakingSummaryUiState, onIntent: (SpeakingSumm
                 state.cards.isEmpty() -> item { Body(stringResource(Res.string.summary_no_cards), Modifier.padding(horizontal = Gutter)) }
 
                 else -> {
-                    item { Body(stringResource(Res.string.summary_cards_hint), Modifier.padding(horizontal = Gutter).padding(bottom = MontageSpacing.spacing8)) }
+                    item { Body(stringResource(Res.string.summary_cards_hint), Modifier.padding(horizontal = Gutter).padding(bottom = BomSpacing.spacing8)) }
                     items(state.cards, key = { it.id }) { card ->
                         CardLine(
                             card,
@@ -115,7 +115,7 @@ fun SpeakingSummaryScreen(state: SpeakingSummaryUiState, onIntent: (SpeakingSumm
 
 @Composable
 private fun Summary(record: SpeakingRecord, userPercent: Int) {
-    Column(Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         Value(stringResource(Res.string.summary_talk), duration(record.talkTime))
         Value(stringResource(Res.string.summary_my_talk), stringResource(Res.string.summary_my_talk_value, duration(record.userTalk), userPercent))
         if (record.cardStatus == CardStatus.Done) {
@@ -123,8 +123,8 @@ private fun Summary(record: SpeakingRecord, userPercent: Int) {
             Value(stringResource(Res.string.summary_cards), stringResource(Res.string.summary_cards_value, record.cardCount))
         }
         if (record.questions.isNotEmpty()) {
-            Text(stringResource(Res.string.summary_questions), style = MontageTheme.typography.label1.bold, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(top = MontageSpacing.spacing8))
-            record.questions.forEach { Text(it.text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralPrimary) }
+            Text(stringResource(Res.string.summary_questions), style = BomTheme.typography.t4.bold, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(top = BomSpacing.spacing8))
+            record.questions.forEach { Text(it.text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral) }
         }
     }
 }
@@ -132,24 +132,24 @@ private fun Summary(record: SpeakingRecord, userPercent: Int) {
 @Composable
 private fun Value(label: String, value: String) {
     // 큰 글자에서 값이 길어지면 이름 옆에서 줄을 바꾼다. 둘이 겹치지 않게 이름에 남은 폭을 준다.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-        Text(label, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = MontageTheme.typography.body1.bold, color = MontageTheme.colors.foregroundNeutralPrimary, textAlign = TextAlign.End)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+        Text(label, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.weight(1f))
+        Text(value, style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral, textAlign = TextAlign.End)
     }
 }
 
 /** 더 나은 표현과 판정. 판정 칩을 누르면 바뀐다. 바꿀 수 없으면 칩을 끄고 그 이유를 작게 보인다(F17.10). */
 @Composable
 private fun OralLine(row: OralRow, onToggle: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = MontageSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-            Text(row.review.better, style = MontageTheme.typography.body1.medium, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
-            MontageChip(stringResource(if (row.review.correct) Res.string.summary_correct else Res.string.summary_again), onClick = onToggle, active = row.review.correct, enabled = !row.locked)
+    Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+            Text(row.review.better, style = BomTheme.typography.t5.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
+            BomChip(stringResource(if (row.review.correct) Res.string.summary_correct else Res.string.summary_again), onClick = onToggle, active = row.review.correct, enabled = !row.locked)
         }
         Text(
             stringResource(if (row.locked) Res.string.summary_locked else Res.string.summary_change_verdict),
-            style = MontageTheme.typography.label1.regular,
-            color = MontageTheme.colors.foregroundNeutralSecondary,
+            style = BomTheme.typography.t4.regular,
+            color = BomTheme.colors.fgNeutralMuted,
         )
     }
 }
@@ -166,14 +166,14 @@ private fun CardLine(card: ExpressionCard, onOpen: () -> Unit, onRemove: () -> U
     val report = stringResource(Res.string.summary_report_action)
     SwipeToDismissBox(
         state = swipe,
-        backgroundContent = { Row(Modifier.fillMaxSize().background(MontageTheme.colors.foregroundNegativePrimaryOpacity12)) {} },
+        backgroundContent = { Row(Modifier.fillMaxSize().background(BomTheme.colors.bgCriticalWeak)) {} },
         enableDismissFromStartToEnd = false,
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onRemove() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(MontageTheme.colors.backgroundNeutralPrimary)
+                .background(BomTheme.colors.bgLayerDefault)
                 .combinedClickable(onClick = onOpen, onLongClick = onReport)
                 .semantics {
                     customActions = listOf(
@@ -181,12 +181,12 @@ private fun CardLine(card: ExpressionCard, onOpen: () -> Unit, onRemove: () -> U
                         CustomAccessibilityAction(report) { onReport().let { true } },
                     )
                 }
-                .padding(horizontal = Gutter, vertical = MontageSpacing.spacing12),
-            verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+                .padding(horizontal = Gutter, vertical = BomSpacing.spacing12),
+            verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(card.said, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary)
-            Text(card.better, style = MontageTheme.typography.body1.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
-            Text(cardTag(card), style = MontageTheme.typography.label1.medium, color = MontageTheme.colors.foregroundBrandPrimary)
+            Text(card.said, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted)
+            Text(card.better, style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral)
+            Text(cardTag(card), style = BomTheme.typography.t4.medium, color = BomTheme.colors.fgBrand)
         }
     }
 }
@@ -194,19 +194,19 @@ private fun CardLine(card: ExpressionCard, onOpen: () -> Unit, onRemove: () -> U
 /** 뺀 카드의 되돌리기(5초)와 "다 봤어요". */
 @Composable
 private fun BottomBar(notice: SummaryNotice?, onUndo: () -> Unit, onDone: () -> Unit) {
-    Column(Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (notice != null) {
             Row(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(if (notice is SummaryNotice.Removed) Res.string.summary_removed else Res.string.summary_reported),
-                    style = MontageTheme.typography.body2.regular,
-                    color = MontageTheme.colors.foregroundNeutralPrimary,
+                    style = BomTheme.typography.t5.regular,
+                    color = BomTheme.colors.fgNeutral,
                     modifier = Modifier.weight(1f),
                 )
-                if (notice is SummaryNotice.Removed) MontageButton(stringResource(Res.string.summary_undo), onClick = onUndo, variant = MontageButtonVariant.Text, size = MontageButtonSize.Medium)
+                if (notice is SummaryNotice.Removed) BomButton(stringResource(Res.string.summary_undo), onClick = onUndo, variant = BomButtonVariant.Text, size = BomButtonSize.Medium)
             }
         }
-        MontageButton(stringResource(Res.string.summary_done), onClick = onDone, modifier = Modifier.fillMaxWidth())
+        BomButton(stringResource(Res.string.summary_done), onClick = onDone, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -214,21 +214,21 @@ private fun BottomBar(notice: SummaryNotice?, onUndo: () -> Unit, onDone: () -> 
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = MontageTheme.typography.headline2.bold,
-        color = MontageTheme.colors.foregroundNeutralPrimary,
-        modifier = Modifier.padding(start = Gutter, end = Gutter, top = MontageSpacing.spacing20, bottom = MontageSpacing.spacing4).semantics { heading() },
+        style = BomTheme.typography.t6.bold,
+        color = BomTheme.colors.fgNeutral,
+        modifier = Modifier.padding(start = Gutter, end = Gutter, top = BomSpacing.spacing20, bottom = BomSpacing.spacing4).semantics { heading() },
     )
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = modifier)
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
 }
 
 @Composable
 private fun duration(value: Duration): String = stringResource(Res.string.summary_minutes_seconds, value.inWholeMinutes.toInt(), (value.inWholeSeconds % 60).toInt())
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20
 
 /** 미리보기와 스크린샷 테스트가 함께 쓰는 고정 상태. */
 internal object SpeakingSummarySamples {
@@ -268,5 +268,5 @@ internal object SpeakingSummarySamples {
 @Preview
 @Composable
 private fun SpeakingSummaryScreenPreview() {
-    MontageTheme { SpeakingSummaryScreen(SpeakingSummarySamples.done, {}, {}, {}) }
+    BomTheme { SpeakingSummaryScreen(SpeakingSummarySamples.done, {}, {}, {}) }
 }

@@ -18,11 +18,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.nosorae.aiopic.ui.design.MontageCelebration
-import io.github.nosorae.aiopic.ui.design.MontageCelebrationSize
-import io.github.nosorae.aiopic.ui.design.MontageCheckMark
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomCelebration
+import io.github.nosorae.aiopic.ui.design.BomCelebrationSize
+import io.github.nosorae.aiopic.ui.design.BomCheckMark
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -33,26 +33,26 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ExamFinished(questionCount: Int, sessionId: String, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().background(MontageTheme.colors.backgroundNeutralPrimary).padding(horizontal = MontageSpacing.spacing24),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12, Alignment.CenterVertically),
+        modifier = modifier.fillMaxSize().background(BomTheme.colors.bgLayerDefault).padding(horizontal = BomSpacing.spacing24),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // 조각은 체크 가운데에서 체크보다 넓게 터지되 자리를 차지하지 않아 문구가 체크 바로 밑에 붙는다.
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
-            MontageCelebration(MontageCelebrationSize.Large, Modifier.requiredSize(280.dp), playOnceKey = "exam-finished:$sessionId")
-            MontageCheckMark(Modifier.fillMaxSize())
+            BomCelebration(BomCelebrationSize.Large, Modifier.requiredSize(280.dp), playOnceKey = "exam-finished:$sessionId")
+            BomCheckMark(Modifier.fillMaxSize())
         }
         Text(
             text = stringResource(Res.string.exam_finished_title, questionCount),
-            style = MontageTheme.typography.title2.bold,
-            color = MontageTheme.colors.foregroundNeutralStrong,
+            style = BomTheme.typography.t11.bold,
+            color = BomTheme.colors.fgNeutral,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         Text(
             text = stringResource(Res.string.exam_finished_next),
-            style = MontageTheme.typography.body1Reading.regular,
-            color = MontageTheme.colors.foregroundNeutralSecondary,
+            style = BomTheme.typography.t5Reading.regular,
+            color = BomTheme.colors.fgNeutralMuted,
             textAlign = TextAlign.Center,
         )
     }
@@ -61,5 +61,5 @@ internal fun ExamFinished(questionCount: Int, sessionId: String, modifier: Modif
 @Preview
 @Composable
 private fun ExamFinishedPreview() {
-    MontageTheme { ExamFinished(questionCount = 15, sessionId = "preview") }
+    BomTheme { ExamFinished(questionCount = 15, sessionId = "preview") }
 }

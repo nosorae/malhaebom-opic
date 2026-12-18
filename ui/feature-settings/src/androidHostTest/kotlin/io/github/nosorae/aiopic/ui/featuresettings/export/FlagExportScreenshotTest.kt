@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featuresettings.export
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -26,6 +26,6 @@ class FlagExportScreenshotTest {
     @Test fun empty() = capture(FlagExportSamples.empty)
 
     private fun capture(state: FlagExportUiState, dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { FlagExportScreen(state = state, onIntent = {}) }
+        BomTheme(darkTheme = dark) { FlagExportScreen(state = state, onIntent = {}) }
     }
 }

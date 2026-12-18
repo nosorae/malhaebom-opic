@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.ui.featureonboarding.consent
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.featureonboarding.Res
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_free_tier
 import kotlinx.coroutines.runBlocking
@@ -35,6 +35,6 @@ class ConsentScreenshotTest {
     }
 
     private fun shot(dark: Boolean = false) = captureRoboImage {
-        MontageTheme(darkTheme = dark) { ConsentScreen(onIntent = {}) }
+        BomTheme(darkTheme = dark) { ConsentScreen(onIntent = {}) }
     }
 }

@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +39,7 @@ class ExitDialogScreenshotTest {
     private fun exam(state: ExamUiState, dark: Boolean = false) = open(dark) { ExamScreen(state = state, onIntent = {}) }
 
     private fun open(dark: Boolean = false, content: @Composable () -> Unit) {
-        rule.setContent { MontageTheme(darkTheme = dark) { content() } }
+        rule.setContent { BomTheme(darkTheme = dark) { content() } }
         rule.onNodeWithContentDescription("나가기").performClick()
         rule.waitForIdle()
         captureScreenRoboImage()

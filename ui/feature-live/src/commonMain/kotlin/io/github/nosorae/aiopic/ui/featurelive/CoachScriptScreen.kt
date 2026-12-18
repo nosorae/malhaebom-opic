@@ -25,16 +25,16 @@ import io.github.nosorae.aiopic.engine.coach.Expression
 import io.github.nosorae.aiopic.engine.coach.ScriptLength
 import io.github.nosorae.aiopic.engine.coach.ScriptParts
 import io.github.nosorae.aiopic.engine.session.model.AnalysisError
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTextField
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTextField
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -57,27 +57,27 @@ fun CoachScriptRoute(viewModel: CoachScriptViewModel, onPractice: (script: Strin
 @Composable
 fun CoachScriptScreen(state: CoachScriptUiState, onIntent: (CoachScriptIntent) -> Unit, onPractice: (String) -> Unit, modifier: Modifier = Modifier) {
     val parts = state.parts
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
-        topBar = { MontageTopBar(title = stringResource(Res.string.script_title)) },
+        topBar = { BomTopBar(title = stringResource(Res.string.script_title)) },
         bottomBar = { if (parts != null) ScriptActions(polishing = state.polishing, onPolish = { onIntent(CoachScriptIntent.Polish) }, onPractice = { onPractice(parts.text) }) },
     ) {
         when {
             state.writing -> Column(Modifier.fillMaxSize().padding(Gutter), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 val text = stringResource(Res.string.script_writing)
-                MontageGatheringDots(description = text)
-                Text(text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = MontageSpacing.spacing16))
+                BomGatheringDots(description = text)
+                Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
             }
 
-            parts == null -> Column(Modifier.padding(vertical = MontageSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+            parts == null -> Column(Modifier.padding(vertical = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                 ScriptNotice(stringResource((state.error ?: AnalysisError.Rejected).message) + "\n" + stringResource(Res.string.script_transcript_kept))
-                MontageButton(
+                BomButton(
                     text = stringResource(Res.string.script_retry),
                     onClick = { onIntent(CoachScriptIntent.Retry) },
                     modifier = Modifier.padding(horizontal = Gutter),
-                    variant = MontageButtonVariant.Outlined,
-                    type = MontageButtonType.Assistive,
-                    size = MontageButtonSize.Medium,
+                    variant = BomButtonVariant.Outlined,
+                    type = BomButtonType.Assistive,
+                    size = BomButtonSize.Medium,
                 )
             }
 
@@ -89,19 +89,19 @@ fun CoachScriptScreen(state: CoachScriptUiState, onIntent: (CoachScriptIntent) -
 @Composable
 private fun ScriptContent(state: CoachScriptUiState, parts: ScriptParts, onEdit: (ScriptPart, String) -> Unit, onRevert: () -> Unit) {
     var showOriginal by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = MontageSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing12)) {
-        if (state.question.isNotBlank()) Text(state.question, style = MontageTheme.typography.body1.medium, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(horizontal = Gutter))
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12)) {
+        if (state.question.isNotBlank()) Text(state.question, style = BomTheme.typography.t5.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(horizontal = Gutter))
         state.length?.let { length ->
             Text(
                 stringResource(Res.string.script_length, state.targetGrade, length.sentences.first, length.sentences.last, length.timeText()),
-                style = MontageTheme.typography.label1.medium,
-                color = MontageTheme.colors.foregroundBrandPrimary,
+                style = BomTheme.typography.t4.medium,
+                color = BomTheme.colors.fgBrand,
                 modifier = Modifier.padding(horizontal = Gutter),
             )
         }
         state.error?.let { ScriptNotice(stringResource(it.message)) }
         ScriptPart.entries.forEach { part ->
-            MontageTextField(
+            BomTextField(
                 value = parts[part],
                 onValueChange = { onEdit(part, it) },
                 title = stringResource(part.label),
@@ -112,35 +112,35 @@ private fun ScriptContent(state: CoachScriptUiState, parts: ScriptParts, onEdit:
         }
         val original = state.script?.original
         if (state.edited && original != null) {
-            Row(Modifier.padding(horizontal = Gutter), horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-                MontageButton(
+            Row(Modifier.padding(horizontal = Gutter), horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+                BomButton(
                     text = stringResource(if (showOriginal) Res.string.script_hide_original else Res.string.script_show_original),
                     onClick = { showOriginal = !showOriginal },
-                    variant = MontageButtonVariant.Outlined,
-                    type = MontageButtonType.Assistive,
-                    size = MontageButtonSize.Medium,
+                    variant = BomButtonVariant.Outlined,
+                    type = BomButtonType.Assistive,
+                    size = BomButtonSize.Medium,
                 )
-                MontageButton(
+                BomButton(
                     text = stringResource(Res.string.script_revert),
                     onClick = {
                         showOriginal = false
                         onRevert()
                     },
-                    variant = MontageButtonVariant.Outlined,
-                    type = MontageButtonType.Assistive,
-                    size = MontageButtonSize.Medium,
+                    variant = BomButtonVariant.Outlined,
+                    type = BomButtonType.Assistive,
+                    size = BomButtonSize.Medium,
                     enabled = !state.polishing,
                 )
             }
             if (showOriginal) {
                 Heading(stringResource(Res.string.script_original))
-                Text(original.text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+                Text(original.text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
             }
         }
         Heading(stringResource(Res.string.script_expressions))
         val expressions = state.script?.expressions.orEmpty()
         if (expressions.isEmpty()) {
-            Text(stringResource(Res.string.script_expressions_empty), style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+            Text(stringResource(Res.string.script_expressions_empty), style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
         }
         expressions.forEach { UsedExpression(it) }
     }
@@ -149,39 +149,39 @@ private fun ScriptContent(state: CoachScriptUiState, parts: ScriptParts, onEdit:
 /** 다듬기 버튼 글이 길어 나란히 두면 잘려서 위아래로 쌓는다. */
 @Composable
 private fun ScriptActions(polishing: Boolean, onPolish: () -> Unit, onPractice: () -> Unit) {
-    Column(Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-        MontageButton(
+    Column(Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+        BomButton(
             text = stringResource(Res.string.script_polish),
             onClick = onPolish,
             modifier = Modifier.fillMaxWidth(),
-            variant = MontageButtonVariant.Outlined,
-            type = MontageButtonType.Assistive,
+            variant = BomButtonVariant.Outlined,
+            type = BomButtonType.Assistive,
             loading = polishing,
         )
-        MontageButton(text = stringResource(Res.string.script_practice), onClick = onPractice, modifier = Modifier.fillMaxWidth(), enabled = !polishing)
+        BomButton(text = stringResource(Res.string.script_practice), onClick = onPractice, modifier = Modifier.fillMaxWidth(), enabled = !polishing)
     }
 }
 
 @Composable
 private fun UsedExpression(expression: Expression) {
     Column(Modifier.padding(horizontal = Gutter).semantics(mergeDescendants = true) {}) {
-        Text(expression.english, style = MontageTheme.typography.body1.bold, color = MontageTheme.colors.foregroundNeutralPrimary)
-        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = MontageTheme.typography.label1.regular, color = MontageTheme.colors.foregroundNeutralSecondary)
+        Text(expression.english, style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral)
+        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.t4.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
 @Composable
 private fun ScriptNotice(text: String) {
-    Text(text, style = MontageTheme.typography.body2.medium, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(horizontal = Gutter))
+    Text(text, style = BomTheme.typography.t5.medium, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(horizontal = Gutter))
 }
 
 @Composable
 private fun Heading(text: String) {
     Text(
         text,
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
-        modifier = Modifier.padding(horizontal = Gutter).padding(top = MontageSpacing.spacing8).semantics { heading() },
+        style = BomTheme.typography.t4.bold,
+        color = BomTheme.colors.fgNeutralMuted,
+        modifier = Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing8).semantics { heading() },
     )
 }
 
@@ -220,7 +220,7 @@ private fun spoken(duration: Duration): String {
     return if (seconds == 0) stringResource(Res.string.script_minutes, minutes) else stringResource(Res.string.script_minutes_seconds, minutes, seconds)
 }
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20
 
 /** 미리보기와 스크린샷 테스트가 함께 쓰는 고정 상태. */
 internal object CoachScriptSamples {
@@ -250,5 +250,5 @@ internal object CoachScriptSamples {
 @Preview
 @Composable
 private fun CoachScriptScreenPreview() {
-    MontageTheme { CoachScriptScreen(CoachScriptSamples.written, onIntent = {}, onPractice = {}) }
+    BomTheme { CoachScriptScreen(CoachScriptSamples.written, onIntent = {}, onPractice = {}) }
 }

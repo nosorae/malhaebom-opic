@@ -17,10 +17,10 @@ import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.UnscorableReason
 import io.github.nosorae.aiopic.engine.question.model.QuestionType
 import io.github.nosorae.aiopic.engine.session.model.AnalysisError
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -33,11 +33,11 @@ import kotlin.time.Instant
 internal fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MontageTheme.typography.label1.bold,
-        color = MontageTheme.colors.foregroundNeutralSecondary,
+        style = BomTheme.typography.t4.bold,
+        color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MontageSpacing.spacing20, end = MontageSpacing.spacing20, top = MontageSpacing.spacing24, bottom = MontageSpacing.spacing8)
+            .padding(start = BomSpacing.spacing20, end = BomSpacing.spacing20, top = BomSpacing.spacing24, bottom = BomSpacing.spacing8)
             .semantics { heading() },
     )
 }
@@ -46,9 +46,9 @@ internal fun SectionTitle(text: String) {
 internal fun Paragraph(text: String, secondary: Boolean = false) {
     Text(
         text = text,
-        style = MontageTheme.typography.body1Reading.regular,
-        color = if (secondary) MontageTheme.colors.foregroundNeutralSecondary else MontageTheme.colors.foregroundNeutralPrimary,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing4),
+        style = BomTheme.typography.t5Reading.regular,
+        color = if (secondary) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgNeutral,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
     )
 }
 
@@ -84,11 +84,11 @@ internal val AnalysisError.text: StringResource
 /** 리포트 두 화면의 다시 분석하기. 누르면 바로 기다림으로 바뀌어 처리 중 표시는 두지 않는다. */
 @Composable
 internal fun RetryButton(onClick: () -> Unit, tag: String) {
-    MontageButton(
+    BomButton(
         text = stringResource(Res.string.retry_analysis),
         onClick = onClick,
-        variant = MontageButtonVariant.Outlined,
-        modifier = Modifier.padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing8).testTag(tag),
+        variant = BomButtonVariant.Outlined,
+        modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8).testTag(tag),
     )
 }
 

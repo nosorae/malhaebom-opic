@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +23,7 @@ class DeveloperToolsRowTest {
     @Test
     fun `여는 함수를 넘기면 줄이 보이고 누르면 연다`() {
         var opened = 0
-        rule.setContent { MontageTheme { screen(onOpenDeveloperTools = { opened++ }) } }
+        rule.setContent { BomTheme { screen(onOpenDeveloperTools = { opened++ }) } }
 
         rule.onNodeWithTag("settings-developer-tools").performScrollTo().performClick()
 
@@ -32,7 +32,7 @@ class DeveloperToolsRowTest {
 
     @Test
     fun `여는 함수가 없으면 줄이 없다`() {
-        rule.setContent { MontageTheme { screen(onOpenDeveloperTools = null) } }
+        rule.setContent { BomTheme { screen(onOpenDeveloperTools = null) } }
 
         rule.onAllNodesWithTag("settings-developer-tools").assertCountEquals(0)
     }

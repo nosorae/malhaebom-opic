@@ -50,22 +50,22 @@ import io.github.nosorae.aiopic.engine.coach.TALK_WARNING
 import io.github.nosorae.aiopic.engine.coach.TokenUsage
 import io.github.nosorae.aiopic.engine.coach.TransportEvent
 import io.github.nosorae.aiopic.engine.coach.canRehearseAgain
-import io.github.nosorae.aiopic.ui.design.MontageBottomSheet
-import io.github.nosorae.aiopic.ui.design.MontageButton
-import io.github.nosorae.aiopic.ui.design.MontageButtonSize
-import io.github.nosorae.aiopic.ui.design.MontageButtonType
-import io.github.nosorae.aiopic.ui.design.MontageButtonVariant
-import io.github.nosorae.aiopic.ui.design.MontageGatheringDots
-import io.github.nosorae.aiopic.ui.design.MontageIconButton
-import io.github.nosorae.aiopic.ui.design.MontageListCell
-import io.github.nosorae.aiopic.ui.design.MontageRadius
-import io.github.nosorae.aiopic.ui.design.MontageScreen
-import io.github.nosorae.aiopic.ui.design.MontageSpacing
-import io.github.nosorae.aiopic.ui.design.MontageStepTrail
-import io.github.nosorae.aiopic.ui.design.MontageTextField
-import io.github.nosorae.aiopic.ui.design.MontageTheme
-import io.github.nosorae.aiopic.ui.design.MontageTopBar
-import io.github.nosorae.aiopic.ui.design.MontageVoiceRibbon
+import io.github.nosorae.aiopic.ui.design.BomBottomSheet
+import io.github.nosorae.aiopic.ui.design.BomButton
+import io.github.nosorae.aiopic.ui.design.BomButtonSize
+import io.github.nosorae.aiopic.ui.design.BomButtonType
+import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
+import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.BomRadius
+import io.github.nosorae.aiopic.ui.design.BomScreen
+import io.github.nosorae.aiopic.ui.design.BomSpacing
+import io.github.nosorae.aiopic.ui.design.BomStepTrail
+import io.github.nosorae.aiopic.ui.design.BomTextField
+import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.BomVoiceRibbon
 import io.github.nosorae.aiopic.ui.design.icon_normal_close
 import io.github.nosorae.aiopic.ui.design.rememberMicPermission
 import io.github.nosorae.aiopic.ui.design.rememberOpenAppSettings
@@ -129,11 +129,11 @@ fun LiveCoachScreen(
     val onPause = { onIntent(LiveCoachIntent.Pause) }
     val onResume = { onIntent(LiveCoachIntent.Resume) }
     val onNextPhase = { onIntent(LiveCoachIntent.NextPhase) }
-    MontageScreen(
+    BomScreen(
         modifier = modifier,
         topBar = {
-            MontageTopBar(title = stringResource(Res.string.live_title)) {
-                MontageIconButton(icon = DesignRes.drawable.icon_normal_close, contentDescription = stringResource(Res.string.live_exit), onClick = onExit)
+            BomTopBar(title = stringResource(Res.string.live_title)) {
+                BomIconButton(icon = DesignRes.drawable.icon_normal_close, contentDescription = stringResource(Res.string.live_exit), onClick = onExit)
             }
         },
         bottomBar = {
@@ -192,7 +192,7 @@ private fun Conversation(question: String, coach: CoachState, onReconnect: () ->
         seen = heard
     }
     var notesOpen by rememberSaveable(rehearsing) { mutableStateOf(rehearsing) }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         PhaseHeader(coach.phase)
         QuestionText(question)
         // 안내는 받아쓰기를 따라 스크롤되지 않게 위에 고정한다. 끊겼을 때 "다시 연결" 이 늘 보여야 한다.
@@ -210,12 +210,12 @@ private fun Conversation(question: String, coach: CoachState, onReconnect: () ->
             }
         }
         notice?.let { Notice(stringResource(it)) }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
             item { CostLine(coach.costUsd) }
             item {
                 val filled = MaterialKind.entries.count { kind -> coach.materials.any { it.kind == kind } }
                 val state = stringResource(if (notesOpen) Res.string.live_notes_open else Res.string.live_notes_closed)
-                MontageListCell(
+                BomListCell(
                     title = stringResource(Res.string.live_notes),
                     caption = stringResource(Res.string.live_notes_summary, filled, MaterialKind.entries.size, coach.expressions.size),
                     chevron = true,
@@ -227,7 +227,7 @@ private fun Conversation(question: String, coach: CoachState, onReconnect: () ->
                 item { SectionTitle(stringResource(Res.string.live_materials)) }
                 itemsIndexed(MaterialKind.entries) { _, kind ->
                     val text = coach.materials.filter { it.kind == kind }.joinToString(", ") { it.text }
-                    MontageListCell(
+                    BomListCell(
                         title = stringResource(kind.label),
                         caption = text.ifEmpty { stringResource(Res.string.live_material_empty) },
                         chevron = true,
@@ -245,7 +245,7 @@ private fun Conversation(question: String, coach: CoachState, onReconnect: () ->
                 if (coach.lines.isEmpty()) item { Body(stringResource(Res.string.live_transcript_empty)) }
                 itemsIndexed(coach.lines) { _, line -> TranscriptLine(line) }
             }
-            item { Spacer(Modifier.height(MontageSpacing.spacing8)) }
+            item { Spacer(Modifier.height(BomSpacing.spacing8)) }
         }
     }
 }
@@ -260,12 +260,12 @@ private fun QuestionText(question: String) {
     val toggle = if (open || overflow) Modifier.clickable(role = Role.Button) { open = !open }.semantics { stateDescription = state } else Modifier
     Text(
         question,
-        style = MontageTheme.typography.body1.medium,
-        color = MontageTheme.colors.foregroundNeutralPrimary,
+        style = BomTheme.typography.t5.medium,
+        color = BomTheme.colors.fgNeutral,
         maxLines = if (open) Int.MAX_VALUE else QUESTION_LINES,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (!open) overflow = it.hasVisualOverflow },
-        modifier = Modifier.fillMaxWidth().then(toggle).padding(horizontal = Gutter, vertical = MontageSpacing.spacing8),
+        modifier = Modifier.fillMaxWidth().then(toggle).padding(horizontal = Gutter, vertical = BomSpacing.spacing8),
     )
 }
 
@@ -273,12 +273,12 @@ private fun QuestionText(question: String) {
 @Composable
 private fun PhaseHeader(phase: CoachPhase) {
     val step = minOf(phase.ordinal + 1, TALK_PHASES)
-    Column(Modifier.padding(horizontal = Gutter).padding(top = MontageSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.live_phase_step, step, TALK_PHASES), style = MontageTheme.typography.label1.medium, color = MontageTheme.colors.foregroundNeutralSecondary)
-            Text(stringResource(phase.label), style = MontageTheme.typography.heading2.bold, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.semantics { heading() })
+    Column(Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing8), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.live_phase_step, step, TALK_PHASES), style = BomTheme.typography.t4.medium, color = BomTheme.colors.fgNeutralMuted)
+            Text(stringResource(phase.label), style = BomTheme.typography.t7.bold, color = BomTheme.colors.fgNeutral, modifier = Modifier.semantics { heading() })
         }
-        MontageStepTrail(total = TALK_PHASES, done = step - 1)
+        BomStepTrail(total = TALK_PHASES, done = step - 1)
     }
 }
 
@@ -292,11 +292,11 @@ private fun CostLine(costUsd: Double) {
             .fillMaxWidth()
             .clickable(role = Role.Button) { open = !open }
             .semantics { stateDescription = state }
-            .padding(horizontal = Gutter, vertical = MontageSpacing.spacing8),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+            .padding(horizontal = Gutter, vertical = BomSpacing.spacing8),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Text(stringResource(Res.string.live_cost, usd(costUsd)), style = MontageTheme.typography.label1.medium, color = MontageTheme.colors.foregroundNeutralSecondary)
-        if (open) Text(stringResource(Res.string.live_cost_help), style = MontageTheme.typography.label1.regular, color = MontageTheme.colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.live_cost, usd(costUsd)), style = BomTheme.typography.t4.medium, color = BomTheme.colors.fgNeutralMuted)
+        if (open) Text(stringResource(Res.string.live_cost_help), style = BomTheme.typography.t4.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
@@ -304,43 +304,43 @@ private fun CostLine(costUsd: Double) {
 @Composable
 private fun TalkControls(state: LiveCoachUiState, coach: CoachState, onRehearseAgain: () -> Unit, onPause: () -> Unit, onResume: () -> Unit, onNextPhase: () -> Unit) {
     val talking = coach.status == CoachStatus.Active && coach.disconnected == null
-    Column(Modifier.padding(horizontal = Gutter, vertical = MontageSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
+    Column(Modifier.padding(horizontal = Gutter, vertical = BomSpacing.spacing12), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (talking) {
             Text(
                 stringResource(if (state.coachSpeaking) Res.string.live_coach_speaking else Res.string.live_listening),
-                style = MontageTheme.typography.label1.medium,
-                color = MontageTheme.colors.foregroundBrandPrimary,
+                style = BomTheme.typography.t4.medium,
+                color = BomTheme.colors.fgBrand,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-            MontageVoiceRibbon(if (state.coachSpeaking) state.playbackLevel else state.micLevel)
+            BomVoiceRibbon(if (state.coachSpeaking) state.playbackLevel else state.micLevel)
         }
         if (coach.canRehearseAgain) {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.live_rehearse_again),
                 onClick = onRehearseAgain,
                 modifier = Modifier.fillMaxWidth(),
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
             )
         }
         val paused = coach.status == CoachStatus.Paused
         // 큰 글자에서는 나란히 두면 버튼 글이 잘려 위아래로 쌓는다.
         val stacked = LocalDensity.current.fontScale > 1.3f
         val buttons = @Composable { width: Modifier ->
-            MontageButton(
+            BomButton(
                 text = stringResource(if (paused) Res.string.live_resume else Res.string.live_pause),
                 onClick = if (paused) onResume else onPause,
                 modifier = width,
-                variant = MontageButtonVariant.Outlined,
-                type = MontageButtonType.Assistive,
+                variant = BomButtonVariant.Outlined,
+                type = BomButtonType.Assistive,
                 enabled = coach.disconnected == null,
             )
-            MontageButton(text = stringResource(Res.string.live_next_phase), onClick = onNextPhase, modifier = width)
+            BomButton(text = stringResource(Res.string.live_next_phase), onClick = onNextPhase, modifier = width)
         }
         if (stacked) {
-            Column(verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) { buttons(Modifier.fillMaxWidth()) }
+            Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) { buttons(Modifier.fillMaxWidth()) }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) { buttons(Modifier.weight(1f)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) { buttons(Modifier.weight(1f)) }
         }
     }
 }
@@ -352,10 +352,10 @@ private fun TranscriptLine(line: Line) {
     Column(Modifier.padding(horizontal = Gutter).semantics(mergeDescendants = true) {}) {
         Text(
             stringResource(if (coach) Res.string.live_speaker_coach else Res.string.live_speaker_me),
-            style = MontageTheme.typography.label1.bold,
-            color = if (coach) MontageTheme.colors.foregroundBrandPrimary else MontageTheme.colors.foregroundNeutralSecondary,
+            style = BomTheme.typography.t4.bold,
+            color = if (coach) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutralMuted,
         )
-        Text(line.text.trim(), style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralPrimary)
+        Text(line.text.trim(), style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral)
     }
 }
 
@@ -366,17 +366,17 @@ private fun ExpressionCard(expression: Expression, onClick: () -> Unit) {
         Modifier
             .padding(horizontal = Gutter)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(MontageRadius.radius12))
-            .background(MontageTheme.colors.surfaceNeutralSecondary)
+            .clip(RoundedCornerShape(BomRadius.radius12))
+            .background(BomTheme.colors.bgNeutralWeak)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(MontageSpacing.spacing12),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing4),
+            .padding(BomSpacing.spacing12),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8)) {
-            Text(expression.english, style = MontageTheme.typography.body1.bold, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.weight(1f))
-            Text(expression.grade, style = MontageTheme.typography.label1.bold, color = MontageTheme.colors.foregroundBrandPrimary)
+        Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
+            Text(expression.english, style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral, modifier = Modifier.weight(1f))
+            Text(expression.grade, style = BomTheme.typography.t4.bold, color = BomTheme.colors.fgBrand)
         }
-        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = MontageTheme.typography.label1.regular, color = MontageTheme.colors.foregroundNeutralSecondary)
+        Text(stringResource(Res.string.live_expression_said, expression.userSaid), style = BomTheme.typography.t4.regular, color = BomTheme.colors.fgNeutralMuted)
     }
 }
 
@@ -386,14 +386,14 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
         Modifier
             .padding(horizontal = Gutter)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(MontageRadius.radius12))
-            .background(MontageTheme.colors.surfaceNeutralSecondary)
-            .padding(MontageSpacing.spacing12),
-        verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
+            .clip(RoundedCornerShape(BomRadius.radius12))
+            .background(BomTheme.colors.bgNeutralWeak)
+            .padding(BomSpacing.spacing12),
+        verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(text, style = MontageTheme.typography.body2.medium, color = MontageTheme.colors.foregroundNeutralPrimary)
+        Text(text, style = BomTheme.typography.t5.medium, color = BomTheme.colors.fgNeutral)
         if (action != null) {
-            MontageButton(text = action, onClick = onAction, variant = MontageButtonVariant.Outlined, type = MontageButtonType.Assistive, size = MontageButtonSize.Medium)
+            BomButton(text = action, onClick = onAction, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, size = BomButtonSize.Medium)
         }
     }
 }
@@ -401,21 +401,21 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
 @Composable
 private fun Waiting(text: String) {
     Column(Modifier.fillMaxSize().padding(Gutter), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        MontageGatheringDots(description = text)
-        Text(text, style = MontageTheme.typography.body1.regular, color = MontageTheme.colors.foregroundNeutralPrimary, modifier = Modifier.padding(top = MontageSpacing.spacing16))
+        BomGatheringDots(description = text)
+        Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
     }
 }
 
 /** 첫 세션 전 실시간 음성 전송 동의(F15.1). 녹음 파일 전송 동의와 따로 받는다. */
 @Composable
 private fun ConsentContent(onAgree: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16)) {
         item { SectionTitle(stringResource(Res.string.live_consent_title)) }
         item { Body(stringResource(Res.string.live_consent_send)) }
         item { Body(stringResource(Res.string.live_consent_free_tier)) }
         item { Body(stringResource(Res.string.live_consent_eligibility)) }
         item {
-            MontageButton(
+            BomButton(
                 text = stringResource(Res.string.live_consent_agree),
                 onClick = onAgree,
                 modifier = Modifier.padding(horizontal = Gutter).fillMaxWidth(),
@@ -428,25 +428,25 @@ private fun ConsentContent(onAgree: () -> Unit) {
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = MontageTheme.typography.headline2.bold,
-        color = MontageTheme.colors.foregroundNeutralPrimary,
-        modifier = Modifier.padding(horizontal = Gutter).padding(top = MontageSpacing.spacing16).semantics { heading() },
+        style = BomTheme.typography.t6.bold,
+        color = BomTheme.colors.fgNeutral,
+        modifier = Modifier.padding(horizontal = Gutter).padding(top = BomSpacing.spacing16).semantics { heading() },
     )
 }
 
 @Composable
 private fun Body(text: String) {
-    Text(text, style = MontageTheme.typography.body2.regular, color = MontageTheme.colors.foregroundNeutralSecondary, modifier = Modifier.padding(horizontal = Gutter))
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(horizontal = Gutter))
 }
 
 /** 한 칸을 고치는 시트. 저장하면 고친 글을 넘긴다. */
 @Composable
 private fun EditSheet(title: String, initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
-    MontageBottomSheet(onDismissRequest = onDismiss) { close ->
-        Column(Modifier.padding(horizontal = Gutter).padding(bottom = MontageSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing16)) {
-            MontageTextField(value = text, onValueChange = { text = it }, title = title)
-            MontageButton(text = stringResource(Res.string.live_edit_save), onClick = { close { onSave(text) } }, modifier = Modifier.fillMaxWidth())
+    BomBottomSheet(onDismissRequest = onDismiss) { close ->
+        Column(Modifier.padding(horizontal = Gutter).padding(bottom = BomSpacing.spacing16), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16)) {
+            BomTextField(value = text, onValueChange = { text = it }, title = title)
+            BomButton(text = stringResource(Res.string.live_edit_save), onClick = { close { onSave(text) } }, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -492,7 +492,7 @@ fun usd(amount: Double): String {
 /** 경험 끌어내기, 표현 코칭, 리허설, 피드백. */
 private const val TALK_PHASES = 4
 
-private val Gutter = MontageSpacing.spacing20
+private val Gutter = BomSpacing.spacing20
 
 /** 접은 질문 줄 수. */
 private const val QUESTION_LINES = 2
@@ -528,5 +528,5 @@ internal object LiveCoachSamples {
 @Preview
 @Composable
 private fun LiveCoachScreenPreview() {
-    MontageTheme { LiveCoachScreen(LiveCoachSamples.exploring, onIntent = {}, onExit = {}) }
+    BomTheme { LiveCoachScreen(LiveCoachSamples.exploring, onIntent = {}, onExit = {}) }
 }

@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.nosorae.aiopic.ui.design.MontageTheme
+import io.github.nosorae.aiopic.ui.design.BomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -54,7 +54,7 @@ class CoachScriptScreenshotTest {
 
     private fun show(state: CoachScriptUiState, dark: Boolean = false, onPractice: (String) -> Unit = {}) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { MontageTheme(darkTheme = dark) { CoachScriptScreen(state, onIntent = {}, onPractice = onPractice) } }
+        rule.setContent { BomTheme(darkTheme = dark) { CoachScriptScreen(state, onIntent = {}, onPractice = onPractice) } }
         rule.mainClock.advanceTimeByFrame()
     }
 
