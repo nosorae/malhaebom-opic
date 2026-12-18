@@ -230,3 +230,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## 원어민 캐릭터 모델 「桜田史利矢」(VRoid Studio 샘플)
+
+- 만든 곳: VRoid 프로젝트(pixiv Inc.)
+- 출처: https://opengameart.org/content/vroid-studio-cc0-models (`sakurada_fumiriya.zip`, VRM 0.x)
+- 라이선스: 모델 파일 안 VRM 메타가 아래 조건을 적는다. 누구나 이용, 개인과 법인 상업 이용, 수정, 재배포를 허용하고 크레딧을 요구하지 않는다. OpenGameArt 는 이 묶음을 CC0 로 올렸다
+  - `https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow`
+- 쓴 것: `scripts/avatar/fetch_model.sh` 가 받아 `scripts/avatar/vrm0_to_vrm1.py` 로 VRM 1.0 으로 바꾸고 머리와 눈 색을 바꾼다. 모델 파일은 저장소에 넣지 않는다
+
+## three-vrm
+
+- 출처: https://github.com/pixiv/three-vrm (MIT)
+- 쓴 것: `scripts/avatar/vrm0_to_vrm1.py` 의 VRM 0.x 변환 규칙(표정 이름 표, MToon 그늘 값 식, 충돌체 오프셋 부호)을 three-vrm 의 0.x 호환 코드를 보고 정했다. 코드는 가져오지 않았다

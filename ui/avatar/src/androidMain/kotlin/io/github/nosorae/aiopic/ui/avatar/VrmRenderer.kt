@@ -34,7 +34,7 @@ import kotlin.math.sqrt
  */
 internal class VrmRenderer(
     model: ByteArray,
-    toon: ByteArray,
+    toon: List<ByteArray>,
     outline: ByteArray,
 ) {
     init {
@@ -81,7 +81,7 @@ internal class VrmRenderer(
 
         val buffer = ByteBuffer.allocateDirect(model.size).put(model).flip() as ByteBuffer
         vrm = readVrm(buffer)
-        val provider = ToonProvider(engine, direct(toon), vrm.toon)
+        val provider = ToonProvider(engine, toon.map(::direct), vrm.toon)
         val outlines = OutlineMaterials(engine, direct(outline), vrm.toon)
         val instances = arrayOfNulls<FilamentInstance>(2)
         asset = AssetLoader(engine, provider, EntityManager.get()).createInstancedAsset(buffer, instances) ?: run {
