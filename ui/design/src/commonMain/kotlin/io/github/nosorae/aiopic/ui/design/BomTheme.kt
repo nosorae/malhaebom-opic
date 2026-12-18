@@ -35,12 +35,12 @@ private val LocalBomTypography = staticCompositionLocalOf<BomTypography> {
 }
 
 /**
- * Montage 색과 Pretendard 글자를 내려 준다. [darkTheme] 은 설정의 화면 모드(F9.1)에서 정해 넘긴다.
+ * 역할 색(SEED 시맨틱 색)과 Pretendard 글자를 내려 준다. [darkTheme] 은 설정의 화면 모드(F9.1)에서 정해 넘긴다.
  * [reduceMotion] 은 Android 애니메이션 제거, iOS 동작 줄이기 설정이다. 켜지면 [BomMotion.spec] 이 바로 끝 값으로 건너뛴다.
  * [playedMotions] 는 한 번만 움직이는 부품(등급 눈금, 점수 숫자)이 이미 움직인 표시다. 앱이 떠 있는 동안 하나를 써야
  * 스크롤, 뒤로 가기, 탭 다시 열기로 다시 그려도 같은 등급과 점수가 또 움직이지 않는다. 화면마다 테마를 따로 띄우는 iOS 는 앱 틀이 하나를 들고 넘긴다.
  *
- * Material 3 색 역할에도 Montage 색을 넣는다. 앱 틀의 네이티브 하단 탭(Android Material 3)이 같은 색을 쓰게 하려는 것이다.
+ * Material 3 색 역할에도 같은 역할 색을 넣는다. 앱 틀의 네이티브 하단 탭(Android Material 3)이 같은 색을 쓰게 하려는 것이다.
  */
 // 이미 움직인 표시는 화면이 바뀌어도 다시 그릴 일이 없는 기록이라(처음 그릴 때 한 번 읽고, 움직이기 시작할 때 넣는다) 상태로 만들지 않는다.
 @Suppress("ktlint:compose:mutable-params-check")
@@ -83,7 +83,7 @@ object BomTheme {
         get() = LocalBomTypography.current
 }
 
-/** Montage 간격 토큰. 화면의 여백과 간격은 여기서만 꺼낸다. */
+/** 간격 토큰. 값은 SEED dimension 과 같다. 화면의 여백과 간격은 여기서만 꺼낸다. */
 object BomSpacing {
     val spacing2 = 2.dp
     val spacing4 = 4.dp
@@ -133,7 +133,7 @@ object BomMotion {
 
 private val playedSaver = listSaver<MutableSet<String>, String>(save = { it.toList() }, restore = { it.toMutableSet() })
 
-/** Montage 모서리 반경 토큰. */
+/** 모서리 반경 토큰. 값은 SEED radius 와 같다. */
 object BomRadius {
     val radius4 = 4.dp
     val radius8 = 8.dp

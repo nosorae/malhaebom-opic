@@ -84,7 +84,7 @@
     <string name="app_info_title">앱 정보와 라이선스</string>
     <string name="settings_developer_tools">개발자 도구</string>
     <string name="app_info_about">말하기 시험을 실제 순서대로 연습하는 앱입니다. 서버 없이 사용자가 넣은 API 키로 답변을 분석합니다.</string>
-    <string name="app_info_design">디자인 시스템: Montage by Wantedlab (MIT)</string>
+    <string name="app_info_design">디자인 시스템: SEED Design by 당근마켓 (Apache-2.0), Montage by Wantedlab (MIT)</string>
     <string name="app_info_font">글꼴: Pretendard (SIL OFL 1.1)</string>
     <string name="export_title">틀림 표시 내보내기</string>
     <string name="export_count">"틀림"을 누른 교정 %1$d개</string>
