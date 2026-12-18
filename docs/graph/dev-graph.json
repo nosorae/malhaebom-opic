@@ -2392,9 +2392,10 @@
       ],
       "done": "./gradlew :engine:talk:allTests :ui:feature-talk:allTests",
       "done_desc": "캐릭터를 다시 누르면 멈추고 이어 가며 대화 끝과 정리 화면이 없고, 비우기가 말풍선과 원어민 맥락을 새로 시작하고, 원어민과 주고받을 때마다 대화 정리를 넣는다",
-      "status": "doing",
+      "status": "done",
       "issue": 352,
-      "start": "2026-12-18"
+      "start": "2026-12-18",
+      "end": "2026-12-18"
     }
   ]
 }
