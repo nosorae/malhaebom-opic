@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">설정</string>
+    <string name="settings_partner">내 원어민</string>
+    <string name="settings_partner_caption">원어민에게 바라는 점과 원어민이 기억하는 내 정보</string>
     <string name="settings_model_section">분석 모델</string>
     <string name="settings_model_stable">안정</string>
     <string name="settings_model_preview">미리보기</string>

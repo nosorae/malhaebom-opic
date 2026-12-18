@@ -14,17 +14,23 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
 class AppShellScreenshotTest {
-    @Test fun home() = shot(AppRoute.ExamTab)
+    @Test fun home() = shot(AppRoute.TalkTab)
 
     @Config(qualifiers = "+night")
     @Test
-    fun home_dark() = shot(AppRoute.ExamTab)
+    fun home_dark() = shot(AppRoute.TalkTab)
+
+    @Test fun mistakesTab() = shot(AppRoute.TalkTab, AppRoute.MistakesTab)
+
+    @Test fun partner() = shot(AppRoute.TalkTab, AppRoute.Settings, AppRoute.Partner)
+
+    @Test fun examTab() = shot(AppRoute.ExamTab)
 
     @Test fun practiceTab() = shot(AppRoute.ExamTab, AppRoute.PracticeTab)
 
     @Config(fontScale = 2f)
     @Test
-    fun home_fontScale200() = shot(AppRoute.ExamTab)
+    fun home_fontScale200() = shot(AppRoute.TalkTab)
 
     @Test fun reportDetail() = shot(AppRoute.ExamTab, AppRoute.ReportDetail("s"))
 
@@ -34,7 +40,7 @@ class AppShellScreenshotTest {
 
     @Test fun expressionsTab() = shot(AppRoute.ExamTab, AppRoute.ExpressionsTab)
 
-    @Test fun flagExport() = shot(AppRoute.ExamTab, AppRoute.Settings, AppRoute.FlagExport)
+    @Test fun flagExport() = shot(AppRoute.TalkTab, AppRoute.Settings, AppRoute.FlagExport)
 
     /** 첫 실행(S1, S2)은 탭 없이 혼자 뜬다. */
     @Test fun startKeyEntry() = shot(AppRoute.StartKeyEntry)
@@ -43,7 +49,7 @@ class AppShellScreenshotTest {
 
     /** 시스템은 라이트인데 설정에서 다크를 골랐다. 하단 탭까지 앱 전체가 다크로 그려져야 한다(F9.1). */
     @Test
-    fun settings_appDarkOnLightSystem() = shot(AppRoute.ExamTab, AppRoute.Settings, settings = darkSettings())
+    fun settings_appDarkOnLightSystem() = shot(AppRoute.TalkTab, AppRoute.Settings, settings = darkSettings())
 
     private fun darkSettings() = AppSettings.inMemory().also { runBlocking { it.setThemeMode(ThemeMode.Dark) } }
 

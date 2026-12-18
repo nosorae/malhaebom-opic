@@ -28,4 +28,8 @@
     <string name="practice_resume">다시 시작</string>
     <string name="practice_reconnect">다시 연결</string>
     <string name="practice_finish">끝내기</string>
+    <!-- 원어민 대화 진행 알림(F21.5) -->
+    <string name="talk_running_title">원어민과 대화 중</string>
+    <string name="talk_running_text">화면을 꺼도 계속돼요</string>
+    <string name="talk_paused_text">이어폰 버튼을 누르면 다시 시작해요</string>
 </resources>

@@ -17,6 +17,7 @@ import platform.AVFAudio.AVAudioEngineConfigurationChangeNotification
 import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
 import platform.AVFAudio.AVAudioPlayerNode
+import platform.AVFAudio.AVAudioPlayerNodeCompletionDataPlayedBack
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryOptionDefaultToSpeaker
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
@@ -37,6 +38,7 @@ import platform.darwin.DISPATCH_TIME_NOW
 import platform.darwin.dispatch_after
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_time
+import kotlin.concurrent.AtomicLong
 import kotlin.concurrent.Volatile
 import kotlin.math.abs
 
@@ -51,6 +53,15 @@ public class IosDuplexAudio : DuplexAudio {
     private val playFormat = AVAudioFormat(standardFormatWithSampleRate = PLAYBACK_SAMPLE_RATE.toDouble(), channels = 1u)
 
     @Volatile private var open = false
+
+    /**
+     * 재생이 끝난 버퍼의 샘플 수. 비우기마다 [generation] 을 올려, 멈추며 불리는 버린 버퍼의 끝 알림은 세지 않는다.
+     * ponytail: 버퍼 하나(받은 조각 하나) 단위로 오른다. 입 모양이 늦어 보이면 playerTime 으로 버퍼 안 위치를 더한다.
+     */
+    private val played = AtomicLong(0)
+
+    @Volatile private var generation = 0
+    override val playedSamples: Long get() = played.value
     private val mutableMicLevel = MutableStateFlow(0f)
     private val mutablePlaybackLevel = MutableStateFlow(0f)
     override val micLevel: StateFlow<Float> = mutableMicLevel
@@ -127,12 +138,15 @@ public class IosDuplexAudio : DuplexAudio {
         engine.prepare()
         if (!engine.startAndReturnError(null)) return false
         player.play()
+        played.value = 0
         open = true
         return true
     }
 
     private fun stop() {
         open = false
+        // 멈추면 예약한 버퍼의 끝 알림이 늦게 온다. 다시 연 뒤의 수에 더하지 않게 세대를 올린다.
+        generation++
         engine.inputNode.removeTapOnBus(0u)
         player.removeTapOnBus(0u)
         player.stop()
@@ -151,12 +165,16 @@ public class IosDuplexAudio : DuplexAudio {
             val sample = (pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)
             samples[i] = sample / 32_768f
         }
-        player.scheduleBuffer(buffer, completionHandler = null)
+        val scheduledIn = generation
+        player.scheduleBuffer(buffer, completionCallbackType = AVAudioPlayerNodeCompletionDataPlayedBack) { _ ->
+            if (scheduledIn == generation) played.addAndGet(frames.toLong())
+        }
     }
 
     /** 플레이어를 멈추면 예약한 버퍼가 모두 버려진다. 다음 [play] 를 바로 재생하게 다시 켠다. */
     override fun flush() {
         if (!open) return
+        generation++
         player.stop()
         player.play()
     }

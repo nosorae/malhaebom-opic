@@ -25,6 +25,9 @@ public sealed interface LiveEvent {
 
     public data object TurnComplete : LiveEvent
 
+    /** 자막 한 줄이 끝났다. [fromUser] 가 true 면 내 말, false 면 모델 말이다. duplex 연결([DuplexSession])만 낸다. */
+    public data class TranscriptDone(val fromUser: Boolean) : LiveEvent
+
     /** 사용자가 말해 모델이 말을 멈췄다. 재생 중인 음성을 버린다. */
     public data object Interrupted : LiveEvent
 

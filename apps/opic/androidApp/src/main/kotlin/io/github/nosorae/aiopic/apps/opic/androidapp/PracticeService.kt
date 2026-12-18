@@ -19,25 +19,25 @@ import android.os.IBinder
 import android.view.KeyEvent
 import android.view.ViewConfiguration
 import io.github.nosorae.aiopic.apps.opic.shared.Chime
+import io.github.nosorae.aiopic.apps.opic.shared.PracticeNotice
 import io.github.nosorae.aiopic.apps.opic.shared.RunningPractice
+import io.github.nosorae.aiopic.apps.opic.shared.RunningTalk
 import io.github.nosorae.aiopic.apps.opic.shared.SinglePress
-import io.github.nosorae.aiopic.apps.opic.shared.notice
-import io.github.nosorae.aiopic.engine.speaking.SpeakingState
-import io.github.nosorae.aiopic.engine.speaking.SpeakingStatus
+import io.github.nosorae.aiopic.apps.opic.shared.liveCommand
+import io.github.nosorae.aiopic.apps.opic.shared.liveNotice
 import io.github.nosorae.aiopic.ui.featurespeaking.PracticeCommand
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * 말하기 연습이 도는 동안 앱 프로세스를 붙잡는 마이크 포그라운드 서비스(ADR 0038). 세션은 그래프의 [RunningPractice] 가 들고,
- * 이 서비스는 진행 알림 버튼과 이어폰 버튼을 같은 명령으로 넘긴다(F16.10). 연습이 끝나면 스스로 내려간다.
+ * 말하기 연습이나 원어민 대화가 도는 동안 앱 프로세스를 붙잡는 마이크 포그라운드 서비스(ADR 0038, F21.5). 세션은 그래프의
+ * [RunningPractice] 와 [RunningTalk] 가 들고, 이 서비스는 진행 알림 버튼과 이어폰 버튼을 같은 명령으로 넘긴다(F16.10). 끝나면 스스로 내려간다.
  */
 class PracticeService : Service() {
     private val scope = MainScope()
-    private val practice: RunningPractice get() = (application as OpicApplication).graph.runningPractice
+    private val graph get() = (application as OpicApplication).graph
     private lateinit var media: MediaSession
     private var foreground = false
 
@@ -67,15 +67,11 @@ class PracticeService : Service() {
             setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY_PAUSE).setState(PlaybackState.STATE_PLAYING, 0, 1f).build())
             isActive = true
         }
-        // 알림은 일시정지, 다시 시작, 끊김처럼 상태가 바뀔 때만 고친다(F16.10). 끝나면 내려간다.
+        // 알림은 일시정지, 다시 시작, 끊김처럼 문구가 바뀔 때만 고친다(F16.10). 끝나면 내려간다.
         scope.launch {
-            practice.state.map { it?.takeUnless(SpeakingState::finished)?.let { state -> (state.status == SpeakingStatus.Paused) to state.disconnected } }
-                .distinctUntilChanged()
-                .collect { key ->
-                    val state = practice.current
-                    if (key == null || state == null) return@collect stopSelf()
-                    show(state)
-                }
+            graph.liveNotice()
+                .distinctUntilChanged { a, b -> a?.copy(elapsedMs = 0) == b?.copy(elapsedMs = 0) }
+                .collect { notice -> if (notice == null) stopSelf() else show(notice) }
         }
     }
 
@@ -97,11 +93,10 @@ class PracticeService : Service() {
     }
 
     private fun send(command: PracticeCommand) {
-        scope.launch { practice.command(command) }
+        scope.launch { graph.liveCommand(command) }
     }
 
-    private suspend fun show(state: SpeakingState) {
-        val notice = state.notice()
+    private fun show(notice: PracticeNotice) {
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(notice.title)
@@ -111,7 +106,7 @@ class PracticeService : Service() {
             // 지난 시간은 대화 시간이다. 일시정지 동안 늘지 않아 세지 않는다(F16.13).
             .setShowWhen(notice.counting)
             .setUsesChronometer(notice.counting)
-            .setWhen(System.currentTimeMillis() - state.talkTime.inWholeMilliseconds)
+            .setWhen(System.currentTimeMillis() - notice.elapsedMs)
             .setContentIntent(PendingIntent.getActivity(this, 0, packageManager.getLaunchIntentForPackage(packageName), PendingIntent.FLAG_IMMUTABLE))
             .addAction(action(if (notice.toggleCommand == PracticeCommand.Resume) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause, notice.toggle, notice.toggleCommand))
             .addAction(action(android.R.drawable.ic_menu_close_clear_cancel, notice.finish, PracticeCommand.Finish))

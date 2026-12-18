@@ -302,6 +302,9 @@ class SpeakingSession(
 
                 // 흐름이 여기서 끝나고 connect() 가 끊김으로 넣는다.
                 is LiveEvent.Disconnected, is LiveEvent.Failed -> Unit
+
+                // duplex 연결만 낸다.
+                is LiveEvent.TranscriptDone -> Unit
             }
         }
     }

@@ -16,6 +16,8 @@ import io.github.nosorae.aiopic.engine.aigemini.GeminiModels
 import io.github.nosorae.aiopic.engine.aigemini.GeminiQuestionWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiScriptWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiSpeakingLink
+import io.github.nosorae.aiopic.engine.aigemini.GeminiTalkLink
+import io.github.nosorae.aiopic.engine.aigemini.GeminiTalkWriter
 import io.github.nosorae.aiopic.engine.aigemini.GeminiTranscriber
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisJobs
 import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisRequest
@@ -24,6 +26,7 @@ import io.github.nosorae.aiopic.engine.answer.analysis.JobWork
 import io.github.nosorae.aiopic.engine.answer.check.choose
 import io.github.nosorae.aiopic.engine.answer.model.Answer
 import io.github.nosorae.aiopic.engine.answer.model.Feedback
+import io.github.nosorae.aiopic.engine.answer.model.JobKind
 import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.UnscorableReason
 import io.github.nosorae.aiopic.engine.answer.port.AnalysisResult
@@ -56,6 +59,12 @@ import io.github.nosorae.aiopic.engine.speaking.AudioRoute
 import io.github.nosorae.aiopic.engine.speaking.CardJob
 import io.github.nosorae.aiopic.engine.speaking.SpeakingSetup
 import io.github.nosorae.aiopic.engine.speaking.SpeakingStore
+import io.github.nosorae.aiopic.engine.talk.TalkSession
+import io.github.nosorae.aiopic.engine.talk.TalkStore
+import io.github.nosorae.aiopic.engine.talk.TalkWrapJob
+import io.github.nosorae.aiopic.engine.talk.WishesStore
+import io.github.nosorae.aiopic.engine.talk.WrapStatus
+import io.github.nosorae.aiopic.engine.talk.todayPatterns
 import io.github.nosorae.aiopic.libs.debug.DebugLevel
 import io.github.nosorae.aiopic.libs.debug.DebugTools
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
@@ -76,6 +85,7 @@ import io.github.nosorae.aiopic.packs.opicen.coachProfile
 import io.github.nosorae.aiopic.packs.opicen.polishPrompt
 import io.github.nosorae.aiopic.packs.opicen.scriptPrompt
 import io.github.nosorae.aiopic.packs.opicen.speakingProfile
+import io.github.nosorae.aiopic.packs.opicen.talkProfile
 import io.github.nosorae.aiopic.ui.featureexam.ExamContent
 import io.github.nosorae.aiopic.ui.featureexam.ExamRepository
 import io.github.nosorae.aiopic.ui.featureexam.ExamViewModel
@@ -129,6 +139,7 @@ import io.github.nosorae.aiopic.ui.featuresettings.practice.QuestionFileStore
 import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
 import io.github.nosorae.aiopic.ui.featuresettings.voice.QuestionVoiceStore
+import io.github.nosorae.aiopic.ui.featurespeaking.PracticeCommand
 import io.github.nosorae.aiopic.ui.featurespeaking.PracticeControl
 import io.github.nosorae.aiopic.ui.featurespeaking.RetryCards
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingCardsViewModel
@@ -136,6 +147,14 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSettings
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingStartViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.RetryTalkWrap
+import io.github.nosorae.aiopic.ui.featuretalk.TalkCommand
+import io.github.nosorae.aiopic.ui.featuretalk.TalkControl
+import io.github.nosorae.aiopic.ui.featuretalk.TalkStartInfo
+import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.TalkViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -210,6 +229,17 @@ interface AppGraph {
 
     val flagExportViewModel: FlagExportViewModel
 
+    /** 대화 탭(S23). */
+    val talkViewModel: TalkViewModel
+
+    val talkSummaryViewModelFactory: TalkSummaryViewModel.Factory
+
+    /** 실수 탭(S25). */
+    val mistakesViewModel: MistakesViewModel
+
+    /** 내 원어민(S26). */
+    val partnerViewModel: PartnerViewModel
+
     /** 앱 틀이 구독해서 화면 모드를 고르는 즉시 테마를 바꾼다(F9.1). */
     val themeModeStore: ThemeModeStore
 
@@ -249,6 +279,62 @@ interface AppGraph {
         clock = clock,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     )
+
+    /** 원어민이 기억하는 사실, 실수, 대화 기록(F22, F23). */
+    val talkStore: TalkStore
+
+    @SingleIn(AppScope::class)
+    @Provides
+    fun talkStore(database: OpicDatabase): TalkStore = TalkStore(database)
+
+    /** 지금 도는 원어민 대화(F21.5, ADR 0038). 대화마다 duplex 연결 하나를 새로 만든다. */
+    val runningTalk: RunningTalk
+
+    @SingleIn(AppScope::class)
+    @Provides
+    fun runningTalk(audio: DuplexAudio, keyVault: KeyVault, talkStore: TalkStore, clock: Clock, settings: AppSettings, jobs: AnalysisJobs): RunningTalk = RunningTalk(
+        newSession = { scope ->
+            val link = GeminiTalkLink(apiKey = { keyVault.get(GeminiModels.PROVIDER) }, voice = TALK_VOICE_NAME)
+            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = jobs::enqueueTalk)
+        },
+        // 앱이 죽어 남은 대화도 닫고 정리를 넣는다(F21.9, F25.1).
+        closeOpen = { talkStore.closeOpenTalks().forEach { jobs.enqueueTalk(it) } },
+        audio = audio,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+    )
+
+    /** 대화 화면도 앱 범위 대화를 지켜보고 명령만 넘긴다(ADR 0038). */
+    @Provides
+    fun talkControl(talk: RunningTalk): TalkControl = object : TalkControl {
+        override val state = talk.state
+
+        override suspend fun start(id: String) = talk.start(id)
+
+        override suspend fun command(command: TalkCommand) = talk.command(
+            when (command) {
+                TalkCommand.Pause -> PracticeCommand.Pause
+                TalkCommand.Resume -> PracticeCommand.Resume
+                TalkCommand.Finish -> PracticeCommand.Finish
+            },
+        )
+    }
+
+    /** 오늘의 패턴은 팩의 패턴 목록과 끝낸 대화 수로 고른다(F26.2, F26.3). */
+    @Provides
+    fun talkStartInfo(keyVault: KeyVault, talkStore: TalkStore): TalkStartInfo = object : TalkStartInfo {
+        override suspend fun hasKey() = keyVault.get(GeminiModels.PROVIDER) != null
+
+        override suspend fun todayPatterns() = todayPatterns(talkProfile().patterns, talkStore.finishedTalks())
+    }
+
+    /** 실패한 정리는 대기로 되돌려 정리 화면이 기다림을 보이고, 분석 작업 표에 다시 넣는다(F25.3). */
+    @Provides
+    fun retryTalkWrap(talkStore: TalkStore, jobs: AnalysisJobs): RetryTalkWrap = RetryTalkWrap { id ->
+        talkStore.talk(id)?.let { talkStore.saveTalk(it.copy(wrapStatus = WrapStatus.Pending)) }
+        jobs.enqueueTalk(id)
+    }
+
+    @Provides fun wishesStore(settings: AppSettings): WishesStore = settings
 
     /** 화면은 앱 범위 연습을 지켜보고 명령만 넘긴다(ADR 0038). */
     @Provides fun practiceControl(practice: RunningPractice): PracticeControl = practice
@@ -498,7 +584,7 @@ interface AppGraph {
 
     @SingleIn(AppScope::class)
     @Provides
-    fun analysisJobs(store: OpicStore, queue: WorkQueue, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, recorder: Recorder, clock: Clock, database: OpicDatabase, speakingStore: SpeakingStore): AnalysisJobs = analysisJobs(
+    fun analysisJobs(store: OpicStore, queue: WorkQueue, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, recorder: Recorder, clock: Clock, database: OpicDatabase, speakingStore: SpeakingStore, talkStore: TalkStore): AnalysisJobs = analysisJobs(
         store = store,
         queue = queue,
         client = client,
@@ -507,7 +593,10 @@ interface AppGraph {
         answerRequest = { answer, model -> analysisRequest(answer, model, recorder) },
         gradeRequest = { answers, model -> gradeRequest(answers, model, recorder) },
         clock = clock,
-        cards = cardJob(database, speakingStore, client, keyVault, settings, clock),
+        works = mapOf(
+            JobKind.Cards to cardJob(database, speakingStore, client, keyVault, settings, clock),
+            JobKind.Talk to talkWrapJob(talkStore, client, keyVault, settings, clock),
+        ),
     )
 
     @DependencyGraph.Factory
@@ -534,6 +623,9 @@ private const val DEVICE_TTS = "deviceTts"
 /** 질문 음성 모델과 목소리(#161, ADR 0031). 내장 문항 음성을 만드는 `packs/opic-en/scripts/make_question_voices.py` 와 같아야 한 회차 안에서 목소리가 바뀌지 않는다. */
 internal const val QUESTION_VOICE_MODEL = "gemini-3.8-flash-tts"
 internal const val QUESTION_VOICE_NAME = "Kore"
+
+/** 원어민 목소리(F21.1). ponytail: duplex 모델이 받는 목소리 목록이 문서에 없어 남성 목소리 하나를 골랐다. duplex-trial 에서 확인한다. */
+internal const val TALK_VOICE_NAME = "Puck"
 
 /**
  * 모의고사 출제와 질문 음성에 쓰는 시험 팩 파일. 호스트 JVM 테스트는 Compose 리소스를 못 읽어서 바꿔 넣는다.
@@ -635,7 +727,7 @@ internal fun analysisJobs(
     answerRequest: suspend (Answer, ModelInfo) -> AnalysisRequest,
     gradeRequest: suspend (List<Answer>, ModelInfo) -> GradeRequest,
     clock: Clock = Clock.System,
-    cards: JobWork? = null,
+    works: Map<JobKind, JobWork> = emptyMap(),
 ): AnalysisJobs {
     val gemini = GeminiAnalyzer(client) { keyVault.get(GeminiModels.PROVIDER) }
     return AnalysisJobs(
@@ -648,7 +740,7 @@ internal fun analysisJobs(
         gradeRequest = { answers -> gradeRequest(answers, GeminiModels.choose(settings.selectedModelId()).model) },
         wake = queue::wake,
         clock = clock,
-        cards = cards,
+        works = works,
     )
 }
 
@@ -662,6 +754,13 @@ internal fun cardJob(database: OpicDatabase, speaking: SpeakingStore, client: Ge
     writer = GeminiCardWriter(client, { keyVault.get(GeminiModels.PROVIDER) }, { GeminiModels.choose(settings.selectedModelId()).model }),
     clock = clock,
     timeZone = timeZone,
+)
+
+/** 대화 정리(F25.1). 대화 전문을 설정에서 고른 분석 모델로 보낸다. */
+internal fun talkWrapJob(talks: TalkStore, client: GeminiClient, keyVault: KeyVault, settings: AppSettings, clock: Clock) = TalkWrapJob(
+    store = talks,
+    writer = GeminiTalkWriter(client, { keyVault.get(GeminiModels.PROVIDER) }, { GeminiModels.choose(settings.selectedModelId()).model }),
+    clock = clock,
 )
 
 /**

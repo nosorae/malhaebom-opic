@@ -9,7 +9,6 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import platform.AVFAudio.AVAudioPlayer
 import platform.Foundation.NSData
 import platform.Foundation.create
@@ -22,20 +21,20 @@ import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
  * 말하기 연습의 iOS 조작(F16.10)과 효과음(F16.19). 화면이 꺼져도 연습이 이어지는 것은 백그라운드 오디오 모드(Info.plist)와
  * 연습 동안 열려 있는 말하면서 듣는 오디오 세션 덕분이다. 이어폰 버튼은 원격 명령으로 받아 같은 명령 입구에 넣는다(ADR 0038).
  */
-internal fun watchPractice(practice: RunningPractice) {
+internal fun watchPractice(graph: AppGraph, practice: RunningPractice) {
     val center = MPRemoteCommandCenter.sharedCommandCenter()
     val remotes = mapOf(center.togglePlayPauseCommand to PracticeCommand.Toggle, center.pauseCommand to PracticeCommand.Pause, center.playCommand to PracticeCommand.Resume)
     remotes.forEach { (remote, command) ->
         remote.addTargetWithHandler {
-            MainScope().launch { practice.command(command) }
+            MainScope().launch { graph.liveCommand(command) }
             MPRemoteCommandHandlerStatusSuccess
         }
     }
     // 연습 중일 때만 버튼을 켜고 잠금 화면에 연습 중임을 보인다. 지금 재생 중인 앱이어야 이어폰 버튼이 이 앱으로 온다.
     MainScope().launch {
-        practice.state.map { it != null && !it.finished }.distinctUntilChanged().collect { running ->
-            remotes.keys.forEach { it.enabled = running }
-            MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = if (running) mapOf<Any?, Any?>(MPMediaItemPropertyTitle to getString(Res.string.practice_running_title)) else null
+        graph.liveNotice().map { it?.title }.distinctUntilChanged().collect { title ->
+            remotes.keys.forEach { it.enabled = title != null }
+            MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = title?.let { mapOf<Any?, Any?>(MPMediaItemPropertyTitle to it) }
         }
     }
     MainScope().launch { practice.chimes.collect(::playChime) }

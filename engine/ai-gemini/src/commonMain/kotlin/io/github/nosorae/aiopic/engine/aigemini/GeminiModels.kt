@@ -34,4 +34,7 @@ object GeminiModels : ModelCatalog {
      */
     // ponytail: 하나만 둔다. 설정에서 고르게 하려면 분석 모델 목록처럼 목록과 고르기를 더한다.
     val liveModel: ModelInfo = ModelInfo(PROVIDER, "gemini-3.8-live", "Gemini 3.8 Live", hearsAudio = true, stability = Stability.Stable)
+
+    /** 원어민 대화(F21)의 duplex 모델. 듣는 동안에도 말한다. 고르기 없이 이 하나로 연다(ADR 0051). */
+    val duplexModel: ModelInfo = ModelInfo(PROVIDER, "gemini-live-duplex-1", "Gemini Live Duplex", hearsAudio = true, stability = Stability.Stable)
 }

@@ -27,6 +27,12 @@ public interface DuplexAudio {
     /** 재생 중인 코치 목소리 크기(0~1). 재생할 것이 없으면 0 이다. */
     public val playbackLevel: StateFlow<Float>
 
+    /**
+     * 마이크를 연 뒤 실제로 재생한 샘플 수([PLAYBACK_SAMPLE_RATE] 기준, F21.7). 캐릭터 입 모양이 재생 위치에 맞춘다.
+     * [flush] 로 버린 소리는 세지 않는다. 재생 위치를 모르는 구현(테스트 대역)은 0 이다.
+     */
+    public val playedSamples: Long get() = 0
+
     /** 다른 소리가 끼어들고 끝난 일(F16.14). 끼어듦을 다루지 않는 구현(테스트 대역)은 아무것도 내지 않는다. */
     public val interruptions: Flow<AudioInterruption> get() = emptyFlow()
 
