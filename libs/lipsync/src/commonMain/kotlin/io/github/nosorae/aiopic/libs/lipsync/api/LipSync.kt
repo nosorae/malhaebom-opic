@@ -2,6 +2,7 @@ package io.github.nosorae.aiopic.libs.lipsync.api
 
 import kotlin.math.exp
 import kotlin.math.max
+import kotlin.math.sqrt
 
 /** VRM 1.0 표정 이름과 같은 다섯 입 모양. */
 public enum class Vowel { Aa, Ih, Ou, Ee, Oh }
@@ -48,16 +49,24 @@ public class LipSync(
     private val sampleRate: Int = 24_000,
     /** 이 크기보다 작으면 입을 닫는다. 내려갈 때는 [gateDb] - 6dB 까지 기다려 입이 떨지 않게 한다. */
     private val gateDb: Float = -42f,
-    /** 이 크기에서 입이 가장 크게 열린다. 애니 입은 매 음절 끝까지 벌리면 어색해서 0.85 에서 멈춘다. */
+    /** 이 크기에서 입이 가장 크게 열린다. */
     private val loudDb: Float = -12f,
-    private val maxOpen: Float = 0.85f,
-    /** 모음 비율을 얼마나 뾰족하게 가를지. 작을수록 가장 가까운 모음 하나로 쏠린다. */
-    private val temperature: Float = 0.5f,
+    private val maxOpen: Float = 1f,
+    /**
+     * 모음 비율을 얼마나 뾰족하게 가를지. 작을수록 가장 가까운 모음 하나로 쏠린다.
+     * 0.5 에서는 비율이 다섯 모음에 퍼져 입이 어느 모음도 아닌 반쯤 열린 모양에 머물렀다.
+     */
+    private val temperature: Float = 0.35f,
+    /** 최근 가장 큰 소리보다 이만큼 작아지면 자음이나 음절 사이로 보고 입을 다문다. 이게 없으면 문장 안에서 입이 열린 채 머문다. */
+    private val dipDb: Float = 9f,
 ) {
     private val mfcc = Mfcc(sampleRate)
     private val hop = sampleRate / 100
     private val attack = 0.04f
-    private val release = 0.11f
+    private val release = 0.07f
+
+    /** 음절마다의 큰 소리. 초당 30dB 씩 내려와 다음 음절의 기준이 된다. */
+    private var peakDb = -100f
 
     private var buf = FloatArray(0)
     private var bufStart = 0L
@@ -102,6 +111,7 @@ public class LipSync(
         frames.clear()
         state = FloatArray(5)
         gateOpen = false
+        peakDb = -100f
     }
 
     /**
@@ -138,18 +148,24 @@ public class LipSync(
             quietFrames = 0
         }
 
+        val dt = hop.toFloat() / sampleRate
+        peakDb = max(db, peakDb - 30f * dt)
+        val dip = db < peakDb - dipDb
+
         val target = FloatArray(5)
-        if (gateOpen && db >= gateDb - 6) {
-            val open = ((db - gateDb) / (loudDb - gateDb)).coerceIn(0.15f, 1f) * maxOpen
+        if (gateOpen && !dip && db >= gateDb - 6) {
+            // 제곱근으로 펴서 중간 크기 소리에서도 입이 충분히 열리게 한다. 말소리는 대부분 중간 크기다.
+            val open = sqrt(((db - gateDb) / (loudDb - gateDb)).coerceIn(0.05f, 1f)) * maxOpen
             val w = classify(c)
             for (i in 0..4) target[i] = w[i] * open * JAW[i]
         }
-        val dt = hop.toFloat() / sampleRate
         for (i in 0..4) {
             // 말이 끊기면(게이트 닫힘) 빨리 다문다. 말하는 중에는 천천히 닫아 입이 떨지 않게 한다.
             val tau =
                 if (target[i] > state[i]) {
                     attack
+                } else if (dip) {
+                    CONSONANT_CLOSE
                 } else if (gateOpen) {
                     release
                 } else {
@@ -165,6 +181,9 @@ public class LipSync(
     private companion object {
         /** 아, 오는 크게 열고 이, 우는 덜 연다. 순서는 [Vowel] 과 같다. */
         val JAW = floatArrayOf(1f, 0.55f, 0.5f, 0.75f, 0.85f)
+
+        /** 자음에서 입을 다무는 빠르기. 자음은 60ms 안팎이라 그 안에 절반 넘게 닫혀야 음절이 보인다. */
+        const val CONSONANT_CLOSE = 0.025f
     }
 }
 

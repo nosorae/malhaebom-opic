@@ -89,6 +89,26 @@ class AvatarDirectorTest {
     }
 
     @Test
+    fun `끄덕임은 빨리 숙이고 천천히 돌아와 0점5초 넘게 보인다`() {
+        val d = AvatarDirector(Random(9))
+        d.setState(AvatarState.Speaking)
+        val pitches = mutableListOf<Pair<Double, Float>>()
+        d.run(3.0, { t -> if (t >= 1.0) Mouth(aa = 0.6f) else Mouth.Closed }) { t, p -> pitches += t to p.headPitch }
+        val base =
+            pitches
+                .filter { it.first in 0.5..0.99 }
+                .map { it.second }
+                .average()
+                .toFloat()
+        val deep = pitches.filter { it.first >= 1.0 && it.second > base + 1.5f }
+        val span = deep.last().first - deep.first().first
+        val peakAt = pitches.filter { it.first in 1.0..2.0 }.maxBy { it.second }.first - 1.0
+        println("끄덕임 보이는 시간 ${span}초, 가장 깊은 때 ${peakAt}초")
+        assertTrue(span > 0.5, "$span")
+        assertTrue(peakAt < 0.35, "$peakAt")
+    }
+
+    @Test
     fun `생각 중에는 시선을 비킨다`() {
         val d = AvatarDirector(Random(6))
         d.setState(AvatarState.Thinking)
