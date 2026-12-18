@@ -101,8 +101,8 @@ class AnalysisJobs(
     /** 끝낸 연습의 정리를 넣는다(F16.11, F17.4). 이미 기다리는 중이면 그대로 둔다. */
     suspend fun enqueueCards(practiceId: String) = enqueue(JobKind.Cards, practiceId)
 
-    /** 끝낸 원어민 대화의 정리를 넣는다(F25.1). 이미 기다리는 중이면 그대로 둔다. */
-    suspend fun enqueueTalk(talkId: String) = enqueue(JobKind.Talk, talkId)
+    /** 원어민 대화의 정리를 넣는다(F25.1). 이미 기다리는 중이면 그대로 둔다. 주고받을 때마다 같은 대화로 다시 넣으므로(ADR 0058) 이미 정리한 대화도 다시 돈다. */
+    suspend fun enqueueTalk(talkId: String) = enqueue(JobKind.Talk, talkId, restart = true)
 
     /**
      * 회차가 끝났고 답한 답변이 모두 분석됐으면(Done 또는 평가할 수 없음) 등급 작업을 넣는다(F5.3).

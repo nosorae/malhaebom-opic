@@ -93,6 +93,48 @@ class TalkWrapJobTest {
     }
 
     @Test
+    fun `F25_1 진행 중인 대화도 주고받을 때마다 정리해 교정을 바로 실수 목록에 넣고 정리 끝으로 두지 않는다`() = test {
+        store.saveTalk(TalkState("t1", start, lines = lines))
+        writer.results += AnalysisResult.Success(TalkWrap(emptyList(), listOf(MistakeDraft("I go to the beach", "I went to the beach", "과거형"))))
+
+        jobs.enqueueTalk("t1")
+        jobs.drain()
+
+        val talk = store.talk("t1")!!
+        assertEquals(listOf("I went to the beach"), store.mistakes().first().map { it.better })
+        assertEquals(WrapStatus.Pending to 1, talk.wrapStatus to talk.newMistakes)
+    }
+
+    @Test
+    fun `F25_1 같은 대화를 다시 정리해도 이미 넣은 교정은 다시 쌓지 않고 끝나면 정리 끝으로 둔다`() = test {
+        store.saveTalk(TalkState("t1", start, lines = lines))
+        val draft = MistakeDraft("I go to the beach", "I went to the beach", "과거형")
+        writer.results += AnalysisResult.Success(TalkWrap(emptyList(), listOf(draft)))
+        writer.results += AnalysisResult.Success(TalkWrap(emptyList(), listOf(draft)))
+        jobs.enqueueTalk("t1")
+        jobs.drain()
+
+        finished()
+        jobs.enqueueTalk("t1")
+        jobs.drain()
+
+        assertEquals(2, writer.calls)
+        assertEquals(1, store.mistakes().first().size)
+        assertEquals(WrapStatus.Done, store.talk("t1")!!.wrapStatus)
+    }
+
+    @Test
+    fun `F25_1 정리에는 최근 말만 보낸다`() = test {
+        val long = (1..30).map { TalkLine(it % 2 == 0, "line $it", it.toLong()) }
+        store.saveTalk(TalkState("t1", start, lines = long))
+
+        jobs.enqueueTalk("t1")
+        jobs.drain()
+
+        assertEquals(long.takeLast(WRAP_WINDOW), writer.sent.single())
+    }
+
+    @Test
     fun `F25_2 대화 전문에 없는 틀린 문장과 이미 있는 사실은 저장하지 않는다`() = test {
         store.addFact(Fact("Has a sister", start, "t0"))
         finished()
@@ -196,10 +238,12 @@ class TalkWrapJobTest {
 private class FakeTalkWriter : TalkWriter {
     val results = ArrayDeque<AnalysisResult<TalkWrap>>()
     var calls = 0
+    val sent = mutableListOf<List<TalkLine>>()
     var onWrite: suspend () -> Unit = {}
 
     override suspend fun write(lines: List<TalkLine>, facts: List<String>, mistakes: List<Mistake>): AnalysisResult<TalkWrap> {
         calls++
+        sent += lines
         onWrite()
         return results.removeFirstOrNull() ?: AnalysisResult.Success(TalkWrap(emptyList(), emptyList()))
     }

@@ -27,9 +27,6 @@ sealed class AppRoute {
     /** 내 원어민(S26, F22). 설정 탭 맨 위 줄이 연다(F24.2). */
     @Serializable data object Partner : AppRoute()
 
-    /** 대화 정리(S24, F25.3). 대화가 끝나면 대화 탭 위에 열린다. */
-    @Serializable data class TalkSummary(val talkId: String) : AppRoute()
-
     /** 모의고사 탭(S3). 이어 보기, 시작, 다시 보기. 탭에서는 빠졌고 경로만 남는다(ADR 0052). */
     @Serializable data object ExamTab : AppRoute()
 
@@ -106,7 +103,7 @@ sealed class AppRoute {
     private val chrome: Chrome
         get() = when (this) {
             TalkTab, MistakesTab, ExamTab, PracticeTab, ExpressionsTab, History, Settings -> Chrome.TopLevel
-            Partner, is TalkSummary, is ReportDetail, is AnswerReport, is CoachScript, is KeyEntry, FreeTierNotice, Survey, FlagExport, AppInfo, is Expression, Review, is SpeakingSummary -> Chrome.Sub
+            Partner, is ReportDetail, is AnswerReport, is CoachScript, is KeyEntry, FreeTierNotice, Survey, FlagExport, AppInfo, is Expression, Review, is SpeakingSummary -> Chrome.Sub
             is Exam, is Practice, is Coach, Speaking -> Chrome.FullScreen
             StartKeyEntry, StartConsent -> Chrome.Start
         }
@@ -116,7 +113,6 @@ sealed class AppRoute {
             TalkTab -> "대화"
             MistakesTab -> "실수"
             Partner -> "내 원어민"
-            is TalkSummary -> "대화 정리"
             ExamTab -> "모의고사"
             PracticeTab -> "연습"
             ExpressionsTab, is Expression -> "표현"

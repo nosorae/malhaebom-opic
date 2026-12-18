@@ -40,7 +40,6 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryRoute
 import io.github.nosorae.aiopic.ui.featuretalk.MistakesRoute
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerRoute
 import io.github.nosorae.aiopic.ui.featuretalk.TalkRoute
-import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryRoute
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -108,14 +107,6 @@ internal fun RouteContent(
             viewModel = viewModel { graph.talkViewModel },
             avatar = { TalkCharacter(graph.runningTalk, it) },
             onOpenKeySettings = { onOpen(AppRoute.KeyEntry(KeyProvider.Gemini.id)) },
-            // 정리 화면은 대화 탭 위에 쌓는다. 뒤로가기나 "다 봤어요" 로 대화 탭에 돌아온다(F25.3).
-            onFinish = { onOpen(AppRoute.TalkSummary(it)) },
-            modifier = modifier,
-        )
-
-        is AppRoute.TalkSummary -> TalkSummaryRoute(
-            viewModel = viewModel(key = route.toString()) { graph.talkSummaryViewModelFactory.create(route.talkId) },
-            onDone = onBack,
             modifier = modifier,
         )
 

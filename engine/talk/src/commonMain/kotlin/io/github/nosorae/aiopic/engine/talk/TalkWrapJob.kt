@@ -22,36 +22,45 @@ interface TalkWriter {
     suspend fun write(lines: List<TalkLine>, facts: List<String>, mistakes: List<Mistake>): AnalysisResult<TalkWrap>
 }
 
+/** 정리 한 번에 보내는 최근 말 줄 수. 대화가 길어져도 보내는 글이 늘지 않는다. */
+const val WRAP_WINDOW = 12
+
 /**
- * 대화 정리(F25.1, F25.2). 분석 작업 표가 [run] 을 부르고 다시 보내기와 작업 줄을 맡는다. 새 사실과 새 실수를 더하고
- * 이미 있는 실수의 상태를 규칙(F23.2)대로 고쳐 정리 끝 대화와 한 트랜잭션으로 쓴다.
+ * 대화 정리(F25.1, F25.2, ADR 0058). 분석 작업 표가 [run] 을 부르고 다시 보내기와 작업 줄을 맡는다. 원어민과 주고받을 때마다,
+ * 그리고 대화가 끝날 때 최근 말 [WRAP_WINDOW] 줄을 보낸다. 새 사실과 새 실수를 더하고 이미 있는 실수의 상태를 규칙(F23.2)대로 고쳐
+ * 대화와 한 트랜잭션으로 쓴다. 같은 말을 다시 보내도 이미 있는 사실과 실수는 걸러져 쌓이지 않는다.
+ * 진행 중인 대화는 정리 끝으로 두지 않는다. 끝날 때 한 번 더 정리한다.
  */
 class TalkWrapJob(private val store: TalkStore, private val writer: TalkWriter, private val clock: Clock) : JobWork {
     override val backoff = listOf(30.seconds, 2.minutes, 10.minutes)
 
     override suspend fun run(targetId: String): AnalysisError? {
-        val talk = store.talk(targetId)?.takeIf { it.finished && it.wrapStatus != WrapStatus.Done } ?: return null
-        store.saveTalk(talk.copy(wrapStatus = WrapStatus.Running))
+        val found = store.talk(targetId)?.takeIf { !it.finished || it.wrapStatus != WrapStatus.Done } ?: return null
+        // 진행 중인 대화는 줄을 저장하는 세션과 같은 줄을 쓰므로 상태를 건드리지 않는다
+        val talk = if (found.finished) found.copy(wrapStatus = WrapStatus.Running).also { store.saveTalk(it) } else found
+        val recent = talk.lines.takeLast(WRAP_WINDOW)
         val facts = store.facts().first()
         val known = store.mistakes().first()
         // 내가 한 말이 없는 대화는 보낼 것이 없다. 지시에 넣은 NEW 실수만 연습 중으로 옮긴다.
-        val wrap = if (talk.lines.none { it.fromUser }) {
+        val wrap = if (recent.none { it.fromUser }) {
             TalkWrap(emptyList(), emptyList())
         } else {
-            when (val result = writer.write(talk.lines, facts.map { it.text }, known)) {
+            when (val result = writer.write(recent, facts.map { it.text }, known)) {
                 is AnalysisResult.Success -> result.value
-                is AnalysisResult.Failed -> return result.error.also { store.saveTalk(talk.copy(wrapStatus = WrapStatus.Pending)) }
-                is AnalysisResult.Unscorable -> return AnalysisError.Rejected.also { store.saveTalk(talk.copy(wrapStatus = WrapStatus.Pending)) }
+                is AnalysisResult.Failed -> return result.error.also { if (talk.finished) store.saveTalk(talk.copy(wrapStatus = WrapStatus.Pending)) }
+                is AnalysisResult.Unscorable -> return AnalysisError.Rejected.also { if (talk.finished) store.saveTalk(talk.copy(wrapStatus = WrapStatus.Pending)) }
             }
         }
         val now = clock.now()
         val newFacts = newFacts(wrap.facts, facts.map { it.text }).map { Fact(it, now, targetId) }
         // 신고한 교정은 다시 만들지 않는다(F23.5). 모델에는 보내지 않지만 같은 짝을 거르는 데는 넣는다.
-        val newMistakes = checkMistakes(wrap.mistakes, talk.lines, store.allMistakes()).map { Mistake(it.said, it.better, it.note, now, targetId) }
+        val newMistakes = checkMistakes(wrap.mistakes, recent, store.allMistakes()).map { Mistake(it.said, it.better, it.note, now, targetId) }
         val changed = known.mapNotNull { mistake ->
             mistake.afterTalk(targetId, targeted = mistake.id in talk.targetMistakeIds, correct = mistake.id in wrap.correctIds, wrong = mistake.id in wrap.wrongIds).takeIf { it != mistake }
         }
-        store.wrapped(talk.copy(wrapStatus = WrapStatus.Done, newMistakes = newMistakes.size, newFacts = newFacts.size), newFacts, newMistakes + changed)
+        // 진행 중이면 그사이 세션이 더한 줄을 지우지 않게 지금 대화를 다시 읽어 쓴다
+        val latest = if (talk.finished) talk.copy(wrapStatus = WrapStatus.Done) else store.talk(targetId) ?: talk
+        store.wrapped(latest.copy(newMistakes = latest.newMistakes + newMistakes.size, newFacts = latest.newFacts + newFacts.size), newFacts, newMistakes + changed)
         return null
     }
 
