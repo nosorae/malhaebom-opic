@@ -88,7 +88,7 @@ class TalkViewModelTest {
         viewModel.onIntent(TalkIntent.Leave)
         viewModel.onIntent(TalkIntent.Enter)
 
-        assertEquals(false to false, declined.askConsent to declined.needsMic)
+        assertEquals(Triple(false, false, TalkNotice.ConsentNeeded), Triple(declined.askConsent, declined.needsMic, declined.notice))
         assertTrue(viewModel.uiState.value.askConsent && !consent.given && control.started.isEmpty())
     }
 
@@ -150,7 +150,21 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `권한을 묻는 사이 나가면 대화를 열지 않는다`() = runTest(dispatcher) {
+    fun `권한을 묻는 사이 나가 결과가 오지 않아도 다시 들어오면 또 묻는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Enter)
+        viewModel.onIntent(TalkIntent.Leave)
+        val left = viewModel.uiState.value
+        viewModel.onIntent(TalkIntent.Enter)
+
+        assertEquals(false to false, left.starting to left.needsMic)
+        assertTrue(viewModel.uiState.value.needsMic)
+    }
+
+    @Test
+    fun `권한 결과가 나간 뒤에 오면 대화를 열지 않는다`() = runTest(dispatcher) {
         val viewModel = viewModel()
         advanceUntilIdle()
 
@@ -160,6 +174,36 @@ class TalkViewModelTest {
         advanceUntilIdle()
 
         assertTrue(control.started.isEmpty() && !viewModel.uiState.value.starting)
+    }
+
+    @Test
+    fun `나갔다 곧바로 들어오면(화면 재생성) 대화를 끝내지 않는다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Leave)
+        viewModel.onIntent(TalkIntent.Enter)
+        advanceUntilIdle()
+
+        assertTrue(control.sent.isEmpty() && control.started.isEmpty())
+    }
+
+    @Test
+    fun `끝나는 사이 다시 들어오면 끝난 뒤 새 대화를 연다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Leave)
+        advanceUntilIdle()
+        viewModel.onIntent(TalkIntent.Enter)
+        val whileRunning = viewModel.uiState.value.needsMic
+        control.state.value = ended
+        advanceUntilIdle()
+
+        assertEquals(false to true, whileRunning to viewModel.uiState.value.needsMic)
+        assertNull(viewModel.uiState.value.navigation)
     }
 
     @Test

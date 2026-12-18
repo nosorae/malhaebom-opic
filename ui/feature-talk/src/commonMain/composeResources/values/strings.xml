@@ -3,6 +3,8 @@
     <string name="talk_consent_title">실시간 음성 전송 동의</string>
     <string name="talk_consent_agree">동의하고 대화하기</string>
     <string name="talk_consent_later">나중에</string>
+    <string name="talk_consent_needed">Gemini 로 음성을 보내는 데 동의해야 원어민과 대화할 수 있어요.</string>
+    <string name="talk_consent_agree_again">동의하고 대화하기</string>
     <string name="talk_consent">대화하는 동안 내 목소리와 원어민이 기억하는 내 정보가 Gemini 로 실시간 전송돼요.</string>
     <string name="talk_no_key">대화하려면 먼저 Gemini 키를 넣어 주세요.</string>
     <string name="talk_key">키 넣기</string>

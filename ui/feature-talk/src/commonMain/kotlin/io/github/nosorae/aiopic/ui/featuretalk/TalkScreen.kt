@@ -107,7 +107,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
             TopRow(talk, state.chatOnly) { onIntent(TalkIntent.ToggleChatOnly) }
             Bubbles(talk?.lines.orEmpty(), Modifier.weight(1f))
-            Blocked(state, onOpenKeySettings, onOpenSettings)
+            Blocked(state, onIntent, onOpenKeySettings, onOpenSettings)
         }
     }
     if (state.askConsent) {
@@ -179,7 +179,7 @@ private fun Bubble(line: TalkLine) {
 
 /** 대화를 열 수 없는 이유와 풀 방법. 막힌 것이 없으면 아무것도 그리지 않는다(F21.10, F21.12). */
 @Composable
-private fun Blocked(state: TalkUiState, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit) {
+private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit) {
     val start = state.start
     val noKey = start != null && !start.hasKey
     if (state.notice == null && !noKey && !state.micDenied) {
@@ -192,8 +192,10 @@ private fun Blocked(state: TalkUiState, onOpenKeySettings: () -> Unit, onOpenSet
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = MontageSpacing.spacing20, vertical = MontageSpacing.spacing16),
         verticalArrangement = Arrangement.spacedBy(MontageSpacing.spacing8),
     ) {
-        state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = colors.foregroundNegativePrimary) }
+        state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = if (it == TalkNotice.ConsentNeeded) colors.foregroundNeutralSecondary else colors.foregroundNegativePrimary) }
         when {
+            state.notice == TalkNotice.ConsentNeeded -> MontageButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.Enter) }, variant = MontageButtonVariant.Outlined, type = MontageButtonType.Assistive, modifier = Modifier.fillMaxWidth())
+
             noKey -> {
                 Text(stringResource(Res.string.talk_no_key), style = typography.body2.regular, color = colors.foregroundNeutralSecondary)
                 MontageButton(text = stringResource(Res.string.talk_key), onClick = onOpenKeySettings, variant = MontageButtonVariant.Outlined, type = MontageButtonType.Assistive, modifier = Modifier.fillMaxWidth())
@@ -229,6 +231,7 @@ private val TalkNotice.text
     get() = when (this) {
         TalkNotice.Quota -> Res.string.talk_quota
         TalkNotice.Failed -> Res.string.talk_failed
+        TalkNotice.ConsentNeeded -> Res.string.talk_consent_needed
     }
 
 /** 미리보기와 스크린샷 테스트가 함께 쓰는 고정 상태. */
@@ -247,6 +250,7 @@ internal object TalkSamples {
     )
     val ready = TalkUiState(start = TalkStart(hasKey = true, consented = true, today = today))
     val micDenied = ready.copy(micDenied = true)
+    val consentDeclined = ready.copy(notice = TalkNotice.ConsentNeeded)
     val noKey = ready.copy(start = TalkStart(hasKey = false, consented = true, today = today))
     val quota = ready.copy(notice = TalkNotice.Quota)
     val running = ready.copy(talk = talk)

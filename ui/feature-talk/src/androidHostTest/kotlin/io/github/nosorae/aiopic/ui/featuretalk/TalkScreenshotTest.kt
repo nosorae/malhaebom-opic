@@ -28,6 +28,9 @@ class TalkScreenshotTest {
     /** 마이크를 거절하면 설정 열기를 보인다(F21.10). */
     @Test fun readyMicDenied() = shot { talk(TalkSamples.micDenied) }
 
+    /** 동의 대화상자를 닫으면 다시 동의할 버튼을 보인다(F21.10). */
+    @Test fun readyConsentDeclined() = shot { talk(TalkSamples.consentDeclined) }
+
     /** 키가 없으면 키 넣기를 보인다(F21.10). */
     @Test fun readyNoKey() = shot { talk(TalkSamples.noKey) }
 

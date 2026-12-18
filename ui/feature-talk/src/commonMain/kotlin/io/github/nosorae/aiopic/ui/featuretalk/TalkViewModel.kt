@@ -5,11 +5,14 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import io.github.nosorae.aiopic.engine.talk.TalkEnd
 import io.github.nosorae.aiopic.engine.talk.TalkState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * 대화 탭(S23). [talk] 는 지금 도는 대화이고 없으면 빈 채팅이다. [start] 는 읽기 전에 null 이다.
@@ -30,8 +33,8 @@ data class TalkUiState(
     val canStart: Boolean get() = start?.hasKey == true && !starting
 }
 
-/** 시작 화면 아래에 남기는 안내. 연결을 열지 못한 이유다(F21.12). */
-enum class TalkNotice { Quota, Failed }
+/** 채팅 아래에 남기는 안내. 연결을 열지 못한 이유다(F21.12). [ConsentNeeded] 는 동의 대화상자를 닫았을 때다. */
+enum class TalkNotice { Quota, Failed, ConsentNeeded }
 
 sealed interface TalkDestination {
     /** 대화가 끝나 그 대화의 정리 화면으로 간다(F25.3). */
@@ -84,8 +87,11 @@ class TalkViewModel(
     /** 이 화면이 대화를 열라고 넘겼고 아직 열리지 않았다. */
     private var opening = false
 
-    /** 탭을 나가서 끝낸 대화다. 끝나도 정리 화면으로 끌고 가지 않는다. */
-    private var leaving = false
+    /** 탭을 나가서 끝낸 대화의 id. 이 대화는 끝나도 정리 화면으로 끌고 가지 않는다. */
+    private var finishing: String? = null
+
+    /** 나간 뒤 [LEAVE_GRACE] 가 지나면 대화를 끝낸다. 화면 재생성(다크 모드, 회전)처럼 곧바로 다시 들어오면 취소된다. */
+    private var leaveJob: Job? = null
 
     init {
         reload()
@@ -97,7 +103,7 @@ class TalkViewModel(
                 if (running != null && opening) {
                     opening = false
                     // 여는 사이에 탭을 나갔으면 열리자마자 끝낸다
-                    if (!entered) finishOnLeave()
+                    if (!entered) finishOnLeave(running.id)
                 }
                 // 이 화면에서 지켜보던 대화가 끝날 때만 움직인다. 앞서 끝난 대화로 탭을 열면 시작 화면 그대로다.
                 if (wasRunning && talk != null && talk.finished) ended(talk)
@@ -109,6 +115,7 @@ class TalkViewModel(
         when (intent) {
             TalkIntent.Enter, TalkIntent.Start -> {
                 entered = true
+                leaveJob?.cancel()
                 pendingStart = true
                 _uiState.update { it.copy(micDenied = false) }
                 tryStart()
@@ -117,9 +124,13 @@ class TalkViewModel(
             TalkIntent.Leave -> {
                 entered = false
                 pendingStart = false
-                val talk = _uiState.value.talk
-                _uiState.update { it.copy(askConsent = false, needsMic = false) }
-                if (talk != null) finishOnLeave()
+                // 권한 창이 닫히며 결과가 오지 않을 수 있다. 여는 중이 아니면 시작 중 표시를 거둔다.
+                _uiState.update { it.copy(askConsent = false, needsMic = false, starting = if (opening) it.starting else false) }
+                leaveJob?.cancel()
+                leaveJob = viewModelScope.launch {
+                    delay(LEAVE_GRACE)
+                    _uiState.value.talk?.let { finishOnLeave(it.id) }
+                }
             }
 
             TalkIntent.ConsentAccepted -> viewModelScope.launch {
@@ -127,7 +138,7 @@ class TalkViewModel(
                 _uiState.update { it.copy(askConsent = false, start = it.start?.copy(consented = true), starting = true, needsMic = true, notice = null) }
             }
 
-            TalkIntent.ConsentDeclined -> _uiState.update { it.copy(askConsent = false) }
+            TalkIntent.ConsentDeclined -> _uiState.update { it.copy(askConsent = false, notice = TalkNotice.ConsentNeeded) }
 
             TalkIntent.MicGranted -> {
                 _uiState.update { it.copy(needsMic = false) }
@@ -154,9 +165,11 @@ class TalkViewModel(
      * 오늘의 패턴과 진행은 다시 읽는다(F26.2).
      */
     private fun ended(talk: TalkState) {
-        if (leaving) {
-            leaving = false
+        if (talk.id == finishing) {
+            finishing = null
             _uiState.update { it.copy(starting = false) }
+            // 끝나는 사이에 다시 들어왔으면 끝난 뒤 새로 연다
+            if (entered) pendingStart = true
             reload()
             return
         }
@@ -179,8 +192,8 @@ class TalkViewModel(
         }
     }
 
-    private fun finishOnLeave() {
-        leaving = true
+    private fun finishOnLeave(id: String) {
+        finishing = id
         viewModelScope.launch { controlTalkUseCase(TalkCommand.Finish) }
     }
 
@@ -188,9 +201,14 @@ class TalkViewModel(
     private fun tryStart() {
         val state = _uiState.value
         val start = state.start ?: return
-        if (!pendingStart) return
+        // 대화가 아직 돌거나 여는 중이면 요청을 남겨 두고, 끝난 뒤 다시 본다
+        if (!pendingStart || state.talk != null || state.starting) return
         pendingStart = false
-        if (!start.hasKey || state.talk != null || state.starting) return
-        _uiState.update { if (start.consented) it.copy(starting = true, needsMic = true, notice = null) else it.copy(askConsent = true) }
+        if (!start.hasKey) return
+        _uiState.update { if (start.consented) it.copy(starting = true, needsMic = true, notice = null) else it.copy(askConsent = true, notice = null) }
+    }
+
+    private companion object {
+        val LEAVE_GRACE = 1.seconds
     }
 }
