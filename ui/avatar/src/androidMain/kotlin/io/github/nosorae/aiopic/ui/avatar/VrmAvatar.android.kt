@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -47,10 +48,12 @@ actual fun VrmAvatar(
     val currentPlayed by rememberUpdatedState(played)
     // 대화가 바뀌면 앱이 새 driver 를 넘긴다. 프레임 고리는 다시 돌지 않으므로 늘 최신 것을 읽는다.
     val currentDriver by rememberUpdatedState(driver)
+    val mine = remember { arrayOfNulls<TextureView>(1) }
     AndroidView(
-        factory = { TextureView(it).also { view -> current.attach(view, background.toArgb()) } },
+        factory = { TextureView(it).also { view -> current.attach(view) }.also { view -> mine[0] = view } },
         modifier = modifier,
-        onRelease = { current.detach() },
+        update = { current.setBackground(background.toArgb()) },
+        onRelease = { current.detach(it) },
     )
     // Compose 프레임 시계는 화면이 보이지 않으면 멈추므로 뒤로 간 앱은 그리지 않는다.
     LaunchedEffect(current) {
@@ -60,7 +63,7 @@ actual fun VrmAvatar(
                 // 앱이 뒤로 갔다 오면 간격이 몇 분이 된다. 깜빡임과 시선 타이머가 한꺼번에 터지지 않게 자른다.
                 val dt = if (last == 0L) FRAME else minOf(now - last, MAX_STEP)
                 last = now
-                current.render(now, currentDriver.frame(dt.nanoseconds, currentPlayed()))
+                current.render(mine[0], now, currentDriver.frame(dt.nanoseconds, currentPlayed()))
             }
         }
     }

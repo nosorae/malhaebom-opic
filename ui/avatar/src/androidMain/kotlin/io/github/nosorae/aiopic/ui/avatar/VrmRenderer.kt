@@ -42,6 +42,7 @@ internal class VrmRenderer(model: ByteArray) {
     private val view = engine.createView()
     private val camera = engine.createCamera(EntityManager.get().create())
     private var ui: UiHelper? = null
+    private var attached: TextureView? = null
     private var swapChain: SwapChain? = null
     private val materials = UbershaderProvider(engine)
     private val loader = AssetLoader(engine, materials, EntityManager.get())
@@ -116,16 +117,19 @@ internal class VrmRenderer(model: ByteArray) {
         }
     }
 
-    /** [surface] 에 그린다. 탭에 돌아올 때마다 새 화면이 붙는다. [background] 는 Compose 배경(sRGB)이다. */
-    fun attach(
-        surface: TextureView,
-        background: Int,
-    ) {
+    /** [background] 는 Compose 배경(sRGB)이다. 다크 모드가 바뀌면 다시 부른다. */
+    fun setBackground(background: Int) {
         renderer.clearOptions = renderer.clearOptions.apply {
             clear = true
             // Filament 는 선형 색으로 칠한다. Compose 배경과 같아 보이게 바꿔 넣는다.
             clearColor = doubleArrayOf(linear(Color.red(background)), linear(Color.green(background)), linear(Color.blue(background)), 1.0)
         }
+    }
+
+    /** [surface] 에 그린다. 탭에 돌아올 때마다 새 화면이 붙는다. */
+    fun attach(surface: TextureView) {
+        // 옛 화면이 아직 붙어 있으면 먼저 뗀다. 그대로 두면 옛 화면이 사라질 때 새 swap chain 을 지운다.
+        ui?.detach()
         val helper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
         helper.renderCallback =
             object : UiHelper.RendererCallback {
@@ -152,17 +156,24 @@ internal class VrmRenderer(model: ByteArray) {
             }
         helper.attachTo(surface)
         ui = helper
+        attached = surface
     }
 
-    fun detach() {
+    /** 탭 전환 애니메이션 동안에는 새 화면이 먼저 붙고 옛 화면이 나중에 떨어진다. 지금 붙은 화면일 때만 뗀다. */
+    fun detach(surface: TextureView) {
+        if (surface !== attached) return
         ui?.detach()
         ui = null
+        attached = null
     }
 
+    /** [surface] 가 지금 붙은 화면일 때만 그린다. 탭 전환 동안 옛 화면의 프레임 고리가 자세를 덮어쓰지 않게 한다. */
     fun render(
+        surface: TextureView?,
         frameTimeNanos: Long,
         pose: AvatarPose,
     ) {
+        if (surface == null || surface !== attached) return
         apply(pose)
         val chain = swapChain ?: return
         if (renderer.beginFrame(chain, frameTimeNanos)) {
