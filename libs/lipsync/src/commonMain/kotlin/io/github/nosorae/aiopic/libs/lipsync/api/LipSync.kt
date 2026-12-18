@@ -133,12 +133,24 @@ public class LipSync(
     }
 
     internal fun classify(c: FloatArray): FloatArray {
-        for (k in c.indices) c[k] -= mean[k]
-        val d = FloatArray(5) { v -> profile.templates.getValue(Vowel.entries[v]).minOf { distance(c, it) } }
+        val x = FloatArray(c.size) { c[it] - mean[it] }
+        val d = FloatArray(5) { v -> profile.templates.getValue(Vowel.entries[v]).minOf { distance(x, it) } }
         val min = d.min()
         val e = FloatArray(5) { exp(-(d[it] - min) / (temperature * max(min, 1f))) }
         val s = e.sum()
         return FloatArray(5) { e[it] / s }
+    }
+
+    /**
+     * 지금 목소리의 평균을 따라간다. 한 모음을 길게 끌면 평균이 그 모음 쪽으로 끌리지만, 끈 모음으로 무너지지는 않는다(RecordedVowelsTest).
+     * 기준값 평균에서 멀어지지 않게 묶어 보면 처음 듣는 목소리 정확도가 90% 에서 80% 로 떨어져 묶지 않았다.
+     */
+    private fun adapt(
+        c: FloatArray,
+        dt: Float,
+    ) {
+        val a = 1 - exp(-dt / ADAPT)
+        for (k in c.indices) mean[k] += (c[k] - mean[k]) * a
     }
 
     private fun shape(
@@ -162,8 +174,8 @@ public class LipSync(
         if (gateOpen && !dip && db >= gateDb - 6) {
             // 제곱근으로 펴서 중간 크기 소리에서도 입이 충분히 열리게 한다. 말소리는 대부분 중간 크기다.
             val open = sqrt(((db - gateDb) / (loudDb - gateDb)).coerceIn(0.05f, 1f)) * maxOpen
-            val a = 1 - exp(-dt / ADAPT)
-            for (k in c.indices) mean[k] += (c[k] - mean[k]) * a
+            // 숨소리, 말끝 잔향은 평균에 넣지 않는다
+            if (db >= gateDb) adapt(c, dt)
             val w = classify(c)
             for (i in 0..4) target[i] = w[i] * open * JAW[i]
         }
@@ -223,6 +235,7 @@ public fun calibrate(
                 FloatArray(m.coefficients) { acc[it] / max(n, 1) }
             }
         }
+    require(t.isNotEmpty()) { "녹음이 없다" }
     val speakers = t.values.first().size
     require(t.values.all { it.size == speakers }) { "모음마다 같은 화자 수의 녹음이 있어야 한다" }
     val means = List(speakers) { i -> FloatArray(m.coefficients) { k -> t.values.map { it[i][k] }.average().toFloat() } }

@@ -4,7 +4,7 @@
 쓰는 법: python3 scripts/lipsync/make_vowel_clips.py
 - 목소리마다 다섯 모음(aa ih ou ee oh)을 짧게 읽힌다. VRM 이름과 영어 소리는 아, 이, 우, 에, 오 순이다
 - 가장 큰 200ms 를 잘라 24kHz 16bit 모노 WAV 로 libs/lipsync/src/androidHostTest/fixtures/vowels/ 에 쓴다
-- 그다음 `UPDATE_VOWELS=1 ./gradlew :libs:lipsync:testAndroidHostTest` 가 이 녹음으로 calibrate() 를 돌려 RecordedVowels.kt 를 다시 쓴다
+- 그다음 `UPDATE_VOWELS=1 ./gradlew :libs:lipsync:testAndroidHostTest` 가 이 녹음으로 calibrate() 를 돌려 EnglishVowels.kt 를 다시 쓴다. 다시 쓴 뒤 한 번 더 돌려야 새 값으로 컴파일돼 통과한다
 - macOS 에서만 돈다(say, afconvert)
 """
 

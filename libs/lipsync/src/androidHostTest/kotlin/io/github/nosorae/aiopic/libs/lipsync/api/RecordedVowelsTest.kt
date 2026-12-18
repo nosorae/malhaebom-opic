@@ -10,6 +10,7 @@ import kotlin.test.assertTrue
 /**
  * `say` 영어 음성으로 만든 모음 녹음(scripts/lipsync/make_vowel_clips.py)으로 [EnglishVowels] 를 검사한다.
  * `UPDATE_VOWELS=1` 로 돌리면 기준값 목소리의 녹음으로 calibrate 를 돌려 EnglishVowels.kt 를 다시 쓴다.
+ * 다시 쓴 첫 실행은 옛 값과 견줘 실패하고, 한 번 더 돌리면 통과한다. 경로는 Gradle 이 모듈 폴더에서 돌린다고 본다.
  */
 class RecordedVowelsTest {
     private val dir = File("src/androidHostTest/fixtures/vowels")
@@ -66,6 +67,24 @@ class RecordedVowelsTest {
         val a = accuracy(HELD_OUT)
         println("새 목소리 정확도 $a")
         assertTrue(a >= 0.9, "$a")
+    }
+
+    /** 아를 2초 끌어 목소리 평균이 아 쪽으로 끌린 뒤에도, 다음 모음을 아로 듣지 않는다. 이웃 모음(에와 이)끼리 헷갈리는 것은 앞 테스트가 본다. */
+    @Test
+    fun `한 모음을 길게 끈 뒤에도 다음 모음이 그 모음으로 무너지지 않는다`() {
+        for (voice in HELD_OUT) {
+            val clips = clips(listOf(voice)).associate { it.second to it.third }
+            val aa = clips.getValue(Vowel.Aa)
+            for (next in listOf(Vowel.Ih, Vowel.Ou, Vowel.Ee)) {
+                val lip = LipSync(EnglishVowels)
+                repeat(10) { lip.push(aa) }
+                val s = clips.getValue(next)
+                lip.push(s)
+                val m = lip.mouthAt(10L * aa.size + s.size / 2 + 1200)
+                val got = Vowel.entries.maxBy { m[it] / LipSync.JAW[it.ordinal] }
+                assertTrue(got != Vowel.Aa, "$voice: 아를 끈 뒤 $next 를 아로 들었다")
+            }
+        }
     }
 
     @Test
