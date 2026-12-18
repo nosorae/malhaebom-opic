@@ -18,8 +18,9 @@ class LicenseFileTest {
         val blocks = licenseBlocks(bundled)
 
         assertEquals(LicenseBlock.Heading("제3자 라이선스"), blocks.first())
-        val mit = blocks.filterIsInstance<LicenseBlock.Verbatim>().first()
-        assertTrue(mit.text.startsWith("MIT License\n\nCopyright (c) 2025 Wanted Lab, Inc."), mit.text)
+        val verbatims = blocks.filterIsInstance<LicenseBlock.Verbatim>()
+        assertTrue(verbatims.first().text.startsWith("SEED Design\nCopyright 2025"), verbatims.first().text)
+        assertTrue(verbatims.any { it.text.startsWith("MIT License\n\nCopyright (c) 2025 Wanted Lab, Inc.") })
         assertTrue(blocks.none { "```" in it.text })
     }
 }
