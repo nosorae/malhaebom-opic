@@ -20,7 +20,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.Stability
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonSize
 import io.github.nosorae.aiopic.ui.design.BomButtonType
@@ -32,6 +31,7 @@ import io.github.nosorae.aiopic.ui.design.BomScreen
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.icon_normal_external_link
 import io.github.nosorae.aiopic.ui.featurelive.TargetGradeChips
 import io.github.nosorae.aiopic.ui.featureonboarding.key.KeyProvider

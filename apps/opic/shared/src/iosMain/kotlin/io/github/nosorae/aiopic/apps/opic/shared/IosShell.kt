@@ -19,8 +19,8 @@ import io.github.nosorae.aiopic.libs.recorder.api.IosRecorder
 import io.github.nosorae.aiopic.libs.tts.IosTts
 import io.github.nosorae.aiopic.libs.workqueue.api.IosWorkQueue
 import io.github.nosorae.aiopic.packs.opicen.OpicEn
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow

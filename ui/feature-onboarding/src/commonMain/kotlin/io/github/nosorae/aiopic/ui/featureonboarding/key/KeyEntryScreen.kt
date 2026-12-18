@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonSize
 import io.github.nosorae.aiopic.ui.design.BomButtonVariant
@@ -52,6 +51,7 @@ import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTextField
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.BomTopBar
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.icon_normal_circle_close_fill
 import io.github.nosorae.aiopic.ui.design.icon_normal_external_link
 import io.github.nosorae.aiopic.ui.featureonboarding.DomainError

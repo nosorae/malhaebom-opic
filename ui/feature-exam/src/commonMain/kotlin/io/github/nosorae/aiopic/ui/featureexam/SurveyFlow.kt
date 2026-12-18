@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.IntOffset
 import io.github.nosorae.aiopic.engine.question.model.SurveyQuestion
 import io.github.nosorae.aiopic.engine.question.model.TopicGroup
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonType
 import io.github.nosorae.aiopic.ui.design.BomCheckMark
@@ -37,6 +36,7 @@ import io.github.nosorae.aiopic.ui.design.BomMotion
 import io.github.nosorae.aiopic.ui.design.BomProgressBar
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /**

@@ -44,8 +44,8 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.nosorae.aiopic.libs.haptics.api.androidHaptics
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.Res
 import io.github.nosorae.aiopic.ui.design.icon_normal_ai_review
 import io.github.nosorae.aiopic.ui.design.icon_normal_calendar

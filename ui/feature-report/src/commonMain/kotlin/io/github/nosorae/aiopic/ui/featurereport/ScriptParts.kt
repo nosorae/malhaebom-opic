@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.nosorae.aiopic.engine.answer.model.ContentFix
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonSize
 import io.github.nosorae.aiopic.ui.design.BomButtonVariant
@@ -26,6 +25,7 @@ import io.github.nosorae.aiopic.ui.design.BomCheckMark
 import io.github.nosorae.aiopic.ui.design.BomRadius
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /**

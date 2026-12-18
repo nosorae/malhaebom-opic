@@ -7,10 +7,10 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import io.github.nosorae.aiopic.engine.answer.model.Correction
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
-import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.BomChip
 import io.github.nosorae.aiopic.ui.design.BomChipVariant
 import io.github.nosorae.aiopic.ui.design.BomListCell
+import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.featurereport.Res
 import io.github.nosorae.aiopic.ui.featurereport.answer_corrected
 import io.github.nosorae.aiopic.ui.featurereport.answer_original
