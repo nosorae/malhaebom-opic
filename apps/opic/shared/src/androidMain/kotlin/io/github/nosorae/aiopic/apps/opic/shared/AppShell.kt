@@ -49,6 +49,7 @@ import io.github.nosorae.aiopic.ui.design.MontageTheme
 import io.github.nosorae.aiopic.ui.design.Res
 import io.github.nosorae.aiopic.ui.design.icon_normal_ai_review
 import io.github.nosorae.aiopic.ui.design.icon_normal_calendar
+import io.github.nosorae.aiopic.ui.design.icon_normal_check
 import io.github.nosorae.aiopic.ui.design.icon_normal_document_text
 import io.github.nosorae.aiopic.ui.design.icon_normal_microphone
 import io.github.nosorae.aiopic.ui.design.icon_normal_setting
@@ -62,7 +63,7 @@ import org.jetbrains.compose.resources.painterResource
  * 시작 분기(S0, F1.0)를 마친 Android 앱. [start] 가 첫 화면을 정하기 전에는 아무것도 그리지 않는다.
  * 그동안 MainActivity 가 같은 [start] 의 [StartUiState.keepSplash] 로 시스템 스플래시를 잡아 둔다.
  * 화면이 쓰는 진동은 이 화면의 View 로 내고, 설정에서 끄면 내지 않는다.
- * [opened] 는 분석 끝 알림을 눌러 연 리포트다(#229). 모의고사 탭에서 시작할 때만 그 위에 쌓는다.
+ * [opened] 는 분석 끝 알림을 눌러 연 리포트다(#229). 첫 탭에서 시작할 때만 그 위에 쌓는다.
  */
 @Composable
 fun OpicApp(graph: AppGraph, start: StartViewModel, opened: AppRoute? = null) {
@@ -97,11 +98,11 @@ private fun AskNotificationsOnFirstAnalysis(graph: AppGraph) {
  * 탭을 보일지와 뒤로가기를 막을지는 [AppRoute] 표가 정하고, Android 플랫폼 코드는 이 파일 하나다(ADR 0018).
  *
  * 백스택은 하나다. Android 는 하위 화면에서 탭을 숨겨서 탭을 옮기는 건 늘 탭 화면에 있을 때뿐이라 탭마다 스택을 둘 일이 없다.
- * 모의고사가 아닌 탭은 모의고사 탭 위에 쌓아 뒤로가기로 모의고사 탭에 돌아오게 한다. [startStack] 은 테스트가 시작 화면을 정할 때만 쓴다.
+ * 첫 탭([AppRoute.home])이 아닌 탭은 첫 탭 위에 쌓아 뒤로가기로 첫 탭에 돌아오게 한다. [startStack] 은 테스트가 시작 화면을 정할 때만 쓴다.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<AppRoute> = listOf(AppRoute.ExamTab)) {
+fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<AppRoute> = listOf(AppRoute.home)) {
     val backStack = rememberSaveable(saver = backStackSaver) { startStack.toMutableStateList() }
     val top = backStack.last()
     val themeMode by graph.themeModeStore.themeMode.collectAsState()
@@ -149,8 +150,10 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
                         RouteContent(
                             route = route,
                             graph = graph,
-                            onOpen = { if (it in AppRoute.tabs) backStack.selectTab(it) else backStack.add(it) },
-                            onExit = { backStack.retainAll { it == AppRoute.ExamTab } },
+                            // 탭 화면(탭에서 빠진 오픽 탭 화면 포함)을 열면 쌓지 않고 첫 탭 위 그 화면 하나로 바꾼다.
+                            onOpen = { if (it.showsTabBar(Platform.Android)) backStack.selectTab(it) else backStack.add(it) },
+                            // 시험처럼 뒤로가기를 막은 화면이 나가면 백스택 맨 아래 탭 화면만 남긴다.
+                            onExit = { backStack.replaceAll(listOf(backStack.first())) },
                             onBack = { backStack.removeAt(backStack.lastIndex) },
                             onRestart = { first -> backStack.replaceAll(listOf(first)) },
                             onBlockBack = { busy = it },
@@ -165,7 +168,7 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
 /** 개발자 옵션이나 접근성 설정에서 애니메이션을 끄면 애니메이터 배율이 0 이 된다. 이때 움직임 부품은 끝 장면을 바로 보인다. */
 internal fun Context.animationsOff(): Boolean = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-private fun SnapshotStateList<AppRoute>.selectTab(tab: AppRoute) = replaceAll(listOfNotNull(AppRoute.ExamTab, tab.takeIf { it != AppRoute.ExamTab }))
+private fun SnapshotStateList<AppRoute>.selectTab(tab: AppRoute) = replaceAll(listOfNotNull(AppRoute.home, tab.takeIf { it != AppRoute.home }))
 
 /** 비우기와 채우기를 한 번에 반영한다. 시작 분기를 다시 하는 코루틴이 다른 스레드에서 이어지면 그 사이 화면이 빈 백스택을 읽는다(#194). */
 private fun SnapshotStateList<AppRoute>.replaceAll(next: List<AppRoute>) = Snapshot.withMutableSnapshot {
@@ -174,6 +177,8 @@ private fun SnapshotStateList<AppRoute>.replaceAll(next: List<AppRoute>) = Snaps
 }
 
 private fun tabIcon(tab: AppRoute) = when (tab) {
+    AppRoute.TalkTab -> Res.drawable.icon_normal_microphone
+    AppRoute.MistakesTab -> Res.drawable.icon_normal_check
     AppRoute.PracticeTab -> Res.drawable.icon_normal_microphone
     AppRoute.ExpressionsTab -> Res.drawable.icon_normal_ai_review
     AppRoute.History -> Res.drawable.icon_normal_calendar

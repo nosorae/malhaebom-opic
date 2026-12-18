@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +51,8 @@ fun MontageTextField(
     fontFamily: FontFamily? = null,
     trailing: (@Composable () -> Unit)? = null,
     singleLine: Boolean = true,
+    /** 보이는 제목이 없을 때 화면 읽기 프로그램이 입력칸 이름으로 읽는 글. 입력칸 노드에 붙는다. */
+    contentDescription: String? = null,
 ) {
     val colors = MontageTheme.colors
     val typography = MontageTheme.typography
@@ -79,7 +83,7 @@ fun MontageTextField(
             keyboardOptions = keyboardOptions,
             visualTransformation = visualTransformation,
             interactionSource = interaction,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
             decorationBox = { inner ->
                 Row(
                     modifier = Modifier

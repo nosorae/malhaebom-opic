@@ -99,8 +99,8 @@ fun ExamScreen(state: ExamUiState, onIntent: (ExamIntent) -> Unit) { /* 그리�
 | Android 앱 틀: Navigation 3 `NavDisplay`, 하단 탭(Material 3 Expressive `ShortNavigationBar`), 예측 뒤로가기 | androidMain `AppShell.kt` |
 | iOS 앱 틀: SwiftUI `TabView` 안 탭마다 `NavigationStack`, 뒤로 버튼과 가장자리 스와이프 | `apps/opic/iosApp/iosApp/ContentView.swift` |
 
-- 하단 탭은 모의고사, 연습, 표현, 기록, 설정 다섯이다(`AppRoute.tabs`). 앱을 켜면 모의고사 탭이 먼저 보인다
-- Android 는 백스택이 하나다. 하위 화면에서 탭을 숨기므로 탭을 옮기는 건 탭 화면에서뿐이다. 다른 탭은 모의고사 탭 위에 쌓아 뒤로가기로 모의고사 탭에 돌아온다. iOS 는 탭마다 경로를 따로 둔다
+- 하단 탭은 대화, 실수, 설정 셋이다(`AppRoute.tabs`, ADR 0052). 앱을 켜면 첫 탭인 대화 탭(`AppRoute.home`)이 먼저 보인다. 모의고사, 연습, 표현, 기록 화면은 탭에서 빠졌고 경로와 `RouteContent` 가지만 남는다
+- Android 는 백스택이 하나다. 하위 화면에서 탭을 숨기므로 탭을 옮기는 건 탭 화면에서뿐이다. 다른 탭은 첫 탭 위에 쌓아 뒤로가기로 첫 탭에 돌아온다. iOS 는 탭마다 경로를 따로 둔다
 - 첫 실행의 키 입력과 동의(`StartKeyEntry`, `StartConsent`)는 탭 없이 혼자 뜨고, 끝나면 시작 분기를 다시 해 백스택을 통째로 바꾼다
 - 새 화면은 `AppRoute` 에 case 를 더하고 `RouteContent` 에 가지를 더한다. 빠뜨리면 `when` 이 컴파일되지 않는다. `ui/navigation` 모듈은 비어 있다
 - 저장이나 검증이 끝나야 가는 이동(시험 나가기, 시험 끝, 키 확인 성공)만 UiState 의 `navigation` 필드로 한다
@@ -109,7 +109,7 @@ fun ExamScreen(state: ExamUiState, onIntent: (ExamIntent) -> Unit) { /* 그리�
 
 ## 6. 화면 인자
 
-ViewModel 생성자에 Metro assisted 주입으로 받는다(`ExamViewModel.Factory.create(sessionId)`). 인자는 `AppRoute` 의 속성이고 `RouteContent` 가 키 값으로 ViewModel 을 만든다(`viewModel(key = route.toString())`). Android 는 백스택을 직렬화해 저장하므로 프로세스가 죽어도 인자가 남고, iOS 는 다시 켜면 모의고사 탭부터 보이며 시험은 Room 에서 이어 본다. 진입이 두 번 들어오는 경우를 따로 막을 필요가 없다. `Entered(id)` 같은 진입 Intent 를 만들지 않는다.
+ViewModel 생성자에 Metro assisted 주입으로 받는다(`ExamViewModel.Factory.create(sessionId)`). 인자는 `AppRoute` 의 속성이고 `RouteContent` 가 키 값으로 ViewModel 을 만든다(`viewModel(key = route.toString())`). Android 는 백스택을 직렬화해 저장하므로 프로세스가 죽어도 인자가 남고, iOS 는 다시 켜면 첫 탭부터 보이며 시험은 Room 에서 이어 본다. 진입이 두 번 들어오는 경우를 따로 막을 필요가 없다. `Entered(id)` 같은 진입 Intent 를 만들지 않는다.
 
 ## 7. UseCase
 

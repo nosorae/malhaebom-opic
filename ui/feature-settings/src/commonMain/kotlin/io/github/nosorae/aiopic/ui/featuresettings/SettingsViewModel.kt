@@ -24,7 +24,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** 설정 탭(S14)의 분석 모델, 제공사별 키, 음성 전송 동의, 답변 타이머, 문항 파일, 진동, 질문 음성, 코치 목표 등급, 말하기 연습과 복습(F19.1), 화면 모드. */
+/**
+ * 설정 탭(S14)의 분석 모델, 제공사별 키, 음성 전송 동의, 답변 타이머, 문항 파일, 진동, 질문 음성, 코치 목표 등급, 말하기 연습과 복습(F19.1), 화면 모드.
+ * ponytail: 말하기 연습과 복습 묶음은 화면에서 뺐고(F24.2, ADR 0052) 값과 Intent 는 남겼다. 오픽 모듈을 지우는 노드에서 함께 지운다.
+ */
 @Inject
 class SettingsViewModel(
     private val loadSettingsUseCase: LoadSettingsUseCase,

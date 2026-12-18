@@ -39,7 +39,7 @@ data class SettingsUiState(
     /** 코치 목표 등급으로 고를 수 있는 등급과 지금 값(F10.3). 읽기 전에는 비어 있다. */
     val targetGrades: List<String> = emptyList(),
     val targetGrade: String? = null,
-    /** 말하기 연습 묶음과 복습 묶음(F19.1). */
+    /** 말하기 연습 묶음과 복습 묶음(F19.1). 화면에는 없다(F24.2). 시작 시트가 아직 읽어 남긴다. */
     val speaking: SpeakingPrefs = SpeakingPrefs(),
 ) {
     val selectedModel: ModelInfo? get() = models.firstOrNull { it.id == selectedModelId }

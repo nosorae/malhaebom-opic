@@ -4,6 +4,8 @@ import io.github.nosorae.aiopic.engine.question.model.Question
 import io.github.nosorae.aiopic.engine.question.model.SurveyAnswers
 import io.github.nosorae.aiopic.engine.review.Rating
 import io.github.nosorae.aiopic.engine.review.ReviewAmount
+import io.github.nosorae.aiopic.engine.talk.DEFAULT_WISHES
+import io.github.nosorae.aiopic.engine.talk.WishesStore
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
 import io.github.nosorae.aiopic.packs.opicen.OpicEn
 import io.github.nosorae.aiopic.ui.featureexam.SurveyStore
@@ -43,7 +45,8 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
     TargetGradeStore,
     LiveConsent,
     ReviewSettings,
-    SpeakingPrefsStore {
+    SpeakingPrefsStore,
+    WishesStore {
     private val mode = MutableStateFlow(ThemeMode.entries.firstOrNull { it.name == read(THEME_MODE) } ?: ThemeMode.System)
     override val themeMode: StateFlow<ThemeMode> = mode.asStateFlow()
 
@@ -169,6 +172,11 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
         speakingState.value = prefs
     }
 
+    // 비운 글은 처음 값으로 돌린다. 지시에 바라는 점이 빠지지 않게 한다(F22.1).
+    override suspend fun wishes(): String = read(WISHES)?.takeIf { it.isNotBlank() } ?: DEFAULT_WISHES
+
+    override suspend fun saveWishes(text: String) = write(WISHES, text.trim())
+
     /** 첫 분석을 시작할 때 알림 권한을 한 번 물었는가(#229). 거절해도 다시 묻지 않는다. */
     var notificationsAsked: Boolean
         get() = read(NOTIFICATIONS_ASKED) == "true"
@@ -202,6 +210,7 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
         private const val ORAL_REVIEW = "speaking_oral_review"
         private const val REMINDER_ON = "review_reminder_on"
         private const val REMINDER_AT = "review_reminder_at"
+        private const val WISHES = "talk_wishes"
 
         /** 앱 틀 테스트처럼 기기에 남길 필요가 없을 때 쓴다. */
         fun inMemory(): AppSettings {

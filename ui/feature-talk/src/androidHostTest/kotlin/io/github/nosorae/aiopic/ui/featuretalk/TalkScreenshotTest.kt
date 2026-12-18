@@ -1,0 +1,100 @@
+package io.github.nosorae.aiopic.ui.featuretalk
+
+import androidx.compose.runtime.Composable
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.nosorae.aiopic.ui.design.MontageTheme
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * 대화 탭, 대화 정리 화면, 실수 탭. 화면마다 라이트, 다크, 글자 200% 를 찍고 상태마다 한 장을 더 찍는다.
+ * 캐릭터 자리는 렌더러 대신 단색 상자다. 기다림 표시는 동작 줄이기로 멈춘 장면을 찍는다.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xhdpi")
+class TalkScreenshotTest {
+    @Test fun ready() = shot { talk(TalkSamples.ready) }
+
+    @Test fun ready_dark() = shot(dark = true) { talk(TalkSamples.ready) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun ready_fontScale200() = shot { talk(TalkSamples.ready) }
+
+    /** 동의 전이면 동의 문구와 "동의하고 시작" 을 보인다(F21.10). */
+    @Test fun readyConsent() = shot { talk(TalkSamples.consent) }
+
+    /** 키가 없으면 시작을 흐리게 두고 키 넣기를 보인다(F21.10). */
+    @Test fun readyNoKey() = shot { talk(TalkSamples.noKey) }
+
+    /** 큰 글자에서 안내가 길어져도 시작 버튼이 보이고 패턴 목록만 줄어든다. */
+    @Config(fontScale = 2f)
+    @Test
+    fun readyNoKey_fontScale200() = shot { talk(TalkSamples.noKey) }
+
+    @Test fun readyQuota() = shot { talk(TalkSamples.quota) }
+
+    @Test fun running() = shot { talk(TalkSamples.running) }
+
+    @Test fun running_dark() = shot(dark = true) { talk(TalkSamples.running) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun running_fontScale200() = shot { talk(TalkSamples.running) }
+
+    @Test fun runningPaused() = shot { talk(TalkSamples.paused) }
+
+    @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }
+
+    @Test fun summary() = shot { summary(TalkSummarySamples.done) }
+
+    @Test fun summary_dark() = shot(dark = true) { summary(TalkSummarySamples.done) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun summary_fontScale200() = shot { summary(TalkSummarySamples.done) }
+
+    @Test fun summaryWriting() = shot { summary(TalkSummarySamples.writing) }
+
+    @Test fun summaryFailed() = shot { summary(TalkSummarySamples.failed) }
+
+    @Test fun summaryGone() = shot { summary(TalkSummarySamples.gone) }
+
+    @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Test fun mistakes_dark() = shot(dark = true) { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun mistakes_fontScale200() = shot { MistakesScreen(MistakesSamples.list, {}) }
+
+    @Test fun mistakesPracticing() = shot { MistakesScreen(MistakesSamples.practicing, {}) }
+
+    @Test fun mistakesEmpty() = shot { MistakesScreen(MistakesSamples.empty, {}) }
+
+    @Test fun mistakesFixedEmpty() = shot { MistakesScreen(MistakesSamples.fixedEmpty, {}) }
+
+    @Test fun partner() = shot { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Test fun partner_dark() = shot(dark = true) { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun partner_fontScale200() = shot { PartnerScreen(PartnerSamples.list, {}) }
+
+    @Test fun partnerEditing() = shot { PartnerScreen(PartnerSamples.editing, {}) }
+
+    @Test fun partnerEmpty() = shot { PartnerScreen(PartnerSamples.empty, {}) }
+
+    @Composable
+    private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {})
+
+    @Composable
+    private fun summary(state: TalkSummaryUiState) = TalkSummaryScreen(state, {}, {})
+
+    private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { MontageTheme(darkTheme = dark, reduceMotion = true) { content() } }
+}

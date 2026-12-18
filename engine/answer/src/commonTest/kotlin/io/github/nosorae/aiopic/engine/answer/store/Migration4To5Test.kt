@@ -84,6 +84,25 @@ class Migration4To5Test {
     }
 
     @Test
+    fun `F22_4 version 4 DB 를 옮기면 대화와 사실과 실수 표에 쓰고 읽는다`() = runTest {
+        writeVersion4()
+        val db = open()
+        val talk = db.talkDao()
+        val talkRow = TalkSessionRow("t1", 1_000, null, 2_500, "[]", "[1]", "Pending", 0, 0)
+        val fact = TalkFactRow(0, "I work in Pangyo.", 1_000, "t1")
+        val mistake = TalkMistakeRow(0, "I go yesterday.", "I went yesterday.", "과거 시제", "New", "[]", 1_000, "t1")
+
+        talk.saveTalk(talkRow)
+        val factId = talk.saveFact(fact)
+        val mistakeId = talk.saveMistake(mistake)
+
+        assertEquals(talkRow, talk.talk("t1"))
+        assertEquals(listOf(fact.copy(id = factId)), talk.facts().first())
+        assertEquals(listOf(mistake.copy(id = mistakeId)), talk.mistakes().first())
+        db.close()
+    }
+
+    @Test
     fun `F16_16 앱 프로세스가 끝나도 진행 중인 연습의 상태와 이어 붙이기 핸들이 남는다`() = runTest {
         writeVersion4()
         open().apply { speakingDao().saveActive(activeRow("p1")) }.close()
