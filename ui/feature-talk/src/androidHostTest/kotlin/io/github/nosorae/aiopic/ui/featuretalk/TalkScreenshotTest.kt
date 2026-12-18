@@ -33,6 +33,8 @@ class TalkScreenshotTest {
     // 비우기를 누르면 확인 대화상자를 띄운다
     @Test fun runningAskClear() = shot { talk(TalkSamples.askClear) }
 
+    @Test fun runningAskClear_dark() = shot(dark = true) { talk(TalkSamples.askClear) }
+
     @Test fun readyConsentDeclined() = shot { talk(TalkSamples.consentDeclined) }
 
     /** 키가 없으면 키 넣기를 보인다(F21.10). */
