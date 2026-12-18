@@ -5,14 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -20,16 +23,20 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -101,27 +108,35 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
     val character = stringResource(Res.string.talk_character)
     // 말풍선 목록이 화면을 덮어도 누름은 목록을 지나 여기까지 온다(목록은 끌기만 쓴다).
     Box(modifier.fillMaxSize().background(colors.bgLayerDefault).pointerInput(Unit) { detectTapGestures { tap() } }) {
-        if (!state.chatOnly) {
-            avatar(
-                Modifier.fillMaxSize().semantics {
-                    contentDescription = character
-                    role = Role.Button
-                    onClick(tapLabel) {
-                        tap()
-                        true
-                    }
-                },
-            )
-            Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(GRADIENT_HEIGHT).background(
-                    Brush.verticalGradient(0f to Color.Transparent, GRADIENT_SOLID_FROM to colors.bgLayerDefault),
-                ),
-            )
-        }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
             TopRow(talk, state.chatOnly, canClear = state.lines.isNotEmpty(), onToggle = { onIntent(TalkIntent.ToggleChatOnly) }, onClear = { onIntent(TalkIntent.Clear) })
-            Bubbles(state.lines, Modifier.weight(1f))
-            Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
+            // 캐릭터는 위 버튼 줄 아래부터 그린다. 말풍선은 그 아래쪽을 덮으며 내용만큼 자라고, 최대 높이부터 스크롤된다(F21.8).
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                if (!state.chatOnly) {
+                    avatar(
+                        Modifier.fillMaxSize().testTag(TALK_CHARACTER_TAG).semantics {
+                            contentDescription = character
+                            role = Role.Button
+                            onClick(tapLabel) {
+                                tap()
+                                true
+                            }
+                        },
+                    )
+                    // 렌더러 배경은 Compose 배경과 아주 조금 달라 위 버튼 줄과 맞닿는 곳에 금이 보인다. 위쪽을 배경색에서 흐리게 이어 붙인다.
+                    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(EDGE_FADE).background(Brush.verticalGradient(listOf(colors.bgLayerDefault, Color.Transparent))))
+                }
+                val maxBubbles = if (state.chatOnly) maxHeight else maxHeight * BUBBLES_MAX_HEIGHT
+                val maxBlocked = maxHeight * BUBBLES_MAX_HEIGHT
+                // 말풍선 뒤만 배경색으로 덮고 그 위를 흐리게 이어 캐릭터와 만나게 한다. 말풍선이 없으면 아무것도 깔지 않아 캐릭터가 아래 끝까지 그대로 보인다.
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                    if (!state.chatOnly && state.lines.isNotEmpty()) Box(Modifier.fillMaxWidth().height(EDGE_FADE).testTag(TALK_BUBBLES_FADE_TAG).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
+                    // 안내 줄을 먼저 재고 말풍선은 남은 높이만 쓴다. 채팅만 보기에서 말풍선이 많아도 안내 줄이 밀려나지 않는다.
+                    Bubbles(state.lines, Modifier.weight(1f, fill = false).heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
+                    // 안내 줄도 캐릭터 위에 겹쳐 띄운다. 캐릭터가 탭 바 바로 위까지 이어진다. 글자가 커져도 얼굴을 가리지 않게 절반까지만 자라고 스크롤된다.
+                    Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap, Modifier.heightIn(max = maxBlocked))
+                }
+            }
         }
     }
     if (state.askClear) {
@@ -151,7 +166,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
 private fun TopRow(talk: TalkState?, chatOnly: Boolean, canClear: Boolean, onToggle: () -> Unit, onClear: () -> Unit) {
     val description = stringResource(Res.string.talk_chat_only)
     val toggle = stringResource(if (chatOnly) Res.string.talk_chat_only_on else Res.string.talk_chat_only_off)
-    Row(Modifier.fillMaxWidth().padding(start = BomSpacing.spacing20, end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().testTag(TALK_TOP_ROW_TAG).padding(start = BomSpacing.spacing20, end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
         Text(
             talk?.let { stringResource(it.phaseLabel) }.orEmpty(),
             style = BomTheme.typography.t4.bold,
@@ -175,6 +190,11 @@ private fun TopRow(talk: TalkState?, chatOnly: Boolean, canClear: Boolean, onTog
 private fun Bubbles(lines: List<TalkLine>, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     LaunchedEffect(lines.size) { if (lines.isNotEmpty()) list.animateScrollToItem(lines.lastIndex) }
+    // 말풍선이 없으면 여백도 두지 않아 높이가 0 이다. 캐릭터가 아래까지 보인다.
+    if (lines.isEmpty()) {
+        Spacer(modifier)
+        return
+    }
     LazyColumn(
         modifier.fillMaxWidth(),
         state = list,
@@ -211,30 +231,38 @@ private fun Bubble(line: TalkLine) {
  * 막혔으면 대화를 열 수 없는 이유와 풀 방법이다(F21.10, F21.12).
  */
 @Composable
-private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onTap: () -> Unit) {
+private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onTap: () -> Unit, modifier: Modifier = Modifier) {
     val start = state.start
     val noKey = start != null && !start.hasKey
     val blocked = state.notice != null || noKey || state.micDenied
+    // 캐릭터 위에 겹치므로 글이 읽히게 바탕을 깐다. 말풍선이 있거나 안내가 길면 줄 전체, 짧은 누름 안내만 있으면 그 글 뒤에만 깐다.
+    val solid = blocked || state.lines.isNotEmpty()
     val colors = BomTheme.colors
     val typography = BomTheme.typography
     Column(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
+        modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         if (!blocked && start != null && !state.starting) {
-            Text(
-                stringResource(
-                    when {
-                        state.talk == null -> Res.string.talk_tap_start
-                        state.talk.paused -> Res.string.talk_tap_resume
-                        else -> Res.string.talk_tap_pause
-                    },
-                ),
-                style = typography.t4.regular,
-                color = colors.fgNeutralSubtle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTap).padding(vertical = BomSpacing.spacing12),
-            )
+            Box(
+                Modifier.align(Alignment.CenterHorizontally).padding(bottom = BomSpacing.spacing8)
+                    .testTag(TALK_HINT_PILL_TAG).clip(RoundedCornerShape(BomRadius.radius20)).then(if (solid) Modifier else Modifier.background(colors.bgLayerFloating))
+                    .clickable(role = Role.Button, onClick = onTap).heightIn(min = 48.dp).padding(horizontal = BomSpacing.spacing16),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            state.talk == null -> Res.string.talk_tap_start
+                            state.talk.paused -> Res.string.talk_tap_resume
+                            else -> Res.string.talk_tap_pause
+                        },
+                    ),
+                    style = typography.t4.regular,
+                    color = colors.fgNeutralSubtle,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         state.notice?.let { Text(stringResource(it.text), style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
         when {
@@ -253,11 +281,18 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     }
 }
 
-/** 그라데이션이 화면 아래에서 차지하는 높이. 캐릭터 머리 위를 살짝 덮는다(F21.8). */
-private const val GRADIENT_HEIGHT = 0.72f
+/** 캐릭터 위아래 끝을 배경색으로 흐리게 잇는 높이(F21.8). */
+private val EDGE_FADE = 64.dp
 
-/** 그라데이션이 배경색으로 다 차는 지점. 그 아래 말풍선 글자의 대비가 배경과 같아진다. */
-private const val GRADIENT_SOLID_FROM = 0.45f
+internal const val TALK_CHARACTER_TAG = "talk-character"
+internal const val TALK_TOP_ROW_TAG = "talk-top-row"
+internal const val TALK_BUBBLES_TAG = "talk-bubbles"
+internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
+internal const val TALK_HINT_TAG = "talk-hint"
+internal const val TALK_HINT_PILL_TAG = "talk-hint-pill"
+
+/** 말풍선 영역의 최대 높이. 캐릭터 영역 높이에 대한 비율이다. 캐릭터는 영역 위쪽 절반에 얼굴과 어깨가 있어 그 아래만 덮는다. */
+internal const val BUBBLES_MAX_HEIGHT = 0.5f
 
 /** 말풍선 최대 폭. 좌우로 갈린 말풍선이 겹쳐 보이지 않게 한다. */
 private const val BUBBLE_WIDTH = 0.82f
