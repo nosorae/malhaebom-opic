@@ -39,7 +39,6 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingStartRoute
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryRoute
 import io.github.nosorae.aiopic.ui.featuretalk.MistakesRoute
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerRoute
-import io.github.nosorae.aiopic.ui.featuretalk.PlaceholderAvatar
 import io.github.nosorae.aiopic.ui.featuretalk.TalkRoute
 import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryRoute
 import kotlinx.coroutines.launch
@@ -105,10 +104,9 @@ internal fun RouteContent(
     }
     val openSpeakingSheet = { speakingSheet = "speaking-start-${newId()}" }
     when (route) {
-        // ponytail: 캐릭터 렌더러(ADR 0050)가 아직 없어 빈 자리를 넘긴다. 렌더러 노드가 이 람다만 바꾼다.
         AppRoute.TalkTab -> TalkRoute(
             viewModel = viewModel { graph.talkViewModel },
-            avatar = PlaceholderAvatar,
+            avatar = { TalkCharacter(graph.runningTalk, it) },
             onOpenKeySettings = { onOpen(AppRoute.KeyEntry(KeyProvider.Gemini.id)) },
             // 정리 화면은 대화 탭 위에 쌓는다. 뒤로가기나 "다 봤어요" 로 대화 탭에 돌아온다(F25.3).
             onFinish = { onOpen(AppRoute.TalkSummary(it)) },

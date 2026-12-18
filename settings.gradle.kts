@@ -44,6 +44,7 @@ include(
     ":ui:feature-expressions",
     ":ui:feature-speaking",
     ":ui:feature-talk",
+    ":ui:avatar",
     ":packs:opic-en",
     ":engine:session",
     ":engine:answer",
