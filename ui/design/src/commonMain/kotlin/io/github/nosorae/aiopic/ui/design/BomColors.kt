@@ -1,5 +1,5 @@
 // 이름과 역할은 SEED Design(Apache-2.0, Copyright 2025 주식회사 당근마켓) 의 시맨틱 색을 따른다.
-// 값은 iOS 시스템 색(라벨, 배경, 구분선, 파랑)에 맞췄다(ADR 0058).
+// 값은 iOS 시스템 색(라벨, 배경, 구분선, 파랑)에 맞췄다(ADR 0059).
 package io.github.nosorae.aiopic.ui.design
 
 import androidx.compose.runtime.Immutable

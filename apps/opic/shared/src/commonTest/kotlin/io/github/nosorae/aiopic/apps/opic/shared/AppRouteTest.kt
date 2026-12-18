@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class AppRouteTest {
-    private val subScreens = listOf<AppRoute>(AppRoute.Partner, AppRoute.TalkSummary("t"), AppRoute.ReportDetail("s"), AppRoute.AnswerReport("a"), AppRoute.CoachScript("c", "q", "Tell me about a trip."), AppRoute.KeyEntry("gemini"), AppRoute.FreeTierNotice, AppRoute.Survey, AppRoute.FlagExport, AppRoute.AppInfo, AppRoute.Expression(1), AppRoute.Review, AppRoute.SpeakingSummary("p"))
+    private val subScreens = listOf<AppRoute>(AppRoute.Partner, AppRoute.ReportDetail("s"), AppRoute.AnswerReport("a"), AppRoute.CoachScript("c", "q", "Tell me about a trip."), AppRoute.KeyEntry("gemini"), AppRoute.FreeTierNotice, AppRoute.Survey, AppRoute.FlagExport, AppRoute.AppInfo, AppRoute.Expression(1), AppRoute.Review, AppRoute.SpeakingSummary("p"))
 
     /** 탭에서 빠졌지만 경로로 남은 오픽 탭 화면(ADR 0052). 탭 화면처럼 탭 바를 보인다. */
     private val oldTabs = listOf<AppRoute>(AppRoute.ExamTab, AppRoute.PracticeTab, AppRoute.ExpressionsTab, AppRoute.History)

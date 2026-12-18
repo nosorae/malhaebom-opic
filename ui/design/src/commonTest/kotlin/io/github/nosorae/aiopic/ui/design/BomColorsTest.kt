@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** ADR 0058 의 색 표와 대비 기준을 색 상수로 다시 잰다. */
+/** ADR 0059 의 색 표와 대비 기준을 색 상수로 다시 잰다. */
 class BomColorsTest {
     private val light = BomLightColors
     private val dark = BomDarkColors

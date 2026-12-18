@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -57,6 +56,7 @@ import io.github.nosorae.aiopic.ui.design.BomRadius
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.icon_normal_document_text
+import io.github.nosorae.aiopic.ui.design.icon_normal_refresh
 import io.github.nosorae.aiopic.ui.design.rememberMicPermission
 import io.github.nosorae.aiopic.ui.design.rememberOpenAppSettings
 import org.jetbrains.compose.resources.stringResource
@@ -67,19 +67,11 @@ import io.github.nosorae.aiopic.ui.design.Res as DesignRes
 typealias TalkAvatar = @Composable (Modifier) -> Unit
 
 /**
- * 대화 탭의 바깥 겹. 대화가 끝나면 [onFinish] 로 그 대화의 정리 화면을 연다. 시작을 누르면 마이크 권한을 먼저 받는다(F21.10).
- * 탭을 옮겨도 대화는 계속된다(F21.5).
+ * 대화 탭의 바깥 겹. 시작할 때 마이크 권한을 먼저 받는다(F21.10). 탭을 옮겨도 대화는 계속된다(F21.5). 대화 끝과 정리 화면은 없다(ADR 0058).
  */
 @Composable
-fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, onFinish: (talkId: String) -> Unit, modifier: Modifier = Modifier) {
+fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnFinish by rememberUpdatedState(onFinish)
-    LaunchedEffect(state.navigation) {
-        when (val navigation = state.navigation ?: return@LaunchedEffect) {
-            is TalkDestination.Summary -> currentOnFinish(navigation.talkId)
-        }
-        viewModel.onIntent(TalkIntent.NavigationHandled)
-    }
     val requestMic = rememberMicPermission()
     LaunchedEffect(state.needsMic) {
         if (state.needsMic) viewModel.onIntent(if (requestMic()) TalkIntent.MicGranted else TalkIntent.MicDenied)
@@ -90,7 +82,8 @@ fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: (
 /**
  * 대화 탭(S23, F21.8). 가운데 원어민 캐릭터, 아래에서 올라와 캐릭터 머리 위를 살짝 덮는 그라데이션, 그 위에 원어민 말은 왼쪽,
  * 내 말은 오른쪽 말풍선이 쌓이고 위로 스크롤해 지난 말을 본다. 오른쪽 위 버튼은 캐릭터를 빼고 말풍선만 보는 채팅 화면과 오간다.
- * 버튼은 없다. 캐릭터를 누르면 대화가 열리고 다시 누르면 끝난다. 아래에 그 안내 한 줄과 막힌 이유(키 없음, 마이크 거부, 한도, 연결 실패)만 보인다.
+ * 시작, 끝 버튼은 없다. 캐릭터를 처음 누르면 대화가 열리고, 다시 누르면 멈추고 또 누르면 이어 간다. 오른쪽 위 비우기는 말풍선을 지우고 새로 시작한다.
+ * 아래에 그 안내 한 줄과 막힌 이유(키 없음, 마이크 거부, 한도, 연결 실패)만 보인다.
  * 말풍선을 누르는 것은 캐릭터를 누른 것으로 치지 않는다. 채팅만 보기에서는 아래 안내 줄을 누른다.
  */
 @Composable
@@ -98,7 +91,13 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
     val colors = BomTheme.colors
     val talk = state.talk
     val tap = { onIntent(TalkIntent.TapCharacter) }
-    val tapLabel = stringResource(if (talk != null) Res.string.talk_finish_action else Res.string.talk_start_action)
+    val tapLabel = stringResource(
+        when {
+            talk == null -> Res.string.talk_start_action
+            talk.paused -> Res.string.talk_resume_action
+            else -> Res.string.talk_pause_action
+        },
+    )
     val character = stringResource(Res.string.talk_character)
     // 말풍선 목록이 화면을 덮어도 누름은 목록을 지나 여기까지 온다(목록은 끌기만 쓴다).
     Box(modifier.fillMaxSize().background(colors.bgLayerDefault).pointerInput(Unit) { detectTapGestures { tap() } }) {
@@ -120,8 +119,8 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
             )
         }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
-            TopRow(talk, state.chatOnly) { onIntent(TalkIntent.ToggleChatOnly) }
-            Bubbles(talk?.lines.orEmpty(), Modifier.weight(1f))
+            TopRow(talk, state.chatOnly, canClear = state.lines.isNotEmpty(), onToggle = { onIntent(TalkIntent.ToggleChatOnly) }, onClear = { onIntent(TalkIntent.Clear) })
+            Bubbles(state.lines, Modifier.weight(1f))
             Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap)
         }
     }
@@ -138,7 +137,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
 }
 
 @Composable
-private fun TopRow(talk: TalkState?, chatOnly: Boolean, onToggle: () -> Unit) {
+private fun TopRow(talk: TalkState?, chatOnly: Boolean, canClear: Boolean, onToggle: () -> Unit, onClear: () -> Unit) {
     val description = stringResource(Res.string.talk_chat_only)
     val toggle = stringResource(if (chatOnly) Res.string.talk_chat_only_on else Res.string.talk_chat_only_off)
     Row(Modifier.fillMaxWidth().padding(start = BomSpacing.spacing20, end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +147,8 @@ private fun TopRow(talk: TalkState?, chatOnly: Boolean, onToggle: () -> Unit) {
             color = BomTheme.colors.fgNeutralMuted,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
+        // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
+        if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
         BomIconButton(
             icon = DesignRes.drawable.icon_normal_document_text,
             contentDescription = description,
@@ -211,7 +212,13 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     ) {
         if (!blocked && start != null && !state.starting) {
             Text(
-                stringResource(if (state.talk != null) Res.string.talk_tap_end else Res.string.talk_tap_start),
+                stringResource(
+                    when {
+                        state.talk == null -> Res.string.talk_tap_start
+                        state.talk.paused -> Res.string.talk_tap_resume
+                        else -> Res.string.talk_tap_pause
+                    },
+                ),
                 style = typography.t4.regular,
                 color = colors.fgNeutralSubtle,
                 textAlign = TextAlign.Center,

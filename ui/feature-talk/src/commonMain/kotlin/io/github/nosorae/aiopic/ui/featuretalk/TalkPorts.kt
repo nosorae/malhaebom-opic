@@ -27,8 +27,3 @@ interface TalkStartInfo {
 
     suspend fun todayPatterns(): TodayPatterns
 }
-
-/** 정리에 실패한 대화의 정리를 다시 넣는다(F25.3). 앱 층이 분석 작업 표에 넣는다. */
-fun interface RetryTalkWrap {
-    suspend fun retry(talkId: String)
-}

@@ -241,7 +241,7 @@ Copyright 2025 주식회사 당근마켓
 
 - 출처: https://github.com/wanteddev/montage-android, 태그 `v4.0.0`
 - 쓴 것: 아이콘 vector 중 화면에서 쓰는 것과 컴포넌트 구조를 `ui/design` 으로 옮겼다. 원티드 로고, 워드마크, 로딩 애니메이션은 넣지 않았다
-- 바꾼 것: 색, 글자 스케일, 컴포넌트 크기는 SEED Design 값으로 바꿨다(ADR 0058)
+- 바꾼 것: 색, 글자 스케일, 컴포넌트 크기는 SEED Design 값으로 바꿨다(ADR 0059)
 
 ```
 MIT License

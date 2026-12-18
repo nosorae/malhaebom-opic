@@ -63,7 +63,6 @@ import io.github.nosorae.aiopic.engine.talk.TalkSession
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.engine.talk.TalkWrapJob
 import io.github.nosorae.aiopic.engine.talk.WishesStore
-import io.github.nosorae.aiopic.engine.talk.WrapStatus
 import io.github.nosorae.aiopic.engine.talk.todayPatterns
 import io.github.nosorae.aiopic.libs.debug.DebugLevel
 import io.github.nosorae.aiopic.libs.debug.DebugTools
@@ -149,11 +148,9 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
-import io.github.nosorae.aiopic.ui.featuretalk.RetryTalkWrap
 import io.github.nosorae.aiopic.ui.featuretalk.TalkCommand
 import io.github.nosorae.aiopic.ui.featuretalk.TalkControl
 import io.github.nosorae.aiopic.ui.featuretalk.TalkStartInfo
-import io.github.nosorae.aiopic.ui.featuretalk.TalkSummaryViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.TalkViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -232,8 +229,6 @@ interface AppGraph {
     /** 대화 탭(S23). */
     val talkViewModel: TalkViewModel
 
-    val talkSummaryViewModelFactory: TalkSummaryViewModel.Factory
-
     /** 실수 탭(S25). */
     val mistakesViewModel: MistakesViewModel
 
@@ -295,7 +290,7 @@ interface AppGraph {
     fun runningTalk(audio: DuplexAudio, keyVault: KeyVault, talkStore: TalkStore, clock: Clock, settings: AppSettings, jobs: AnalysisJobs): RunningTalk = RunningTalk(
         newSession = { scope ->
             val link = GeminiTalkLink(apiKey = { keyVault.get(GeminiModels.PROVIDER) }, voice = TALK_VOICE_NAME)
-            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = jobs::enqueueTalk)
+            TalkSession(talkProfile(), link, audio, talkStore, settings, clock, scope, onFinished = jobs::enqueueTalk, onTurn = jobs::enqueueTalk)
         },
         // 앱이 죽어 남은 대화도 닫고 정리를 넣는다(F21.9, F25.1).
         closeOpen = { talkStore.closeOpenTalks().forEach { jobs.enqueueTalk(it) } },
@@ -325,13 +320,6 @@ interface AppGraph {
         override suspend fun hasKey() = keyVault.get(GeminiModels.PROVIDER) != null
 
         override suspend fun todayPatterns() = todayPatterns(talkProfile().patterns, talkStore.finishedTalks())
-    }
-
-    /** 실패한 정리는 대기로 되돌려 정리 화면이 기다림을 보이고, 분석 작업 표에 다시 넣는다(F25.3). */
-    @Provides
-    fun retryTalkWrap(talkStore: TalkStore, jobs: AnalysisJobs): RetryTalkWrap = RetryTalkWrap { id ->
-        talkStore.talk(id)?.let { talkStore.saveTalk(it.copy(wrapStatus = WrapStatus.Pending)) }
-        jobs.enqueueTalk(id)
     }
 
     @Provides fun wishesStore(settings: AppSettings): WishesStore = settings

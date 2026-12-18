@@ -58,15 +58,19 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `대화 중에 캐릭터를 다시 누르면 대화를 끝낸다`() = runTest(dispatcher) {
+    fun `ADR_0058 대화 중에 캐릭터를 다시 누르면 멈추고 또 누르면 이어 간다`() = runTest(dispatcher) {
         control.state.value = running
         val viewModel = viewModel()
         advanceUntilIdle()
 
         viewModel.onIntent(TalkIntent.TapCharacter)
         advanceUntilIdle()
+        control.state.value = running.copy(paused = true)
+        advanceUntilIdle()
+        viewModel.onIntent(TalkIntent.TapCharacter)
+        advanceUntilIdle()
 
-        assertEquals(listOf(TalkCommand.Finish), control.sent)
+        assertEquals(listOf(TalkCommand.Pause, TalkCommand.Resume), control.sent)
         assertTrue(control.started.isEmpty())
     }
 
@@ -148,56 +152,89 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `F21_5 버튼은 앱 범위 대화에 명령으로 넘긴다`() = runTest(dispatcher) {
+    fun `ADR_0058 지켜보던 대화가 끝나도 정리 화면으로 가지 않고 말풍선을 남긴다`() = runTest(dispatcher) {
         control.state.value = running
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(TalkIntent.Send(TalkCommand.Pause))
-        viewModel.onIntent(TalkIntent.Send(TalkCommand.Finish))
+        control.state.value = ended
         advanceUntilIdle()
 
-        assertEquals(listOf(TalkCommand.Pause, TalkCommand.Finish), control.sent)
+        assertEquals(running.lines, viewModel.uiState.value.lines)
+        assertNull(viewModel.uiState.value.talk)
     }
 
     @Test
-    fun `F25_3 지켜보던 대화가 끝나면 그 대화의 정리 화면으로 가고 패턴을 다시 읽는다`() = runTest(dispatcher) {
+    fun `ADR_0058 말하다 연결이 끊기면 말풍선을 남긴 채 다시 붙는다`() = runTest(dispatcher) {
         control.state.value = running
         val viewModel = viewModel()
         advanceUntilIdle()
-        info.today = TodayPatterns(listOf("f"), done = 5, total = 30)
 
-        control.state.value = ended
+        control.state.value = running.copy(endedAt = running.startedAt, end = TalkEnd.Dropped)
+        advanceUntilIdle()
+        val next = TalkState("t2", running.startedAt, lines = listOf(TalkLine(false, "Welcome back", 2)))
+        control.state.value = next
         advanceUntilIdle()
 
-        assertEquals(TalkDestination.Summary("t1"), viewModel.uiState.value.navigation)
-        assertEquals(5 to null, viewModel.uiState.value.start?.today?.done to viewModel.uiState.value.talk)
+        assertEquals(1, control.started.size)
+        assertEquals(running.lines + next.lines, viewModel.uiState.value.lines)
     }
 
     @Test
-    fun `앞서 끝난 대화로 탭을 열면 정리 화면으로 가지 않는다`() = runTest(dispatcher) {
+    fun `ADR_0058 비우기는 말풍선을 지우고 대화를 새로 연다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Clear)
+        advanceUntilIdle()
+        control.state.value = ended
+        advanceUntilIdle()
+
+        assertEquals(listOf(TalkCommand.Finish), control.sent)
+        assertEquals(1, control.started.size)
+        assertTrue(viewModel.uiState.value.lines.isEmpty())
+    }
+
+    @Test
+    fun `ADR_0058 대화가 없을 때 비우기는 남은 말풍선만 지운다`() = runTest(dispatcher) {
+        control.state.value = running
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        control.state.value = ended
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.Clear)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.lines.isEmpty() && control.sent.isEmpty() && control.started.isEmpty())
+    }
+
+    @Test
+    fun `앞서 끝난 대화로 탭을 열면 빈 채팅이다`() = runTest(dispatcher) {
         control.state.value = ended
 
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        assertNull(viewModel.uiState.value.navigation)
+        assertTrue(viewModel.uiState.value.lines.isEmpty())
     }
 
     @Test
-    fun `F21_12 무료 한도로 끝나면 정리 화면 대신 이유를 보인다`() = runTest(dispatcher) {
-        control.state.value = running.copy(lines = emptyList())
+    fun `F21_12 무료 한도로 끝나면 이유를 보이고 다시 붙지 않는다`() = runTest(dispatcher) {
+        control.state.value = running
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.Quota)
+        control.state.value = running.copy(endedAt = running.startedAt, end = TalkEnd.Quota)
         advanceUntilIdle()
 
-        assertEquals(TalkNotice.Quota to null, viewModel.uiState.value.notice to viewModel.uiState.value.navigation)
+        assertEquals(TalkNotice.Quota, viewModel.uiState.value.notice)
+        assertTrue(control.started.isEmpty())
     }
 
     @Test
-    fun `연결을 못 하고 끊겨 끝나면 정리 화면 대신 연결 실패를 보인다`() = runTest(dispatcher) {
+    fun `연결을 못 하고 끊겨 끝나면 연결 실패를 보이고 다시 붙지 않는다`() = runTest(dispatcher) {
         control.state.value = running.copy(lines = emptyList())
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -205,19 +242,8 @@ class TalkViewModelTest {
         control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.Dropped)
         advanceUntilIdle()
 
-        assertEquals(TalkNotice.Failed to null, viewModel.uiState.value.notice to viewModel.uiState.value.navigation)
-    }
-
-    @Test
-    fun `말 한 줄 없이 바로 끝내면 정리 화면으로 가지 않고 시작 화면에 머문다`() = runTest(dispatcher) {
-        control.state.value = running.copy(lines = emptyList())
-        val viewModel = viewModel()
-        advanceUntilIdle()
-
-        control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.Finished)
-        advanceUntilIdle()
-
-        assertEquals(null to null, viewModel.uiState.value.notice to viewModel.uiState.value.navigation)
+        assertEquals(TalkNotice.Failed, viewModel.uiState.value.notice)
+        assertTrue(control.started.isEmpty())
     }
 
     @Test

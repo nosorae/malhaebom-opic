@@ -29,6 +29,7 @@ class TalkScreenshotTest {
     @Test fun readyMicDenied() = shot { talk(TalkSamples.micDenied) }
 
     /** 동의 대화상자를 닫으면 다시 동의할 버튼을 보인다(F21.10). */
+
     @Test fun readyConsentDeclined() = shot { talk(TalkSamples.consentDeclined) }
 
     /** 키가 없으면 키 넣기를 보인다(F21.10). */
@@ -52,20 +53,6 @@ class TalkScreenshotTest {
     @Test fun runningPaused() = shot { talk(TalkSamples.paused) }
 
     @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }
-
-    @Test fun summary() = shot { summary(TalkSummarySamples.done) }
-
-    @Test fun summary_dark() = shot(dark = true) { summary(TalkSummarySamples.done) }
-
-    @Config(fontScale = 2f)
-    @Test
-    fun summary_fontScale200() = shot { summary(TalkSummarySamples.done) }
-
-    @Test fun summaryWriting() = shot { summary(TalkSummarySamples.writing) }
-
-    @Test fun summaryFailed() = shot { summary(TalkSummarySamples.failed) }
-
-    @Test fun summaryGone() = shot { summary(TalkSummarySamples.gone) }
 
     @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}) }
 
@@ -95,9 +82,6 @@ class TalkScreenshotTest {
 
     @Composable
     private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {})
-
-    @Composable
-    private fun summary(state: TalkSummaryUiState) = TalkSummaryScreen(state, {}, {})
 
     private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { BomTheme(darkTheme = dark, reduceMotion = true) { content() } }
 }

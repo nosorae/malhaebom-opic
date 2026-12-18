@@ -21,6 +21,7 @@ class TalkSessionTest {
     private val audio = FakeAudio()
     private val base = Instant.parse("2026-12-17T09:00:00Z")
     private val finished = mutableListOf<String>()
+    private val turns = mutableListOf<String>()
     private val profile = TalkProfile(base = "You are a friend.", keepTalking = "Never stop the user.", patterns = (1..30).map { "pattern $it" })
 
     private fun test(block: suspend TestScope.(OpicDatabase) -> Unit) = runTest {
@@ -41,6 +42,7 @@ class TalkSessionTest {
         clock = TestClock(base) { testScheduler.currentTime.milliseconds },
         scope = backgroundScope,
         onFinished = { finished += it },
+        onTurn = { turns += it },
     ).also {
         it.start("t1")
         runCurrent()
@@ -103,6 +105,21 @@ class TalkSessionTest {
 
         assertEquals(TalkPhase.Thinking, session.state.value?.phase)
         assertEquals(listOf(TalkLine(true, "I went home.", base.toEpochMilliseconds())), TalkStore(db).talk("t1")?.lines)
+    }
+
+    @Test
+    fun `F25_1 내 말에 원어민이 답하면 그때마다 정리를 부른다`() = test { db ->
+        started(db)
+
+        link.server(LiveEvent.OutputTranscript("Hi!"), LiveEvent.TranscriptDone(fromUser = false))
+        runCurrent()
+        val beforeMe = turns.toList()
+        link.server(LiveEvent.InputTranscript("I go home."), LiveEvent.TranscriptDone(fromUser = true))
+        link.server(LiveEvent.OutputTranscript("Oh, you went home?"), LiveEvent.TranscriptDone(fromUser = false))
+        runCurrent()
+
+        assertEquals(emptyList(), beforeMe)
+        assertEquals(listOf("t1"), turns)
     }
 
     @Test
