@@ -2396,6 +2396,30 @@
       "issue": 352,
       "start": "2026-12-18",
       "end": "2026-12-18"
+    },
+    {
+      "id": "talk-clear-confirm",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "비우기를 누르면 확인 대화상자를 먼저 띄운다",
+      "dependsOn": [
+        "avatar-android",
+        "avatar-ios",
+        "tabs-three",
+        "talk-no-end"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/design/MontageAlert.kt"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "비우기를 누르면 확인 대화상자가 뜨고, 비우기를 누를 때만 말풍선을 지우며 취소하면 그대로다",
+      "status": "doing",
+      "issue": 358,
+      "start": "2026-12-18"
     }
   ]
 }
