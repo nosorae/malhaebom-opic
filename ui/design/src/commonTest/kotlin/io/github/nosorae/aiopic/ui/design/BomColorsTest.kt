@@ -9,27 +9,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** ADR 0058 의 강조색 표와 대비 기준을 색 상수로 다시 잰다. */
+/** ADR 0058 의 색 표와 대비 기준을 색 상수로 다시 잰다. */
 class BomColorsTest {
     private val light = BomLightColors
     private val dark = BomDarkColors
 
     @Test
-    fun `강조색은 SEED 당근 주황이 아니라 우리 인디고다`() {
-        assertEquals(Color(0xFF4F46E5), light.bgBrandSolid)
-        assertEquals(Color(0xFF4F46E5), light.fgBrand)
-        assertEquals(Color(0xFF7C7CF5), light.brandDecoration)
-        assertEquals(Color(0xFFA5A0FF), dark.bgBrandSolid)
-        assertEquals(Color(0xFFA5A0FF), dark.fgBrand)
-        assertEquals(Color(0xFFA5A0FF), dark.brandDecoration)
+    fun `강조색은 애플 파랑이다`() {
+        assertEquals(Color(0xFF0071E3), light.bgBrandSolid)
+        assertEquals(Color(0xFF0066CC), light.fgBrand)
+        assertEquals(Color(0xFF007AFF), light.brandDecoration)
+        assertEquals(Color(0xFF0071E3), dark.bgBrandSolid)
+        assertEquals(Color(0xFF409CFF), dark.fgBrand)
+        assertEquals(Color(0xFF0A84FF), dark.brandDecoration)
     }
 
     @Test
-    fun `중립 색은 SEED 값 그대로다`() {
+    fun `중립 색은 iOS 시스템 색이다`() {
         assertEquals(Color.White, light.bgLayerDefault)
-        assertEquals(Color(0xFF1A1C20), light.fgNeutral)
-        assertEquals(Color(0xFF16171B), dark.bgLayerDefault)
-        assertEquals(Color(0xFFF3F4F5), dark.fgNeutral)
+        assertEquals(Color(0xFF1D1D1F), light.fgNeutral)
+        assertEquals(Color.Black, dark.bgLayerDefault)
+        assertEquals(Color(0xFFF5F5F7), dark.fgNeutral)
     }
 
     @Test
@@ -51,12 +51,6 @@ class BomColorsTest {
     fun `라이트 장식색은 그림 대비만 넘는다`() {
         val ratio = contrast(Color.White, light.brandDecoration)
         assertTrue(ratio in 3.0..4.5, "장식색 흰 글자 대비 $ratio 는 3:1 이상 4.5:1 미만이어야 한다")
-    }
-
-    @Test
-    fun `다크 강조색 위에는 흰 글자가 모자라 검정 계열을 쓴다`() {
-        assertTrue(contrast(Color.White, dark.bgBrandSolid) < 4.5)
-        assertAtLeast(7.0, dark.fgOnBrandSolid, dark.bgBrandSolid)
     }
 
     private fun assertAtLeast(min: Double, fg: Color, bg: Color) {

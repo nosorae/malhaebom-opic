@@ -1,7 +1,7 @@
 """app-icon.svg 에서 플랫폼별 PNG 아이콘을 만든다. 벡터 드로어블(ic_launcher_*.xml)은 손으로 옮겨 두고
 scripts/test_store_assets.py 가 원본과 같은 호인지 본다.
 
-그림: OPIc 의 O. 오른쪽 위가 열려 있고 그 틈으로 소리 물결이 퍼진다. 색은 ui/design 의 인디고 강조색 토큰이다.
+그림: OPIc 의 O. 오른쪽 위가 열려 있고 그 틈으로 소리 물결이 퍼진다. 색은 ui/design 의 파랑 강조색 토큰이다.
 
 실행(저장소 루트에서): python3 apps/opic/icon/make_icon.py
 필요: rsvg-convert(librsvg), Pillow
@@ -18,7 +18,7 @@ ROOT = HERE.parent.parent.parent
 APP_ICON_SET = ROOT / "apps/opic/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset"
 PLAY_ICON = ROOT / "fastlane/metadata/android/ko-KR/images/icon.png"
 
-NEUTRAL, DARK_PRIMARY = "#171719", "#A5A0FF"
+NEUTRAL, DARK_PRIMARY = "#000000", "#0A84FF"
 BACKGROUND = '<rect width="1024" height="1024" fill="url(#g)"/>'
 
 
