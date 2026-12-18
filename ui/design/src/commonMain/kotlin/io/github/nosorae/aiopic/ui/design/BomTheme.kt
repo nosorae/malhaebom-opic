@@ -35,7 +35,7 @@ private val LocalBomTypography = staticCompositionLocalOf<BomTypography> {
 }
 
 /**
- * 역할 색(SEED 시맨틱 색)과 Pretendard 글자를 내려 준다. [darkTheme] 은 설정의 화면 모드(F9.1)에서 정해 넘긴다.
+ * 역할 색과 IBM Plex Sans KR 글자를 내려 준다. [darkTheme] 은 설정의 화면 모드(F9.1)에서 정해 넘긴다.
  * [reduceMotion] 은 Android 애니메이션 제거, iOS 동작 줄이기 설정이다. 켜지면 [BomMotion.spec] 이 바로 끝 값으로 건너뛴다.
  * [playedMotions] 는 한 번만 움직이는 부품(등급 눈금, 점수 숫자)이 이미 움직인 표시다. 앱이 떠 있는 동안 하나를 써야
  * 스크롤, 뒤로 가기, 탭 다시 열기로 다시 그려도 같은 등급과 점수가 또 움직이지 않는다. 화면마다 테마를 따로 띄우는 iOS 는 앱 틀이 하나를 들고 넘긴다.
@@ -53,9 +53,9 @@ fun BomTheme(
 ) {
     val colors = if (darkTheme) BomDarkColors else BomLightColors
     val family = FontFamily(
-        Font(Res.font.pretendard_regular, FontWeight.Normal),
-        Font(Res.font.pretendard_medium, FontWeight.Medium),
-        Font(Res.font.pretendard_bold, FontWeight.Bold),
+        Font(Res.font.ibm_plex_sans_kr_regular, FontWeight.Normal),
+        Font(Res.font.ibm_plex_sans_kr_medium, FontWeight.Medium),
+        Font(Res.font.ibm_plex_sans_kr_bold, FontWeight.Bold),
     )
     val typography = remember(family) { BomTypography(family) }
     val scheme = colors.toMaterial(darkTheme)
