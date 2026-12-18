@@ -9,7 +9,6 @@ import io.github.nosorae.aiopic.engine.talk.TodayPatterns
 import io.github.nosorae.aiopic.engine.talk.WishesStore
 import io.github.nosorae.aiopic.ui.featurelive.LiveConsent
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -45,17 +44,6 @@ class GiveTalkConsentUseCase(private val consent: LiveConsent) {
 @Inject
 class ControlTalkUseCase(private val control: TalkControl) {
     suspend operator fun invoke(command: TalkCommand) = control.command(command)
-}
-
-/** 대화 정리 화면의 대화. 지운 대화면 null 이다. */
-@Inject
-class ObserveTalkSummaryUseCase(private val store: TalkStore) {
-    operator fun invoke(talkId: String): Flow<TalkState?> = store.talks().map { talks -> talks.firstOrNull { it.id == talkId } }
-}
-
-@Inject
-class RetryTalkWrapUseCase(private val retry: RetryTalkWrap) {
-    suspend operator fun invoke(talkId: String) = retry.retry(talkId)
 }
 
 /** 신고하지 않은 실수, 최근 것부터(F23.4). */

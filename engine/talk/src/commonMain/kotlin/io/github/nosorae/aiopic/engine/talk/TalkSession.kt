@@ -48,6 +48,8 @@ class TalkSession(
     private val scope: CoroutineScope,
     /** 끝난 대화 id 로 부른다. 앱은 대화 정리 작업을 넣는다(F25.1). */
     private val onFinished: suspend (String) -> Unit,
+    /** 내 말에 원어민이 답할 때마다 대화 id 로 부른다. 앱은 그때까지의 교정을 실수 목록에 넣는 정리를 넣는다(ADR 0058). */
+    private val onTurn: suspend (String) -> Unit = {},
 ) {
     private val _state = MutableStateFlow<TalkState?>(null)
 
@@ -201,6 +203,8 @@ class TalkSession(
             talk.copy(lines = talk.lines + TalkLine(fromUser, text, clock.now().toEpochMilliseconds()), userTalk = userTalk, phase = phase).also { _state.value = it }
         }
         store.saveTalk(saved)
+        val last = saved.lines.dropLast(1).lastOrNull()
+        if (!fromUser && last?.fromUser == true) onTurn(saved.id)
     }
 
     /** 마이크 조각을 모두 보낸다. 일시정지 중에는 같은 길이의 0 PCM 을 보내고 내가 말한 시간을 세지 않는다(F21.11, F25.4). */

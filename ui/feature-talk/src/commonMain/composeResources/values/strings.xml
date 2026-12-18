@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="talk_tap_start">캐릭터를 누르면 대화가 시작돼요</string>
-    <string name="talk_tap_end">캐릭터를 누르면 대화가 끝나요</string>
+    <string name="talk_tap_pause">캐릭터를 누르면 잠깐 멈춰요</string>
+    <string name="talk_tap_resume">멈춤. 캐릭터를 누르면 다시 이어져요</string>
+    <string name="talk_clear">대화 비우기</string>
     <string name="talk_character">원어민 캐릭터</string>
     <string name="talk_start_action">대화 시작</string>
-    <string name="talk_finish_action">대화 끝내기</string>
+    <string name="talk_pause_action">잠깐 멈추기</string>
+    <string name="talk_resume_action">다시 이어 가기</string>
     <string name="talk_consent_title">실시간 음성 전송 동의</string>
     <string name="talk_consent_agree">동의하고 대화하기</string>
     <string name="talk_consent_later">나중에</string>
@@ -27,18 +30,6 @@
     <string name="talk_chat_only_off">원어민과 함께 보는 중</string>
     <string name="talk_partner">원어민</string>
     <string name="talk_me">나</string>
-
-    <string name="summary_title">대화 정리</string>
-    <string name="summary_talk_time">내가 말한 시간</string>
-    <string name="summary_minutes">%1$d분 %2$d초</string>
-    <string name="summary_new_mistakes">새 실수</string>
-    <string name="summary_new_facts">새로 안 내 정보</string>
-    <string name="summary_count">%1$d개</string>
-    <string name="summary_writing">대화를 정리하고 있어요. 새 실수와 원어민이 기억할 내 정보가 곧 나와요.</string>
-    <string name="summary_failed">대화를 정리하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
-    <string name="summary_retry">다시 시도</string>
-    <string name="summary_done">다 봤어요</string>
-    <string name="summary_gone">지운 대화예요</string>
 
     <string name="mistakes_title">실수</string>
     <string name="mistakes_new">NEW</string>
