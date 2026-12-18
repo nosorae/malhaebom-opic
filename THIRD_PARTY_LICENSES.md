@@ -34,7 +34,7 @@ SOFTWARE.
 
 ## Pretendard
 
-- 출처: https://github.com/orioncactus/pretendard (릴리스 v1.3.9 의 `public/static` 에 있는 Pretendard Regular, Medium, SemiBold, Bold otf 파일. 앱이 한국어와 영어만 써서 일본어 글자가 든 Pretendard JP 대신 이 판을 쓴다)
+- 출처: https://github.com/orioncactus/pretendard (릴리스 v1.3.9 의 `public/static` 에 있는 Pretendard Regular, Medium, Bold otf 파일. 앱이 한국어와 영어만 써서 일본어 글자가 든 Pretendard JP 대신 이 판을 쓴다)
 - 위치: `ui/design/src/commonMain/composeResources/font/`
 
 ```

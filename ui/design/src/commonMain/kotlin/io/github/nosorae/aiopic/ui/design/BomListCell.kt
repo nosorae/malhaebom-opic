@@ -68,7 +68,7 @@ fun BomListCell(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing2)) {
             Text(
                 text = title,
-                style = if (selected) typography.body2.bold else typography.body2.medium,
+                style = if (selected) typography.t5.bold else typography.t5.medium,
                 color = when {
                     !enabled -> colors.fgDisabled
                     selected -> colors.fgBrand
@@ -80,7 +80,7 @@ fun BomListCell(
             if (caption != null) {
                 Text(
                     text = caption,
-                    style = typography.label2.regular,
+                    style = typography.t3.regular,
                     color = if (enabled) colors.fgNeutralSubtle else colors.fgDisabled,
                 )
             }

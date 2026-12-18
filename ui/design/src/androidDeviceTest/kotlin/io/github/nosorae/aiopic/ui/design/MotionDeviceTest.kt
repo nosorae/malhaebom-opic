@@ -54,7 +54,7 @@ class MotionDeviceTest {
             "모이는 점" to { BomGatheringDots("질문을 불러오는 중") },
             "등급 눈금" to { Replay(1_500) { BomGradeScale(grades, low = 4, high = 5, description = "IM~IH") } },
             "완료 체크" to { Replay(1_000) { BomCheckMark(Modifier.size(96.dp)) } },
-            "숫자" to { Replay(1_500) { BomCountUp(77, style = BomTheme.typography.display1.bold) } },
+            "숫자" to { Replay(1_500) { BomCountUp(77, style = BomTheme.typography.t14.bold) } },
             "진행 점" to { BomStepTrail(total = 15, done = ticks(500) % 16) },
         )
         val slow = parts.mapNotNull { (name, part) ->
@@ -77,7 +77,7 @@ class MotionDeviceTest {
                 Replay(4_000) {
                     BomGradeScale(grades, low = 4, high = 5, description = "IM~IH")
                     BomCheckMark(Modifier.size(96.dp))
-                    BomCountUp(77, style = BomTheme.typography.display1.bold)
+                    BomCountUp(77, style = BomTheme.typography.t14.bold)
                 }
                 BomStepTrail(total = 15, done = ticks(1_000) % 16)
             }

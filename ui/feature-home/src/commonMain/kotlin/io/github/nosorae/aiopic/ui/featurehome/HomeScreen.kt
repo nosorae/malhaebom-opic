@@ -93,7 +93,7 @@ fun HomeScreen(
                         BomStepTrail(total = state.resumeTotal, done = state.resumeDone.coerceAtMost(state.resumeTotal))
                         Text(
                             text = stringResource(Res.string.home_resume_progress, state.resumeTotal, state.resumeDone),
-                            style = BomTheme.typography.label1.regular,
+                            style = BomTheme.typography.t4.regular,
                             color = BomTheme.colors.fgNeutralMuted,
                         )
                     }
@@ -119,7 +119,7 @@ fun HomeScreen(
             if (past.isEmpty()) {
                 Text(
                     text = stringResource(Res.string.home_past_sessions_empty),
-                    style = BomTheme.typography.body1Reading.regular,
+                    style = BomTheme.typography.t5Reading.regular,
                     color = BomTheme.colors.fgNeutralMuted,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = BomSpacing.spacing4),
                 )
@@ -174,11 +174,11 @@ private fun SessionRow(session: PastSession, onClick: () -> Unit) {
         modifier = Modifier.testTag("exam-review"),
     ) {
         when {
-            session.gradeRange != null -> Text(session.gradeRange, style = BomTheme.typography.headline2.bold, color = BomTheme.colors.fgNeutral)
+            session.gradeRange != null -> Text(session.gradeRange, style = BomTheme.typography.t6.bold, color = BomTheme.colors.fgNeutral)
 
             session.gradeFailed -> Text(
                 stringResource(Res.string.home_grade_failed),
-                style = BomTheme.typography.label1.regular,
+                style = BomTheme.typography.t4.regular,
                 color = BomTheme.colors.fgCritical,
             )
 
@@ -192,7 +192,7 @@ private fun SessionRow(session: PastSession, onClick: () -> Unit) {
                     } else {
                         stringResource(Res.string.home_grade_grading)
                     },
-                    style = BomTheme.typography.label1.regular,
+                    style = BomTheme.typography.t4.regular,
                     color = BomTheme.colors.fgNeutralMuted,
                 )
             }
@@ -205,7 +205,7 @@ private fun SessionRow(session: PastSession, onClick: () -> Unit) {
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = BomTheme.typography.label1.bold,
+        style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier
             .fillMaxWidth()

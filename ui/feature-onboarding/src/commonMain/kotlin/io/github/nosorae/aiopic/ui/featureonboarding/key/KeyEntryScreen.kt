@@ -132,7 +132,7 @@ fun KeyEntryScreen(
                     if (state.checking) {
                         Text(
                             text = stringResource(Res.string.key_entry_checking, state.keyPageProvider.label),
-                            style = BomTheme.typography.label1Reading.regular,
+                            style = BomTheme.typography.t4.regular,
                             color = BomTheme.colors.fgNeutralMuted,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
@@ -247,7 +247,7 @@ private fun SavedCheck() {
         }
         Text(
             text = stringResource(Res.string.key_entry_saved),
-            style = BomTheme.typography.body1.bold,
+            style = BomTheme.typography.t5.bold,
             color = BomTheme.colors.fgBrand,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -277,12 +277,12 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(Res.string.key_entry_why_title),
-            style = BomTheme.typography.body1.bold,
+            style = BomTheme.typography.t5.bold,
             color = BomTheme.colors.fgNeutral,
         )
         Text(
             text = stringResource(Res.string.key_entry_why_body),
-            style = BomTheme.typography.label1Reading.regular,
+            style = BomTheme.typography.t4.regular,
             color = BomTheme.colors.fgNeutralMuted,
         )
     }
@@ -292,7 +292,7 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
 private fun SectionLabel(text: StringResource, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text),
-        style = BomTheme.typography.label1.bold,
+        style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = modifier,
     )
@@ -309,11 +309,11 @@ private fun Step(number: Int, text: StringResource) {
                 .padding(horizontal = BomSpacing.spacing4),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = number.toString(), style = BomTheme.typography.caption1.bold, color = BomTheme.colors.fgOnBrandSolid)
+            Text(text = number.toString(), style = BomTheme.typography.t2.bold, color = BomTheme.colors.fgOnBrandSolid)
         }
         Text(
             text = stringResource(text),
-            style = BomTheme.typography.body2.regular,
+            style = BomTheme.typography.t5.regular,
             color = BomTheme.colors.fgNeutral,
         )
     }

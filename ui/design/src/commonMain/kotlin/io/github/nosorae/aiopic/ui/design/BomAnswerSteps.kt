@@ -97,7 +97,7 @@ private fun StepNode(step: AnswerStep, done: Boolean, isCurrent: Boolean, fill: 
         }
         Text(
             text = step.label,
-            style = if (isCurrent) BomTheme.typography.label1.bold else BomTheme.typography.label1.medium,
+            style = if (isCurrent) BomTheme.typography.t4.bold else BomTheme.typography.t4.medium,
             color = if (isCurrent) colors.fgNeutral else colors.fgNeutralMuted,
         )
     }

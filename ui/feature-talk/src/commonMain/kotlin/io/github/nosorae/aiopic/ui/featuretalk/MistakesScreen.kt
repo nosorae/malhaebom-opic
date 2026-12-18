@@ -74,7 +74,7 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
 
                 state.shown.isEmpty() -> Text(
                     stringResource(state.filter.empty),
-                    style = BomTheme.typography.body1.regular,
+                    style = BomTheme.typography.t5.regular,
                     color = BomTheme.colors.fgNeutralMuted,
                     modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing24),
                 )
@@ -114,9 +114,9 @@ private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
                 .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(mistake.said, style = typography.body2.regular, color = colors.fgNeutralMuted)
-            Text(mistake.better, style = typography.body1.bold, color = colors.fgNeutral)
-            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.label1.regular, color = colors.fgNeutralMuted)
+            Text(mistake.said, style = typography.t5.regular, color = colors.fgNeutralMuted)
+            Text(mistake.better, style = typography.t5.bold, color = colors.fgNeutral)
+            if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.t4.regular, color = colors.fgNeutralMuted)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(report) }, onClick = {

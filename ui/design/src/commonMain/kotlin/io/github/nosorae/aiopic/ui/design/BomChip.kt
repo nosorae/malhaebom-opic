@@ -88,7 +88,7 @@ fun BomChip(
     ) {
         Text(
             text = text,
-            style = BomTheme.typography.label2.medium,
+            style = BomTheme.typography.t3.medium,
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

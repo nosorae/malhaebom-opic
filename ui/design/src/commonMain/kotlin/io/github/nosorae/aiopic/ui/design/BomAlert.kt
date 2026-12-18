@@ -127,10 +127,10 @@ internal fun BomAlertContent(
             .padding(BomSpacing.spacing24),
     ) {
         if (title != null) {
-            Text(title, style = typography.heading1.bold, color = colors.fgNeutral)
+            Text(title, style = typography.t8.bold, color = colors.fgNeutral)
             Spacer(Modifier.height(BomSpacing.spacing8))
         }
-        Text(message, style = typography.body1.regular, color = colors.fgNeutralSubtle)
+        Text(message, style = typography.t5.regular, color = colors.fgNeutralSubtle)
         Spacer(Modifier.height(BomSpacing.spacing24))
         AlertButtons {
             BomButton(

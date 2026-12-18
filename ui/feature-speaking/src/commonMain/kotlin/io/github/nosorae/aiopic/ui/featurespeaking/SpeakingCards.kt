@@ -73,8 +73,8 @@ private fun HomeCard(title: String, line: String, button: String?, onClick: () -
         Modifier.fillMaxWidth().background(colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16)).padding(BomSpacing.spacing20),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
-        Text(title, style = BomTheme.typography.headline1.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
-        Text(line, style = BomTheme.typography.body1.regular, color = colors.fgNeutral)
+        Text(title, style = BomTheme.typography.t6.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+        Text(line, style = BomTheme.typography.t5.regular, color = colors.fgNeutral)
         if (button != null) BomButton(text = button, onClick = onClick, variant = variant, modifier = Modifier.fillMaxWidth().padding(top = BomSpacing.spacing8))
     }
 }

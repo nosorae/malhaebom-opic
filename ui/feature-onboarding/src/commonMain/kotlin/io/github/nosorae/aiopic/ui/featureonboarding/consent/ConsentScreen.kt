@@ -66,7 +66,7 @@ fun ConsentScreen(onIntent: (ConsentIntent) -> Unit, modifier: Modifier = Modifi
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
         ) {
             consentNotices.forEach { notice ->
-                val style = BomTheme.typography.body1Reading
+                val style = BomTheme.typography.t5Reading
                 Text(
                     text = stringResource(notice),
                     style = if (notice == Res.string.consent_free_tier) style.bold else style.regular,

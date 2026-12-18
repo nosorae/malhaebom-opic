@@ -103,11 +103,11 @@ fun BomButton(
         },
     )
     val textStyle = when {
-        isText && size == BomButtonSize.Small -> typography.label1.bold
-        isText -> typography.body1.bold
-        size == BomButtonSize.Large -> typography.body2.bold
-        size == BomButtonSize.Medium -> typography.label1.bold
-        else -> typography.caption1.bold
+        isText && size == BomButtonSize.Small -> typography.t4.bold
+        isText -> typography.t5.bold
+        size == BomButtonSize.Large -> typography.t5.bold
+        size == BomButtonSize.Medium -> typography.t4.bold
+        else -> typography.t2.bold
     }
     Row(
         modifier = modifier

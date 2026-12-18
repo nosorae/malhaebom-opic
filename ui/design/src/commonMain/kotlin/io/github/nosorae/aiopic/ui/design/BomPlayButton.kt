@@ -84,7 +84,7 @@ fun BomPlayButton(
         // 물결일 때도 글자를 투명하게 남겨 원일 때와 높이가 같다.
         Text(
             text = text,
-            style = BomTheme.typography.headline1.bold,
+            style = BomTheme.typography.t6.bold,
             color = if (enabled) colors.fgBrand else colors.fgDisabled,
             modifier = if (busy) Modifier.alpha(0f) else Modifier,
         )

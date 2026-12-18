@@ -115,7 +115,7 @@ class MotionTest {
     }
 
     @Composable
-    private fun CountUp(key: String? = null) = BomCountUp(77, style = BomTheme.typography.display1.bold, playOnceKey = key)
+    private fun CountUp(key: String? = null) = BomCountUp(77, style = BomTheme.typography.t14.bold, playOnceKey = key)
 
     @Composable
     private fun CheckMark() = BomCheckMark(Modifier.size(96.dp))

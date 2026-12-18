@@ -79,10 +79,10 @@ fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> U
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing16),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
         ) {
-            Text(stringResource(Res.string.export_count, state.count), style = typography.title3.bold, color = colors.fgNeutral)
+            Text(stringResource(Res.string.export_count, state.count), style = typography.t9.bold, color = colors.fgNeutral)
             Text(
                 text = stringResource(if (state.count > 0) Res.string.export_help else Res.string.export_empty),
-                style = typography.body1Reading.regular,
+                style = typography.t5Reading.regular,
                 color = colors.fgNeutralMuted,
             )
             if (state.copied) {
@@ -93,7 +93,7 @@ fun FlagExportScreen(state: FlagExportUiState, onIntent: (FlagExportIntent) -> U
                     BomCheckMark(Modifier.size(BomSpacing.spacing40))
                     Text(
                         text = stringResource(Res.string.export_copied),
-                        style = typography.body1Reading.regular,
+                        style = typography.t5Reading.regular,
                         color = colors.fgNeutral,
                         modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                     )

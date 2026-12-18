@@ -70,7 +70,7 @@ fun PracticeTabScreen(state: PracticeTabUiState, onStart: () -> Unit, onOpenCoac
             )
             Text(
                 text = stringResource(Res.string.practice_hint),
-                style = BomTheme.typography.body2.regular,
+                style = BomTheme.typography.t5.regular,
                 color = BomTheme.colors.fgNeutralMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Gutter),

@@ -67,7 +67,7 @@ private fun SpeakingStartContent(state: SpeakingStartUiState, onIntent: (Speakin
     // 큰 글자에서 안내가 길어져도 시작 버튼은 스크롤 밖 아래에 늘 보인다.
     Column(Modifier.padding(horizontal = BomSpacing.spacing20).padding(bottom = BomSpacing.spacing16)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-            Text(stringResource(Res.string.start_title), style = typography.heading2.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.start_title), style = typography.t7.bold, color = colors.fgNeutral, modifier = Modifier.semantics { heading() })
             Label(stringResource(Res.string.start_minutes))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
                 PRACTICE_MINUTES.forEach { minutes ->
@@ -81,8 +81,8 @@ private fun SpeakingStartContent(state: SpeakingStartUiState, onIntent: (Speakin
                 }
             }
             if (state.route == AudioRoute.Speaker) Body(stringResource(Res.string.start_speaker_hint))
-            Text(stringResource(Res.string.start_commands), style = typography.body2.regular, color = colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
-            Text(stringResource(Res.string.start_cost, usd(state.costUsd)), style = typography.body2.medium, color = colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing8))
+            Text(stringResource(Res.string.start_commands), style = typography.t5.regular, color = colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing16))
+            Text(stringResource(Res.string.start_cost, usd(state.costUsd)), style = typography.t5.medium, color = colors.fgNeutral, modifier = Modifier.padding(top = BomSpacing.spacing8))
             Body(stringResource(Res.string.start_cost_help))
             if (!state.consented) Body(stringResource(Res.string.start_consent), Modifier.padding(top = BomSpacing.spacing8))
             if (state.micDenied) Body(stringResource(Res.string.start_mic_denied), Modifier.padding(top = BomSpacing.spacing8))
@@ -118,12 +118,12 @@ private fun SpeakingStartContent(state: SpeakingStartUiState, onIntent: (Speakin
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(top = BomSpacing.spacing16))
+    Text(text, style = BomTheme.typography.t4.bold, color = BomTheme.colors.fgNeutralMuted, modifier = Modifier.padding(top = BomSpacing.spacing16))
 }
 
 @Composable
 private fun Body(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
+    Text(text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted, modifier = modifier)
 }
 
 private val AudioRoute.label

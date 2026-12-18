@@ -144,7 +144,7 @@ private fun TopRow(talk: TalkState?, chatOnly: Boolean, onToggle: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = BomSpacing.spacing20, end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
         Text(
             talk?.let { stringResource(it.phaseLabel) }.orEmpty(),
-            style = BomTheme.typography.label1.bold,
+            style = BomTheme.typography.t4.bold,
             color = BomTheme.colors.fgNeutralMuted,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -181,7 +181,7 @@ private fun Bubble(line: TalkLine) {
         Box(Modifier.fillMaxWidth(BUBBLE_WIDTH), contentAlignment = if (line.fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
             Text(
                 line.text,
-                style = BomTheme.typography.body1.regular,
+                style = BomTheme.typography.t5.regular,
                 color = colors.fgNeutral,
                 modifier = Modifier
                     // 말풍선을 누르면 캐릭터 누름(대화 시작, 끝)으로 넘어가지 않게 여기서 받는다
@@ -212,23 +212,23 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
         if (!blocked && start != null && !state.starting) {
             Text(
                 stringResource(if (state.talk != null) Res.string.talk_tap_end else Res.string.talk_tap_start),
-                style = typography.label1.regular,
+                style = typography.t4.regular,
                 color = colors.fgNeutralSubtle,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTap).padding(vertical = BomSpacing.spacing12),
             )
         }
-        state.notice?.let { Text(stringResource(it.text), style = typography.body2.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
+        state.notice?.let { Text(stringResource(it.text), style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
         when {
             state.notice == TalkNotice.ConsentNeeded -> BomButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.TapCharacter) }, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
 
             noKey -> {
-                Text(stringResource(Res.string.talk_no_key), style = typography.body2.regular, color = colors.fgNeutralMuted)
+                Text(stringResource(Res.string.talk_no_key), style = typography.t5.regular, color = colors.fgNeutralMuted)
                 BomButton(text = stringResource(Res.string.talk_key), onClick = onOpenKeySettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
             }
 
             state.micDenied -> {
-                Text(stringResource(Res.string.talk_mic_denied), style = typography.body2.regular, color = colors.fgNeutralMuted)
+                Text(stringResource(Res.string.talk_mic_denied), style = typography.t5.regular, color = colors.fgNeutralMuted)
                 BomButton(text = stringResource(Res.string.talk_open_settings), onClick = onOpenSettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
             }
         }

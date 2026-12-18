@@ -42,7 +42,7 @@ fun BomTopBar(
         navigationIcon?.invoke()
         Text(
             text = title,
-            style = BomTheme.typography.headline2.bold,
+            style = BomTheme.typography.t6.bold,
             color = BomTheme.colors.fgNeutral,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

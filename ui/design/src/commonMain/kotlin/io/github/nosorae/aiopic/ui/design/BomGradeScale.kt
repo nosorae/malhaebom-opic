@@ -91,7 +91,7 @@ fun BomGradeScale(grades: List<String>, low: Int, high: Int, description: String
                 Text(
                     grade,
                     Modifier.weight(1f),
-                    style = if (inRange) typography.caption1.bold else typography.caption1.regular,
+                    style = if (inRange) typography.t2.bold else typography.t2.regular,
                     color = if (inRange) colors.fgBrand else colors.fgNeutralSubtle,
                     textAlign = TextAlign.Center,
                 )

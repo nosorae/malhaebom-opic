@@ -109,24 +109,24 @@ private fun Practice(practice: SpeakingState, level: Float) {
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4)) {
-                Text(status, style = typography.heading1.bold, color = colors.fgNeutral, textAlign = TextAlign.Center)
-                Text(stringResource(Res.string.running_left, practice.minutesLeft), style = typography.body1.medium, color = colors.fgNeutral)
+                Text(status, style = typography.t8.bold, color = colors.fgNeutral, textAlign = TextAlign.Center)
+                Text(stringResource(Res.string.running_left, practice.minutesLeft), style = typography.t5.medium, color = colors.fgNeutral)
             }
         }
         if (practice.status != SpeakingStatus.Paused && practice.reconnects == 0) BomVoiceRibbon(level)
-        Text(stringResource(Res.string.running_saved, practice.savedCount), style = typography.body1.medium, color = colors.fgNeutral)
-        Text(stringResource(Res.string.running_screen_off), style = typography.body2.regular, color = colors.fgNeutralMuted)
+        Text(stringResource(Res.string.running_saved, practice.savedCount), style = typography.t5.medium, color = colors.fgNeutral)
+        Text(stringResource(Res.string.running_screen_off), style = typography.t5.regular, color = colors.fgNeutralMuted)
         val toggle = stringResource(if (open) Res.string.running_transcript_open else Res.string.running_transcript_closed)
         Text(
             stringResource(Res.string.running_transcript),
-            style = typography.body2.medium,
+            style = typography.t5.medium,
             color = colors.fgBrand,
             modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics { stateDescription = toggle }.padding(vertical = BomSpacing.spacing12),
         )
         if (open) practice.transcript.forEach { TranscriptLine(it) }
         Text(
             stringResource(Res.string.running_cost, usd(practice.usage.costUsd)),
-            style = typography.label1.regular,
+            style = typography.t4.regular,
             color = colors.fgNeutralMuted,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.End,
@@ -137,8 +137,8 @@ private fun Practice(practice: SpeakingState, level: Float) {
 @Composable
 private fun TranscriptLine(line: Line) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing2)) {
-        Text(stringResource(if (line.speaker == Speaker.User) Res.string.running_me else Res.string.running_coach_name), style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgNeutralMuted)
-        Text(line.text, style = BomTheme.typography.body2.regular, color = BomTheme.colors.fgNeutral)
+        Text(stringResource(if (line.speaker == Speaker.User) Res.string.running_me else Res.string.running_coach_name), style = BomTheme.typography.t4.bold, color = BomTheme.colors.fgNeutralMuted)
+        Text(line.text, style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral)
     }
 }
 

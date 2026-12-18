@@ -212,7 +212,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
             caption?.let {
                 Text(
                     text = it,
-                    style = BomTheme.typography.heading2.bold,
+                    style = BomTheme.typography.t7.bold,
                     color = if (recording) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter),
@@ -222,7 +222,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
                 // ponytail: 들어올 때마다 Play 전에 한 번 보인다. 익숙한 사용자가 거슬려 하면 본 적 있는지 설정에 남긴다.
                 Text(
                     text = stringResource(Res.string.practice_hint),
-                    style = BomTheme.typography.body2.regular,
+                    style = BomTheme.typography.t5.regular,
                     color = BomTheme.colors.fgNeutralMuted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter),
@@ -231,7 +231,7 @@ fun PracticeScreen(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit, m
             state.error?.let {
                 Text(
                     text = stringResource(it.message),
-                    style = BomTheme.typography.body2.medium,
+                    style = BomTheme.typography.t5.medium,
                     color = BomTheme.colors.fgCritical,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Gutter).testTag("practice-error"),
@@ -265,7 +265,7 @@ internal fun WhyThisQuestion(weakness: PracticeWeakness?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (weakness == null) {
-            Text(stringResource(Res.string.practice_any_type), style = BomTheme.typography.label1.medium, color = colors.fgNeutralMuted)
+            Text(stringResource(Res.string.practice_any_type), style = BomTheme.typography.t4.medium, color = colors.fgNeutralMuted)
             return@Row
         }
         // 큰 글자에서는 유형 이름 쪽이 줄을 바꾸고 점수는 한 줄로 남는다.
@@ -275,12 +275,12 @@ internal fun WhyThisQuestion(weakness: PracticeWeakness?) {
                 append("  ")
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.fgNeutral)) { append(weakness.typeName) }
             },
-            style = BomTheme.typography.label1.medium,
+            style = BomTheme.typography.t4.medium,
             color = colors.fgNeutralMuted,
             modifier = Modifier.weight(1f, fill = false),
         )
         BomProgressBar(weakness.score / 100f, Modifier.width(BomSpacing.spacing32).height(BomSpacing.spacing4))
-        Text(stringResource(Res.string.practice_weak_score, weakness.score), style = BomTheme.typography.label1.bold, color = colors.fgBrand)
+        Text(stringResource(Res.string.practice_weak_score, weakness.score), style = BomTheme.typography.t4.bold, color = colors.fgBrand)
     }
 }
 
@@ -306,14 +306,14 @@ internal fun ScriptPanel(script: String) {
                 .testTag("practice-script-toggle"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(Res.string.practice_script), style = BomTheme.typography.label1.bold, color = colors.fgNeutral, modifier = Modifier.weight(1f))
-            Text(toggle, style = BomTheme.typography.label1.medium, color = colors.fgBrand)
+            Text(stringResource(Res.string.practice_script), style = BomTheme.typography.t4.bold, color = colors.fgNeutral, modifier = Modifier.weight(1f))
+            Text(toggle, style = BomTheme.typography.t4.medium, color = colors.fgBrand)
         }
         if (open) {
             // AL 스크립트(16~20문장)를 다 펴면 녹음 상태와 목소리 띠가 화면 밖으로 밀린다. 칸 높이를 묶고 칸 안에서 스크롤한다.
             Text(
                 script,
-                style = BomTheme.typography.body2.regular,
+                style = BomTheme.typography.t5.regular,
                 color = colors.fgNeutral,
                 modifier = Modifier
                     .heightIn(max = ScriptMaxHeight)

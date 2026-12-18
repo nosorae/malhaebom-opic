@@ -44,14 +44,14 @@ internal fun ExamFinished(questionCount: Int, sessionId: String, modifier: Modif
         }
         Text(
             text = stringResource(Res.string.exam_finished_title, questionCount),
-            style = BomTheme.typography.title2.bold,
+            style = BomTheme.typography.t11.bold,
             color = BomTheme.colors.fgNeutral,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         Text(
             text = stringResource(Res.string.exam_finished_next),
-            style = BomTheme.typography.body1Reading.regular,
+            style = BomTheme.typography.t5Reading.regular,
             color = BomTheme.colors.fgNeutralMuted,
             textAlign = TextAlign.Center,
         )

@@ -153,7 +153,7 @@ private fun LazyListScope.feedback(
         SectionTitle(stringResource(Res.string.answer_score))
         Box(Modifier.padding(horizontal = BomSpacing.spacing20), contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.Bottom) {
-                val style = BomTheme.typography.title1.bold
+                val style = BomTheme.typography.t12.bold
                 BomCountUp(feedback.score, style = style, color = BomTheme.colors.fgNeutral, playOnceKey = "answer-score:$answerId:${feedback.score}")
                 Text(stringResource(Res.string.answer_score_unit), style = style, color = BomTheme.colors.fgNeutral)
             }
@@ -224,7 +224,7 @@ private fun LazyListScope.feedback(
 @Composable
 private fun Metric(label: String, value: String) {
     BomListCell(title = label) {
-        Text(value, style = BomTheme.typography.body2.bold, color = BomTheme.colors.fgNeutral)
+        Text(value, style = BomTheme.typography.t5.bold, color = BomTheme.colors.fgNeutral)
     }
 }
 

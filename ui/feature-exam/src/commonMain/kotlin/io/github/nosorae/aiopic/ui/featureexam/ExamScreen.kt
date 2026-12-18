@@ -366,7 +366,7 @@ private fun QuestionStep(
         state.error?.let {
             Text(
                 text = stringResource(it.message),
-                style = BomTheme.typography.body2.medium,
+                style = BomTheme.typography.t5.medium,
                 color = BomTheme.colors.fgCritical,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Gutter).testTag("exam-error"),
@@ -389,7 +389,7 @@ private fun QuestionStep(
 @Composable
 private fun RemainingTime(remaining: Duration, limit: Duration?) {
     val colors = BomTheme.colors
-    val style = BomTheme.typography.label1.bold
+    val style = BomTheme.typography.t4.bold
     // 원은 옆 글자 높이에 맞춰 글자 크기 설정을 따른다.
     val ring = with(LocalDensity.current) { style.fontSize.toDp() }
     Row(
@@ -483,7 +483,7 @@ private fun RecalibrationCards(selected: Recalibration?, onSelect: (Recalibratio
             ) {
                 Text(
                     text = stringResource(choice.label),
-                    style = if (chosen) BomTheme.typography.body1.bold else BomTheme.typography.body1.medium,
+                    style = if (chosen) BomTheme.typography.t5.bold else BomTheme.typography.t5.medium,
                     color = if (chosen) colors.fgBrand else colors.fgNeutral,
                     modifier = Modifier.weight(1f),
                 )
@@ -536,7 +536,7 @@ private fun PhaseText(state: ExamUiState) {
     }
     Text(
         text = text,
-        style = BomTheme.typography.heading2.bold,
+        style = BomTheme.typography.t7.bold,
         color = if (state.phase == QuestionPhase.Recording) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = Gutter).testTag("exam-phase"),
@@ -547,7 +547,7 @@ private fun PhaseText(state: ExamUiState) {
 private fun Description(text: String, align: TextAlign = TextAlign.Start) {
     Text(
         text = text,
-        style = BomTheme.typography.body1.regular,
+        style = BomTheme.typography.t5.regular,
         color = BomTheme.colors.fgNeutralMuted,
         textAlign = align,
         modifier = Modifier.padding(horizontal = Gutter),

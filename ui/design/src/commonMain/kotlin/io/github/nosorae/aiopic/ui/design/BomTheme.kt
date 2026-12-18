@@ -55,7 +55,6 @@ fun BomTheme(
     val family = FontFamily(
         Font(Res.font.pretendard_regular, FontWeight.Normal),
         Font(Res.font.pretendard_medium, FontWeight.Medium),
-        Font(Res.font.pretendard_semi_bold, FontWeight.SemiBold),
         Font(Res.font.pretendard_bold, FontWeight.Bold),
     )
     val typography = remember(family) { BomTypography(family) }
@@ -68,7 +67,7 @@ fun BomTheme(
     ) {
         MaterialTheme(colorScheme = scheme) {
             CompositionLocalProvider(LocalContentColor provides colors.fgNeutral) {
-                ProvideTextStyle(typography.body1.regular, content)
+                ProvideTextStyle(typography.t5.regular, content)
             }
         }
     }

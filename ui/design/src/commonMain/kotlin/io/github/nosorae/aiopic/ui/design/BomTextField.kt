@@ -68,16 +68,16 @@ fun BomTextField(
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
         if (title != null) {
-            Text(title, style = typography.label1.bold, color = colors.fgNeutralMuted)
+            Text(title, style = typography.t4.bold, color = colors.fgNeutralMuted)
         }
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             enabled = enabled,
             singleLine = singleLine,
-            textStyle = typography.body2.regular.copy(
+            textStyle = typography.t5.regular.copy(
                 color = if (enabled) colors.fgNeutral else colors.fgNeutralSubtle,
-                fontFamily = fontFamily ?: typography.body2.regular.fontFamily,
+                fontFamily = fontFamily ?: typography.t5.regular.fontFamily,
             ),
             cursorBrush = SolidColor(colors.fgBrand),
             keyboardOptions = keyboardOptions,
@@ -97,7 +97,7 @@ fun BomTextField(
                         if (value.isEmpty() && placeholder.isNotEmpty()) {
                             Text(
                                 text = placeholder,
-                                style = typography.body2.regular,
+                                style = typography.t5.regular,
                                 color = if (enabled) colors.fgNeutralSubtle else colors.fgDisabled,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -112,7 +112,7 @@ fun BomTextField(
         if (description != null) {
             Text(
                 text = description,
-                style = typography.caption1.regular,
+                style = typography.t2.regular,
                 color = if (enabled && error) colors.fgCritical else colors.fgNeutralSubtle,
             )
         }

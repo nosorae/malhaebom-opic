@@ -280,7 +280,7 @@ private const val PRIVACY_POLICY_URL = "https://github.com/nosorae/malhaebom-opi
 private fun SectionLabel(text: StringResource) {
     Text(
         text = stringResource(text),
-        style = BomTheme.typography.label1.bold,
+        style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(
             start = BomSpacing.spacing20,
@@ -295,7 +295,7 @@ private fun SectionLabel(text: StringResource) {
 private fun Notice(text: String) {
     Text(
         text = text,
-        style = BomTheme.typography.label1.regular,
+        style = BomTheme.typography.t4.regular,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8),
     )
@@ -332,7 +332,7 @@ private fun QuestionImportNotice(result: QuestionImportResult) {
     }
     Text(
         text = text,
-        style = BomTheme.typography.label1.regular,
+        style = BomTheme.typography.t4.regular,
         color = if (result is QuestionImportResult.Imported) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgCritical,
         modifier = Modifier
             .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8)

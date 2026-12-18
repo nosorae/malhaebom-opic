@@ -33,7 +33,7 @@ import kotlin.time.Instant
 internal fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = BomTheme.typography.label1.bold,
+        style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier
             .fillMaxWidth()
@@ -46,7 +46,7 @@ internal fun SectionTitle(text: String) {
 internal fun Paragraph(text: String, secondary: Boolean = false) {
     Text(
         text = text,
-        style = BomTheme.typography.body1Reading.regular,
+        style = BomTheme.typography.t5Reading.regular,
         color = if (secondary) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgNeutral,
         modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
     )

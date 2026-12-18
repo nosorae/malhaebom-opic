@@ -54,7 +54,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
     BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.expressions_title)) }) {
         val detail = state.detail
         if (detail == null) {
-            if (state.loaded) Text(stringResource(Res.string.detail_missing), style = typography.body1.regular, color = colors.fgNeutralMuted, modifier = Modifier.padding(Gutter))
+            if (state.loaded) Text(stringResource(Res.string.detail_missing), style = typography.t5.regular, color = colors.fgNeutralMuted, modifier = Modifier.padding(Gutter))
             return@BomScreen
         }
         val card = detail.card
@@ -62,7 +62,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = BomSpacing.spacing16),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing24),
         ) {
-            Field(stringResource(Res.string.detail_said)) { DiffText(card, better = false, style = typography.body1Reading.regular) }
+            Field(stringResource(Res.string.detail_said)) { DiffText(card, better = false, style = typography.t5Reading.regular) }
             if (state.editing) {
                 BomTextField(value = state.draftBetter, onValueChange = { onIntent(ExpressionDetailIntent.ChangeBetter(it)) }, title = stringResource(Res.string.detail_better), singleLine = false)
                 BomTextField(value = state.draftMeaning, onValueChange = { onIntent(ExpressionDetailIntent.ChangeMeaning(it)) }, title = stringResource(Res.string.detail_meaning), singleLine = false)
@@ -72,7 +72,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
                 }
             } else {
                 Field(stringResource(Res.string.detail_better)) {
-                    DiffText(card, better = true, style = typography.headline1.medium)
+                    DiffText(card, better = true, style = typography.t6.medium)
                     BomButton(
                         text = stringResource(Res.string.detail_listen),
                         onClick = { onIntent(ExpressionDetailIntent.Listen) },
@@ -86,7 +86,7 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
             Field(stringResource(Res.string.detail_context)) { Value(card.context) }
             Field(stringResource(Res.string.detail_history)) {
                 Value(stringResource(Res.string.detail_history_value, card.reviewCount, card.againCount, detail.nextReview.month.ordinal + 1, detail.nextReview.day))
-                if (state.intervalExtended) Text(stringResource(Res.string.detail_interval_extended), style = typography.body2.medium, color = colors.fgBrand)
+                if (state.intervalExtended) Text(stringResource(Res.string.detail_interval_extended), style = typography.t5.medium, color = colors.fgBrand)
             }
             if (!state.editing) {
                 Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -120,14 +120,14 @@ fun ExpressionDetailScreen(state: ExpressionDetailUiState, onIntent: (Expression
 @Composable
 private fun Field(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
-        Text(title, style = BomTheme.typography.label1.bold, color = BomTheme.colors.fgNeutralMuted)
+        Text(title, style = BomTheme.typography.t4.bold, color = BomTheme.colors.fgNeutralMuted)
         content()
     }
 }
 
 @Composable
 private fun Value(text: String) {
-    Text(text, style = BomTheme.typography.body1Reading.regular, color = BomTheme.colors.fgNeutral)
+    Text(text, style = BomTheme.typography.t5Reading.regular, color = BomTheme.colors.fgNeutral)
 }
 
 internal object ExpressionDetailSamples {

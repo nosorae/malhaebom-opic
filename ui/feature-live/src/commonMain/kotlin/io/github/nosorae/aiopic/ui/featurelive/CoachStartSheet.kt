@@ -96,34 +96,34 @@ private fun CoachStartContent(state: CoachStartUiState, onSelectGrade: (String) 
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8)) {
             Text(
                 stringResource(Res.string.live_sheet_title),
-                style = typography.heading2.bold,
+                style = typography.t7.bold,
                 color = colors.fgNeutral,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(stringResource(Res.string.live_sheet_body), style = typography.body2.regular, color = colors.fgNeutralMuted)
+            Text(stringResource(Res.string.live_sheet_body), style = typography.t5.regular, color = colors.fgNeutralMuted)
             Text(
                 stringResource(Res.string.live_target_grade),
-                style = typography.label1.bold,
+                style = typography.t4.bold,
                 color = colors.fgNeutralMuted,
                 modifier = Modifier.padding(top = BomSpacing.spacing16),
             )
             TargetGradeChips(state.grades, state.selected, onSelectGrade)
-            Text(stringResource(Res.string.live_target_grade_help), style = typography.label1.regular, color = colors.fgNeutralMuted)
+            Text(stringResource(Res.string.live_target_grade_help), style = typography.t4.regular, color = colors.fgNeutralMuted)
             Text(
                 stringResource(Res.string.live_sheet_earphones),
-                style = typography.body2.regular,
+                style = typography.t5.regular,
                 color = colors.fgNeutral,
                 modifier = Modifier.padding(top = BomSpacing.spacing16),
             )
-            Text(stringResource(Res.string.live_sheet_duration), style = typography.body2.regular, color = colors.fgNeutral)
+            Text(stringResource(Res.string.live_sheet_duration), style = typography.t5.regular, color = colors.fgNeutral)
             state.unfinished?.let { session ->
                 Text(
                     stringResource(Res.string.live_sheet_unfinished),
-                    style = typography.label1.bold,
+                    style = typography.t4.bold,
                     color = colors.fgNeutralMuted,
                     modifier = Modifier.padding(top = BomSpacing.spacing16),
                 )
-                Text(session.question, style = typography.body2.medium, color = colors.fgNeutral, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(session.question, style = typography.t5.medium, color = colors.fgNeutral, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         val unfinished = state.unfinished

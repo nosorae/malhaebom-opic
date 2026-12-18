@@ -149,7 +149,7 @@ fun HistoryScreen(
                         Box(Modifier.align(Alignment.CenterVertically)) {
                             Text(
                                 text = stringResource(Res.string.history_score, weakness.score),
-                                style = BomTheme.typography.body2.bold,
+                                style = BomTheme.typography.t5.bold,
                                 color = BomTheme.colors.fgNeutral,
                             )
                             // 지난번에 본 것보다 오른 점수를 처음 볼 때 점수 둘레에 작은 축하를 한다(#198). 줄이 화면에 들어올 때 터지고, 그때 본 표시를 남긴다.
@@ -223,7 +223,7 @@ private fun SessionRow(row: HistorySession, onClick: () -> Unit, modifier: Modif
     ) {
         val grade = row.session.grade
         when {
-            grade != null -> Text(grade.range, style = BomTheme.typography.headline2.bold, color = BomTheme.colors.fgNeutral)
+            grade != null -> Text(grade.range, style = BomTheme.typography.t6.bold, color = BomTheme.colors.fgNeutral)
             row.session.gradeError != null -> Status(stringResource(Res.string.history_grade_failed), failed = true)
             row.answered == 0 -> Unit
             row.analyzed < row.answered -> Status(stringResource(Res.string.history_grade_waiting, row.analyzed, row.answered))
@@ -272,7 +272,7 @@ private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Mod
 
             is AnswerAnalysis.Done -> Text(
                 text = stringResource(Res.string.history_score, analysis.feedback.score),
-                style = BomTheme.typography.headline2.bold,
+                style = BomTheme.typography.t6.bold,
                 color = BomTheme.colors.fgNeutral,
             )
         }
@@ -283,7 +283,7 @@ private fun PracticeRow(row: HistoryPractice, onClick: () -> Unit, modifier: Mod
 private fun Status(text: String, failed: Boolean = false) {
     Text(
         text = text,
-        style = BomTheme.typography.label1.regular,
+        style = BomTheme.typography.t4.regular,
         color = if (failed) BomTheme.colors.fgCritical else BomTheme.colors.fgNeutralMuted,
     )
 }
@@ -316,7 +316,7 @@ private val SessionGrade.range: String get() = if (low == high) low else "$low ~
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = BomTheme.typography.label1.bold,
+        style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier
             .fillMaxWidth()
@@ -329,7 +329,7 @@ private fun SectionTitle(text: String) {
 private fun Body(text: String) {
     Text(
         text = text,
-        style = BomTheme.typography.body1Reading.regular,
+        style = BomTheme.typography.t5Reading.regular,
         color = BomTheme.colors.fgNeutralMuted,
         modifier = Modifier.fillMaxWidth().padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing4),
     )
