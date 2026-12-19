@@ -53,7 +53,6 @@ import io.github.nosorae.aiopic.ui.featuresettings.SettingsViewModel
 import io.github.nosorae.aiopic.ui.featuresettings.consent.PendingAnalysis
 import io.github.nosorae.aiopic.ui.featuresettings.haptics.HapticsStore
 import io.github.nosorae.aiopic.ui.featuresettings.model.ModelSelectionStore
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
 import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
@@ -171,8 +170,6 @@ interface AppGraph {
     @Provides fun hapticsStore(settings: AppSettings): HapticsStore = settings
 
     @Provides fun liveConsent(settings: AppSettings): LiveConsent = settings
-
-    @Provides fun speakingPrefsStore(settings: AppSettings): SpeakingPrefsStore = settings
 
     @Provides fun pendingAnalysis(jobs: AnalysisJobs): PendingAnalysis = PendingAnalysis(jobs::cancelAll)
 

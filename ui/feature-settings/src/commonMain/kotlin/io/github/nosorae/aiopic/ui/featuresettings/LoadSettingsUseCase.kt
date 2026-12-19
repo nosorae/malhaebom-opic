@@ -11,8 +11,6 @@ import io.github.nosorae.aiopic.ui.featuresettings.haptics.HapticsStore
 import io.github.nosorae.aiopic.ui.featuresettings.key.KeyStatus
 import io.github.nosorae.aiopic.ui.featuresettings.key.maskKey
 import io.github.nosorae.aiopic.ui.featuresettings.model.ModelSelectionStore
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
 
@@ -24,7 +22,6 @@ data class LoadedSettings(
     val themeMode: ThemeMode,
     val consentGiven: Boolean,
     val hapticsOn: Boolean,
-    val speaking: SpeakingPrefs,
 )
 
 /**
@@ -40,7 +37,6 @@ class LoadSettingsUseCase(
     private val keyVault: KeyVault,
     private val voiceConsent: VoiceConsent,
     private val hapticsStore: HapticsStore,
-    private val speakingPrefsStore: SpeakingPrefsStore,
 ) {
     suspend operator fun invoke(): LoadedSettings {
         val choice = modelCatalog.choose(modelSelectionStore.selectedModelId())
@@ -53,7 +49,6 @@ class LoadSettingsUseCase(
             themeMode = themeModeStore.themeMode.value,
             consentGiven = voiceConsent.isGiven(),
             hapticsOn = hapticsStore.hapticsOn(),
-            speaking = speakingPrefsStore.speakingPrefs(),
         )
     }
 }
