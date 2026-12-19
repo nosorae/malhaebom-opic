@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import io.github.nosorae.aiopic.engine.talk.Fact
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +57,9 @@ class PartnerViewModel(
     private val _uiState = MutableStateFlow(PartnerUiState())
     val uiState: StateFlow<PartnerUiState> = _uiState.asStateFlow()
 
+    /** 저장하고 완료 표시를 보였다 끄는 일. 다시 저장하거나 고치기 시작하면 앞의 것을 멈춰 표시가 늦게 켜지거나 일찍 꺼지지 않게 한다. */
+    private var savedShown: Job? = null
+
     init {
         viewModelScope.launch {
             val wishes = loadWishesUseCase()
@@ -66,14 +70,18 @@ class PartnerViewModel(
 
     fun onIntent(intent: PartnerIntent) {
         when (intent) {
-            is PartnerIntent.TypeWishes -> _uiState.update { it.copy(wishesDraft = intent.text, wishesSaved = false) }
+            is PartnerIntent.TypeWishes -> {
+                savedShown?.cancel()
+                _uiState.update { it.copy(wishesDraft = intent.text, wishesSaved = false) }
+            }
 
             PartnerIntent.SaveWishes -> {
                 val state = _uiState.value
                 if (!state.canSaveWishes) return
                 val text = state.wishesDraft.trim()
                 _uiState.update { it.copy(wishes = text, wishesDraft = text) }
-                viewModelScope.launch {
+                savedShown?.cancel()
+                savedShown = viewModelScope.launch {
                     saveWishesUseCase(text)
                     _uiState.update { it.copy(wishesSaved = true) }
                     delay(SAVED_SHOWN_MILLIS)

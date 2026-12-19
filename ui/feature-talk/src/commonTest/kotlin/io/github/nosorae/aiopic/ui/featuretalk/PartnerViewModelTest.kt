@@ -140,4 +140,17 @@ class PartnerViewModelTest {
 
         assertFalse(viewModel.uiState.value.wishesSaved)
     }
+
+    @Test
+    fun `D10 이어서 다시 저장하면 앞 저장의 시간으로 표시가 꺼지지 않는다`() = test { _, viewModel ->
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+        advanceTimeBy(SAVED_SHOWN_MILLIS - 500)
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly, please."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+
+        advanceTimeBy(1_000)
+
+        assertTrue(viewModel.uiState.value.wishesSaved)
+    }
 }
