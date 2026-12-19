@@ -2600,8 +2600,10 @@
       ],
       "done": "./gradlew :apps:opic:shared:allTests :apps:opic:androidApp:testDebugUnitTest",
       "done_desc": "AppRoute 와 RouteContent 에 오픽 경로가 없고, 분석 알림과 복습 알림 링크, 복습 위젯(Android, iOS), 답변 분석 BGTask, 옛 흐름 UI 테스트가 빠진다",
-      "status": "todo",
-      "issue": 368
+      "status": "done",
+      "issue": 368,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-modules",
