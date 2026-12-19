@@ -2488,6 +2488,27 @@
       "issue": 361,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "talk-uiux",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 탭에 연결 중 표시, 다시 연결 버튼, 말풍선 아이콘을 둔다",
+      "dependsOn": [
+        "talk-status"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "여는 중에 점 무리와 안내가 보이고, 망 실패와 그 밖의 실패에 다시 연결 버튼이 있고, 채팅만 보기 아이콘이 말풍선이다",
+      "status": "doing",
+      "issue": 375,
+      "start": "2026-12-19"
     }
   ]
 }
