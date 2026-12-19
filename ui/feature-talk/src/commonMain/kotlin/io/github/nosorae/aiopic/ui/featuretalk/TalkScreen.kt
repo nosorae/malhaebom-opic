@@ -184,9 +184,9 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
 private fun TopRow(talk: TalkState?, chatOnly: Boolean, canClear: Boolean, onToggle: () -> Unit, onClear: () -> Unit) {
     val description = stringResource(Res.string.talk_chat_only)
     val toggle = stringResource(if (chatOnly) Res.string.talk_chat_only_on else Res.string.talk_chat_only_off)
-    // 상태 글은 줄 가운데에 둔다. 오른쪽 버튼 두 개 폭(96dp)만큼 양쪽을 비워 겹치지 않게 한다(F21.8).
+    // 상태 글은 줄 가운데에 둔다. 오른쪽 버튼 두 개와 끝 여백 폭만큼 양쪽을 비워 겹치지 않게 한다(F21.8).
     Box(Modifier.fillMaxWidth().testTag(TALK_TOP_ROW_TAG).heightIn(min = 48.dp)) {
-        if (talk != null) Status(talk, Modifier.align(Alignment.Center).padding(horizontal = 96.dp))
+        if (talk != null) Status(talk, Modifier.align(Alignment.Center).padding(horizontal = TOP_BUTTONS_WIDTH))
         Row(Modifier.align(Alignment.CenterEnd).padding(end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) { TopButtons(chatOnly, canClear, description, toggle, onToggle, onClear) }
     }
 }
@@ -219,17 +219,15 @@ private fun PauseBars(color: Color, modifier: Modifier = Modifier, big: Boolean 
 
 @Composable
 private fun TopButtons(chatOnly: Boolean, canClear: Boolean, description: String, toggle: String, onToggle: () -> Unit, onClear: () -> Unit) {
-    run {
-        // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
-        if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
-        BomIconButton(
-            icon = DesignRes.drawable.icon_normal_document_text,
-            contentDescription = description,
-            onClick = onToggle,
-            tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
-            modifier = Modifier.semantics { stateDescription = toggle },
-        )
-    }
+    // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
+    if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
+    BomIconButton(
+        icon = DesignRes.drawable.icon_normal_document_text,
+        contentDescription = description,
+        onClick = onToggle,
+        tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
+        modifier = Modifier.semantics { stateDescription = toggle },
+    )
 }
 
 /** 말풍선 목록. 새 줄이 오면 맨 아래로 내린다. */
@@ -332,6 +330,9 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
         }
     }
 }
+
+/** 위 줄 오른쪽 버튼 두 개(48dp씩)와 끝 여백(spacing8)을 합친 폭. 상태 글이 이만큼 양쪽을 비운다. */
+private val TOP_BUTTONS_WIDTH = 104.dp
 
 /** 일시정지 때 캐릭터를 덮는 배경색의 불투명도. 캐릭터가 비쳐 보이되 멈춘 것이 분명하다. */
 private const val PAUSED_SCRIM_ALPHA = 0.6f
