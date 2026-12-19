@@ -30,7 +30,7 @@ lane :play do
     skip_upload_aab: true,
     skip_upload_changelogs: true,
     skip_upload_images: !images?(metadata),
-    skip_upload_screenshots: !images?(metadata)
+    skip_upload_screenshots: !images?(File.join(metadata, "ko-KR/images/phoneScreenshots"))
   )
 end
 

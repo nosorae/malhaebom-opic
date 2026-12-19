@@ -81,7 +81,8 @@ class AppIconTest(unittest.TestCase):
 class StoreScreenshotTest(unittest.TestCase):
     def test_play_phone_screenshots(self):
         shots = screenshots(PLAY_IMAGES / "phoneScreenshots")
-        self.assertTrue(4 <= len(shots) <= 8, f"{len(shots)}장")
+        # 비어 있으면 fastlane 이 콘솔의 이미지를 그대로 둔다. 올릴 때는 4장 이상이어야 한다
+        self.assertTrue(len(shots) == 0 or 4 <= len(shots) <= 8, f"{len(shots)}장")
         for shot in shots:
             with self.subTest(shot.name):
                 width, height, _ = png_info(shot)
@@ -90,7 +91,7 @@ class StoreScreenshotTest(unittest.TestCase):
 
     def test_app_store_screenshots_are_iphone_69(self):
         shots = screenshots(APP_STORE_SHOTS)
-        self.assertTrue(4 <= len(shots) <= 10, f"{len(shots)}장")
+        self.assertTrue(len(shots) == 0 or 4 <= len(shots) <= 10, f"{len(shots)}장")
         for shot in shots:
             with self.subTest(shot.name):
                 self.assertEqual(IPHONE_69, png_info(shot)[:2])

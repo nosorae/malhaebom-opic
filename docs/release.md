@@ -53,6 +53,8 @@ fastlane store                                              # 한 스토어만: 
 
 스크린샷은 에뮬레이터와 시뮬레이터에서 실제 앱 화면을 찍는다. 예전의 지어낸 예시 기록과 스크린샷 자동 테스트는 오픽 화면과 함께 지웠다(ADR 0061). 대화, 실수, 내 원어민, 설정 화면을 찍고, 대화 중 화면은 실시간 대화가 되는 키를 앱에 넣은 뒤에 찍는다.
 
+Android 는 `scripts/screenshots/store_android.sh` 가 데모 모드와 캡처를 맡는다. `start` 로 상태 표시줄을 고정하고, 화면마다 `shot 1_talk` 처럼 찍고, `stop` 으로 끝낸다. 폴더마다 4장 이상이어야 올린다(`scripts/test_store_assets.py`).
+
 ```sh
 # Play 폰 스크린샷(세로 9:16 이상, 1080 이상). 상태 표시줄을 고정한 뒤 찍는다
 adb shell settings put global sysui_demo_allowed 1
