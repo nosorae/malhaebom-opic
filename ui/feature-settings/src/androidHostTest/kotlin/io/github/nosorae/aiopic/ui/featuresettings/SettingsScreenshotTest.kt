@@ -27,22 +27,17 @@ class SettingsScreenshotTest {
 
     @Test fun fellBack() = shot(SettingsSamples.fellBack)
 
-    /** 동의 철회 뒤, 답변 타이머 켬, 틀린 문항 파일을 고른 뒤(F1.3, F2.7, F6.3). */
-    @Test fun practiceSet() = shot(SettingsSamples.practiceSet)
+    /** 동의를 철회한 뒤(F1.3). */
+    @Test fun consentRevoked() = shot(SettingsSamples.consentRevoked)
 
-    @Test fun practiceSetDark() = shot(SettingsSamples.practiceSet, dark = true)
-
-    @Test fun imported() = shot(SettingsSamples.imported)
-
-    /** #161: 기기 음성을 골랐는데 고품질 기기 음성이 없으면 받는 곳을 안내한다. */
-    @Test fun deviceVoice() = shot(SettingsSamples.deviceVoice)
+    @Test fun consentRevokedDark() = shot(SettingsSamples.consentRevoked, dark = true)
 
     /** F24.2: 앱이 내 원어민을 넘기면 맨 위에 그 줄이 있다. */
     @Test fun partner() = shot(SettingsSamples.default, partner = true)
 
     private fun shot(state: SettingsUiState, dark: Boolean = false, partner: Boolean = false) = captureRoboImage {
         BomTheme(darkTheme = dark) {
-            SettingsScreen(state, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}, onOpenPartner = if (partner) ({}) else null)
+            SettingsScreen(state, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenAppInfo = {}, onOpenPartner = if (partner) ({}) else null)
         }
     }
 }

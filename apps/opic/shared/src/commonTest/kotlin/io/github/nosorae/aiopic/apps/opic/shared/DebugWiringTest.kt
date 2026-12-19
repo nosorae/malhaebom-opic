@@ -8,12 +8,8 @@ import io.github.nosorae.aiopic.engine.question.model.Question
 import io.github.nosorae.aiopic.engine.question.model.QuestionType
 import io.github.nosorae.aiopic.engine.session.model.ExamSession
 import io.github.nosorae.aiopic.libs.debug.network.fakeHttpEngine
-import io.github.nosorae.aiopic.libs.llmgemini.GeminiUpload
-import io.github.nosorae.aiopic.libs.llmgemini.RawResponse
-import io.github.nosorae.aiopic.libs.llmgemini.api.AudioPart
 import io.github.nosorae.aiopic.libs.llmgemini.api.LlmRequest
 import io.github.nosorae.aiopic.libs.llmgemini.api.LlmResult
-import io.github.nosorae.aiopic.libs.recorder.api.RecordingFailure
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -22,10 +18,8 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,27 +53,15 @@ class DebugWiringTest {
     }
 
     @Test
-    fun `녹음 실패 스위치가 켜져 있을 때만 멈추면 조각 쓰기 실패로 알린다`() = runTest {
-        var fail = false
-        val recorder = FakeRecorder.withDebugTools(fail = { fail })
-
-        assertNull(recorder.stop().failure)
-        fail = true
-        assertEquals(RecordingFailure.WriteFailed, recorder.stop().failure)
-    }
-
-    @Test
-    fun `설정 패널은 저장된 값을 보이고 문항 파일은 길이만 보인다`() = runTest {
+    fun `설정 패널은 저장된 값을 보인다`() = runTest {
         val settings = AppSettings.inMemory()
         settings.selectModel("gemini-x")
         settings.give()
-        settings.saveQuestionFile("[1,2,3]")
 
         val rows = settings.debugRows().toMap()
 
         assertEquals("gemini-x", rows["model_id"])
         assertEquals("true", rows["voice_consent"])
-        assertEquals("7 chars", rows["question_file"])
         assertEquals("(none)", rows["theme_mode"])
     }
 
@@ -105,56 +87,5 @@ class DebugWiringTest {
     @Test
     fun `빈 모듈에서는 가짜 Gemini 스위치를 켜도 가짜 엔진이 없다`() {
         assertNull(fakeHttpEngine { OK_RESPONSE })
-    }
-
-    @Test
-    fun `끊김 한 번 스위치는 첫 분석 요청만 연결 오류로 끊고 키 확인과 출제는 그대로 둔다`() {
-        val gemini = FakeGemini(dropOnce = { true }, offline = { false })
-        val analysis = """{"contents":[{"parts":[{"inlineData":{}}]}]}"""
-
-        assertEquals(OK_RESPONSE, gemini.respond("Reply with OK."))
-        assertFailsWith<IOException> { gemini.respond(analysis) }
-        assertEquals(ANALYSIS_RESPONSE, gemini.respond(analysis))
-        assertEquals(ANALYSIS_RESPONSE, gemini.respond(analysis))
-    }
-
-    @Test
-    fun `계속 끊김 스위치는 분석 요청을 모두 연결 오류로 끊는다`() {
-        val gemini = FakeGemini(dropOnce = { false }, offline = { true })
-        val analysis = """{"inlineData":{}}"""
-
-        repeat(4) { assertFailsWith<IOException> { gemini.respond(analysis) } }
-        assertEquals(OK_RESPONSE, gemini.respond("Reply with OK."))
-    }
-
-    private val recordingRequest = request.copy(audio = listOf(AudioPart(byteArrayOf(1), "audio/mp4")))
-    private val uploaded = mutableListOf<String>()
-    private val upload = GeminiUpload { url, _, _ ->
-        uploaded += url
-        RawResponse(200, OK_RESPONSE)
-    }
-
-    @Test
-    fun `216 실제 Gemini 를 쓰면 녹음 요청은 플랫폼 업로드로 보낸다`() = runTest {
-        debugGeminiClient(fakeEngine = null, upload = upload, localUpload = false).generate(recordingRequest)
-
-        assertEquals(listOf("https://generativelanguage.googleapis.com/v1beta/models/m:generateContent"), uploaded)
-    }
-
-    @Test
-    fun `216 가짜 Gemini 는 녹음 요청도 가짜 엔진으로 보낸다`() = runTest {
-        debugGeminiClient(fakeEngine = fakeEngine(), slow = { false }, upload = upload, localUpload = false).generate(recordingRequest)
-
-        assertEquals(emptyList(), uploaded)
-    }
-
-    @Test
-    fun `216 로컬 업로드 스위치는 녹음 요청만 이 컴퓨터의 테스트 서버로 업로드한다`() = runTest {
-        val client = debugGeminiClient(fakeEngine = fakeEngine(), slow = { false }, upload = upload, localUpload = true)
-
-        client.generate(recordingRequest)
-        client.generate(request)
-
-        assertEquals(listOf("http://127.0.0.1:8765/v1beta/models/m:generateContent"), uploaded)
     }
 }

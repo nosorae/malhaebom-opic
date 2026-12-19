@@ -9,7 +9,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Android 앱 틀의 대우(탭 화면, 하위 화면, 전체 화면, 첫 실행)를 찍는다. 화면 안쪽 모양은 화면 모듈이 따로 찍는다. */
+/** Android 앱 틀의 대우(탭 화면, 하위 화면, 첫 실행)를 찍는다. 화면 안쪽 모양은 화면 모듈이 따로 찍는다. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
@@ -24,23 +24,9 @@ class AppShellScreenshotTest {
 
     @Test fun partner() = shot(AppRoute.TalkTab, AppRoute.Settings, AppRoute.Partner)
 
-    @Test fun examTab() = shot(AppRoute.ExamTab)
-
-    @Test fun practiceTab() = shot(AppRoute.ExamTab, AppRoute.PracticeTab)
-
     @Config(fontScale = 2f)
     @Test
     fun home_fontScale200() = shot(AppRoute.TalkTab)
-
-    @Test fun reportDetail() = shot(AppRoute.ExamTab, AppRoute.ReportDetail("s"))
-
-    @Test fun exam() = shot(AppRoute.ExamTab, AppRoute.Exam("s"))
-
-    @Test fun history() = shot(AppRoute.ExamTab, AppRoute.History)
-
-    @Test fun expressionsTab() = shot(AppRoute.ExamTab, AppRoute.ExpressionsTab)
-
-    @Test fun flagExport() = shot(AppRoute.TalkTab, AppRoute.Settings, AppRoute.FlagExport)
 
     /** 첫 실행(S1, S2)은 탭 없이 혼자 뜬다. */
     @Test fun startKeyEntry() = shot(AppRoute.StartKeyEntry)

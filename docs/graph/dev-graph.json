@@ -88,6 +88,10 @@
     {
       "id": "P8",
       "title": "원어민 대화로 단순화"
+    },
+    {
+      "id": "P9",
+      "title": "출시 준비"
     }
   ],
   "nodes": [
@@ -2137,7 +2141,8 @@
       "kind": "check",
       "title": "duplex 실기기 대화 확인",
       "dependsOn": [
-        "tabs-three"
+        "tabs-three",
+        "rel-plan"
       ],
       "owns": [
         "docs/graph/"
@@ -2486,6 +2491,277 @@
       "done_desc": "상태 글이 위 줄 가운데에 굵게 있고, 진행 중에는 점, 일시정지에는 일시정지 표시와 흐린 덮개가 보인다",
       "status": "done",
       "issue": 361,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-plan",
+      "phase": "P9",
+      "kind": "check",
+      "title": "출시까지 남은 일을 그래프 P9 와 명세 F27 로 적는다",
+      "dependsOn": [
+        "talk-status"
+      ],
+      "owns": [
+        "docs/graph/",
+        "docs/specs/product.md"
+      ],
+      "reqs": [
+        "F27.1"
+      ],
+      "done": "python3 scripts/graph/validate.py",
+      "done_desc": "P9 노드와 F27 이 들어가고 그래프 검사가 통과한다",
+      "status": "done",
+      "issue": 364,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-ci",
+      "phase": "P9",
+      "kind": "fix",
+      "title": "CI 대기 실행 취소와 립싱크 시간 테스트 흔들림을 고친다",
+      "dependsOn": [
+        "rel-plan",
+        "avatar-vowel-templates"
+      ],
+      "owns": [
+        ".github/workflows/",
+        "libs/lipsync/"
+      ],
+      "reqs": [
+        "F27.2"
+      ],
+      "done": "./gradlew :libs:lipsync:testAndroidHostTest",
+      "done_desc": "main 실행은 커밋마다 따로 그룹을 갖고, PR 은 PR 번호로 묶인다. 립싱크 분석 시간 테스트는 실제 요구(재생보다 빠름)만 단언한다",
+      "status": "done",
+      "issue": 365,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-settings",
+      "phase": "P9",
+      "kind": "ui",
+      "title": "설정 탭에서 오픽 설정을 걷어낸다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "ui/feature-settings/"
+      ],
+      "reqs": [
+        "F27.3",
+        "F24"
+      ],
+      "done": "./gradlew :ui:feature-settings:allTests",
+      "done_desc": "서베이 답, 답변 타이머, 문항 파일, 코치 목표 등급, 질문 음성, 틀림 표시 내보내기 줄이 없고, 분석 모델과 음성 전송 동의 문구가 원어민 대화 기준이다",
+      "status": "done",
+      "issue": 366,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-consent",
+      "phase": "P9",
+      "kind": "ui",
+      "title": "첫 음성 전송 동의 문구를 원어민 대화 기준으로 고친다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "ui/feature-onboarding/"
+      ],
+      "reqs": [
+        "F27.4",
+        "F15"
+      ],
+      "done": "./gradlew :ui:feature-onboarding:allTests",
+      "done_desc": "첫 실행 동의가 녹음 분석이 아니라 실시간 대화 음성 전송을 설명한다",
+      "status": "done",
+      "issue": 367,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-unwire",
+      "phase": "P9",
+      "kind": "refactor",
+      "title": "앱에서 오픽 화면 경로, 알림 링크, 복습 위젯과 알림, 옛 UI 테스트를 끊는다",
+      "dependsOn": [
+        "rel-settings"
+      ],
+      "owns": [
+        "apps/opic/"
+      ],
+      "reqs": [
+        "F27.5",
+        "F24"
+      ],
+      "done": "./gradlew :apps:opic:shared:allTests :apps:opic:androidApp:testDebugUnitTest",
+      "done_desc": "AppRoute 와 RouteContent 에 오픽 경로가 없고, 분석 알림과 복습 알림 링크, 복습 위젯(Android, iOS), 답변 분석 BGTask, 옛 흐름 UI 테스트가 빠진다",
+      "status": "done",
+      "issue": 368,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-modules",
+      "phase": "P9",
+      "kind": "refactor",
+      "title": "쓰지 않는 오픽 모듈과 문항 팩 자료를 지우고 ADR 로 남긴다",
+      "dependsOn": [
+        "rel-unwire",
+        "rel-consent",
+        "rel-talk-phase"
+      ],
+      "owns": [
+        "ui/feature-exam/",
+        "ui/feature-home/",
+        "ui/feature-report/",
+        "ui/feature-history/",
+        "ui/feature-practice/",
+        "ui/feature-expressions/",
+        "ui/feature-speaking/",
+        "ui/feature-live/",
+        "engine/",
+        "packs/",
+        "settings.gradle.kts",
+        "docs/adr/"
+      ],
+      "reqs": [
+        "F27.5"
+      ],
+      "done": "./gradlew check",
+      "done_desc": "앱이 쓰지 않는 화면 모듈과 엔진, 문항과 질문 음성 파일이 없고, 지운 까닭과 남긴 것을 ADR 로 적는다",
+      "status": "todo",
+      "issue": 369
+    },
+    {
+      "id": "rel-policy",
+      "phase": "P9",
+      "kind": "docs",
+      "title": "개인정보처리방침과 스토어 신고 답안을 원어민 대화 기준으로 고친다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "docs/privacy-policy.md",
+        "fastlane/store-declarations.md",
+        "fastlane/data-safety.csv"
+      ],
+      "reqs": [
+        "F27.6",
+        "F22.4"
+      ],
+      "done": "python3 scripts/graph/validate.py",
+      "done_desc": "방침이 실시간 음성 전송, 대화 전문, 기기에 두는 내 정보와 실수 목록, 대화 중 포그라운드 마이크 서비스를 설명하고 신고 답안이 이와 맞는다",
+      "status": "done",
+      "issue": 370,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-store-text",
+      "phase": "P9",
+      "kind": "docs",
+      "title": "스토어 문구를 원어민 대화 앱 기준으로 고친다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "fastlane/metadata/"
+      ],
+      "reqs": [
+        "F27.7"
+      ],
+      "done": "python3 scripts/graph/validate.py",
+      "done_desc": "Android 와 iOS 이름, 짧은 설명, 긴 설명, 키워드, 홍보 문구, 심사 메모가 원어민 대화 앱을 설명한다",
+      "status": "done",
+      "issue": 371,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
+      "id": "rel-identity",
+      "phase": "P9",
+      "kind": "release",
+      "title": "버전, 마이크 권한 문구, 출시 문서, 명세 완료 기준을 새 앱에 맞춘다",
+      "dependsOn": [
+        "rel-unwire"
+      ],
+      "owns": [
+        "apps/opic/androidApp/build.gradle.kts",
+        "apps/opic/iosApp/",
+        "docs/release.md"
+      ],
+      "reqs": [
+        "F27.8"
+      ],
+      "done": "./gradlew :apps:opic:androidApp:assembleDebug",
+      "done_desc": "버전 코드가 오르고, 마이크 권한 문구가 대화 기준이며, 출시 문서가 지금 앱을 가리킨다",
+      "status": "todo",
+      "issue": 372
+    },
+    {
+      "id": "rel-screens",
+      "phase": "P9",
+      "kind": "release",
+      "title": "스토어 스크린샷을 새 앱 실제 화면으로 바꾼다",
+      "dependsOn": [
+        "rel-modules",
+        "rel-store-text",
+        "rel-identity"
+      ],
+      "owns": [
+        "fastlane/screenshots/"
+      ],
+      "reqs": [
+        "F27.7"
+      ],
+      "done": "human",
+      "done_desc": "대화, 실수, 내 정보, 설정 화면을 에뮬레이터 실제 화면으로 찍어 두 스토어 스크린샷을 바꾼다. 대화 진행 화면은 실제 대화용 키가 있어야 한다",
+      "status": "todo",
+      "issue": 373
+    },
+    {
+      "id": "rel-qa",
+      "phase": "P9",
+      "kind": "check",
+      "title": "출시 전 전 화면 점검(빈 상태, 오류 안내, 접근성)",
+      "dependsOn": [
+        "rel-modules"
+      ],
+      "owns": [
+        "ui/feature-settings/",
+        "ui/feature-onboarding/"
+      ],
+      "reqs": [
+        "F27.9"
+      ],
+      "done": "./gradlew check",
+      "done_desc": "ui-quality 기준으로 대화, 실수, 내 정보, 설정, 첫 실행 화면의 빈 상태, 오류 안내, 글씨 200%, 다크, 화면 읽기를 점검하고 찾은 문제를 고치거나 노드로 남긴다",
+      "status": "todo",
+      "issue": 374
+    },
+    {
+      "id": "rel-talk-phase",
+      "phase": "P9",
+      "kind": "fix",
+      "title": "무음 음성 조각은 말하는 중으로 치지 않는다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "engine/talk/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :engine:talk:testAndroidHostTest",
+      "done_desc": "무음 조각만 오면 듣는 중이나 생각 중이 이어지고, 들리는 조각이 오면 말하는 중이 된다",
+      "status": "done",
+      "issue": 380,
       "start": "2026-12-19",
       "end": "2026-12-19"
     },

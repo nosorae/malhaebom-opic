@@ -43,9 +43,7 @@ class DeveloperToolsRowTest {
         onIntent = {},
         onOpenKeyEntry = {},
         onOpenFreeTierNotice = {},
-        onOpenFlagExport = {},
         onOpenAppInfo = {},
-        onPickQuestionFile = {},
         onOpenDeveloperTools = onOpenDeveloperTools,
     )
 }

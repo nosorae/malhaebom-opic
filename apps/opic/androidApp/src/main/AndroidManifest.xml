@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- 분석 진행과 리포트 준비 알림(#229). 거절해도 분석은 그대로 돈다. -->
+    <!-- 대화 진행과 대화 정리 진행 알림(#229, F21.5). 거절해도 대화와 정리는 그대로 돈다. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- 말하기 연습은 화면을 꺼도 마이크와 연결을 쓴다(ADR 0038). -->
+    <!-- 원어민 대화는 화면을 꺼도 마이크와 연결을 쓴다(ADR 0038). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- 기기를 다시 켜면 시스템이 지운 복습 알림 알람을 다시 건다(F19.3). -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".OpicApplication"
@@ -31,39 +30,17 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- 복습 알림과 위젯이 여는 복습 링크(F19.5). -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="malhaebom" android:host="review" />
-            </intent-filter>
         </activity>
-        <receiver
-            android:name=".ReviewReminderReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-        <!-- 오늘 복습 위젯(F19.6). -->
-        <receiver
-            android:name=".ReviewWidgetProvider"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/review_widget_info" />
-        </receiver>
         <service
             android:name=".PracticeService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <!-- 녹음 서비스는 옛 오픽 녹음만 썼다(F27.5). 대화 탭이 동의 경계(LiveConsent)를 feature-live 에서 받아 그 모듈의 녹음기 의존이 따라 들어온다.
+             ponytail: 병합에서만 뺀다. 경계를 옮겨 feature-live 의존이 빠지면 이 줄도 지운다. -->
+        <service
+            android:name="io.github.nosorae.aiopic.libs.recorder.api.RecordingService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
     </application>
 
 </manifest>

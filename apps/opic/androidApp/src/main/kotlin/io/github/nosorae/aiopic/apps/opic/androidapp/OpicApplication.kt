@@ -7,22 +7,14 @@ import io.github.nosorae.aiopic.apps.opic.shared.AppSettings
 import io.github.nosorae.aiopic.apps.opic.shared.analysisProgress
 import io.github.nosorae.aiopic.apps.opic.shared.createAppGraph
 import io.github.nosorae.aiopic.apps.opic.shared.data.opicDatabase
-import io.github.nosorae.aiopic.apps.opic.shared.data.recordingsRoot
 import io.github.nosorae.aiopic.apps.opic.shared.debugGeminiClient
-import io.github.nosorae.aiopic.apps.opic.shared.drainAndNotify
 import io.github.nosorae.aiopic.apps.opic.shared.liveNotice
 import io.github.nosorae.aiopic.apps.opic.shared.registerDebugPanels
-import io.github.nosorae.aiopic.apps.opic.shared.reviewReminderSchedule
-import io.github.nosorae.aiopic.apps.opic.shared.reviewWidget
-import io.github.nosorae.aiopic.apps.opic.shared.withDebugTools
 import io.github.nosorae.aiopic.libs.debug.DebugTools
 import io.github.nosorae.aiopic.libs.debug.install
 import io.github.nosorae.aiopic.libs.duplexaudio.api.AndroidDuplexAudio
 import io.github.nosorae.aiopic.libs.keyvault.api.KeystoreKeyVault
 import io.github.nosorae.aiopic.libs.llmgemini.GeminiClient
-import io.github.nosorae.aiopic.libs.recorder.api.AndroidRecorder
-import io.github.nosorae.aiopic.libs.recorder.api.Recorder
-import io.github.nosorae.aiopic.libs.tts.AndroidTts
 import io.github.nosorae.aiopic.libs.workqueue.api.WorkManagerWorkQueue
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -42,21 +34,18 @@ open class OpicApplication : Application() {
         // 그래프가 스위치를 읽고 클라이언트를 만들기 전에 설치한다. 릴리스 APK 는 빈 모듈이라 아무 일도 안 한다.
         DebugTools.install(this)
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
-        // 대기열이 그래프보다 먼저 만들어지므로 비우기는 부를 때 그래프에서 찾는다. 대기열은 DB 의 분석 작업 표를 비우기만 한다(#205).
-        // 비우는 동안은 진행 알림을 달고, 앱이 화면에 없을 때 끝나면 리포트 알림을 띄운다(#229).
+        // 대기열이 그래프보다 먼저 만들어지므로 비우기는 부를 때 그래프에서 찾는다. 대기열은 DB 의 분석 작업 표(대화 정리)를 비우기만 한다(#205).
+        // 비우는 동안은 진행 알림을 단다(#229).
         AnalysisNotifications.createChannels(this)
         val workQueue = WorkManagerWorkQueue(
             context = this,
-            drain = { graph.drainAndNotify(AnalysisNotifications::appVisible) { AnalysisNotifications.notify(this, it) } },
+            drain = { graph.analysisJobs.drain() },
             progress = { graph.opicStore.analysisProgress(graph.clock).map { progress -> progress?.let { AnalysisNotifications.progress(this, it) } } },
         )
         graph = createAppGraph(
             settings = AppSettings(read = { prefs.getString(it, null) }, write = { key, value -> prefs.edit().putString(key, value).apply() }),
             keyVault = KeystoreKeyVault(this),
             database = opicDatabase(this),
-            recordingsRoot = recordingsRoot(this),
-            recorder = recorder(),
-            tts = AndroidTts(this),
             workQueue = workQueue,
             duplexAudio = AndroidDuplexAudio(this),
             gemini = gemini(),
@@ -66,25 +55,14 @@ open class OpicApplication : Application() {
         MainScope().launch { graph.analysisJobs.recover() }
         // 대화 중에 앱이 죽었으면 남은 대화를 마지막으로 저장한 시각에 끝낸다(F21.9).
         MainScope().launch { graph.runningTalk.recover() }
-        // 말하기 연습이 시작되면 서비스가 프로세스를 붙잡고(ADR 0038), 상태가 바뀔 때마다 효과음을 낸다(F16.19).
-        val practice = graph.runningPractice
+        // 원어민 대화가 시작되면 서비스가 프로세스를 붙잡고 알림으로 조작을 보인다(ADR 0038, F21.5).
         MainScope().launch {
             graph.liveNotice().map { it != null }.distinctUntilChanged().collect { running -> if (running) PracticeService.start(this@OpicApplication) }
         }
-        // 복습 알림을 켜거나 시각을 바꾸면 알람을 다시 건다(F19.3).
-        ReviewReminders.createChannel(this)
-        MainScope().launch { graph.reviewReminderSchedule().collect { ReviewReminders.arm(this@OpicApplication, it) } }
-        // 복습을 끝내거나 연습 정리가 끝나 카드가 바뀌면 위젯을 다시 그린다(F19.7).
-        MainScope().launch { graph.reviewWidget().collect { ReviewWidgets.draw(this@OpicApplication, it) } }
-        val chimes = AndroidChimes()
-        MainScope().launch { practice.chimes.collect(chimes::play) }
     }
 
     /** 시나리오 테스트가 저장해 둔 응답을 돌려주는 클라이언트로 바꾼다. */
     protected open fun gemini(): GeminiClient = debugGeminiClient()
-
-    /** 시나리오 테스트가 에뮬레이터의 조용한 마이크 대신 말소리 음량을 내게 바꾼다(#241). */
-    protected open fun recorder(): Recorder = AndroidRecorder(this).withDebugTools()
 
     private fun audioRows(): List<Pair<String, String>> {
         val audio = getSystemService(AudioManager::class.java)
