@@ -53,6 +53,22 @@ class TalkScreenshotTest {
 
     @Test fun readyFailed() = shot { talk(TalkSamples.failed) }
 
+    /** 망 문제면 다시 연결 버튼을 보인다(D2). */
+    @Test fun readyNetwork_dark() = shot(dark = true) { talk(TalkSamples.network) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun readyNetwork_fontScale200() = shot { talk(TalkSamples.network) }
+
+    /** 대화를 여는 중에는 점 무리와 무엇을 기다리는지 보인다(D1). */
+    @Test fun starting() = shot { talk(TalkSamples.starting) }
+
+    @Test fun starting_dark() = shot(dark = true) { talk(TalkSamples.starting) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun starting_fontScale200() = shot { talk(TalkSamples.starting) }
+
     @Test fun running() = shot { talk(TalkSamples.running) }
 
     @Test fun running_dark() = shot(dark = true) { talk(TalkSamples.running) }
@@ -64,6 +80,8 @@ class TalkScreenshotTest {
     @Test fun runningPaused() = shot { talk(TalkSamples.paused) }
 
     @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }
+
+    @Test fun runningChatOnly_dark() = shot(dark = true) { talk(TalkSamples.chatOnly) }
 
     @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}) }
 

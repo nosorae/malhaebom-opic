@@ -1,10 +1,7 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -69,12 +66,13 @@ import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonType
 import io.github.nosorae.aiopic.ui.design.BomButtonVariant
 import io.github.nosorae.aiopic.ui.design.BomDialog
+import io.github.nosorae.aiopic.ui.design.BomGatheringDots
 import io.github.nosorae.aiopic.ui.design.BomIconButton
 import io.github.nosorae.aiopic.ui.design.BomMotion
 import io.github.nosorae.aiopic.ui.design.BomRadius
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
-import io.github.nosorae.aiopic.ui.design.icon_normal_document_text
+import io.github.nosorae.aiopic.ui.design.icon_normal_chat
 import io.github.nosorae.aiopic.ui.design.icon_normal_refresh
 import io.github.nosorae.aiopic.ui.design.rememberMicPermission
 import io.github.nosorae.aiopic.ui.design.rememberOpenAppSettings
@@ -201,7 +199,7 @@ private fun Status(talk: TalkState, modifier: Modifier = Modifier) {
         } else {
             // 동작 줄이기면 깜박이지 않고 켜진 채로 둔다.
             val still = BomMotion.reduceMotion
-            val pulse = if (still) null else rememberInfiniteTransition().animateFloat(1f, 0.3f, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+            val pulse = if (still) null else rememberInfiniteTransition().animateFloat(1f, 0.3f, BomMotion.blink())
             Box(Modifier.testTag(TALK_LIVE_DOT_TAG).size(10.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.background(colors.fgCritical, CircleShape))
         }
         Spacer(Modifier.width(BomSpacing.spacing8))
@@ -222,7 +220,7 @@ private fun TopButtons(chatOnly: Boolean, canClear: Boolean, description: String
     // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
     if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
     BomIconButton(
-        icon = DesignRes.drawable.icon_normal_document_text,
+        icon = DesignRes.drawable.icon_normal_chat,
         contentDescription = description,
         onClick = onToggle,
         tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
@@ -281,11 +279,12 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     val noKey = start != null && !start.hasKey
     val blocked = state.notice != null || noKey || state.micDenied
     // 캐릭터 위에 겹치므로 글이 읽히게 바탕을 깐다. 말풍선이 있거나 안내가 길면 줄 전체, 짧은 누름 안내만 있으면 그 글 뒤에만 깐다.
-    val solid = blocked || state.lines.isNotEmpty()
+    val waiting = !blocked && state.starting
+    val solid = blocked || waiting || state.lines.isNotEmpty()
     val colors = BomTheme.colors
     val typography = BomTheme.typography
     Column(
-        modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked) BomSpacing.spacing16 else 0.dp),
+        modifier.fillMaxWidth().testTag(TALK_HINT_TAG).then(if (solid) Modifier.background(colors.bgLayerDefault) else Modifier).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).padding(horizontal = BomSpacing.spacing20, vertical = if (blocked || waiting) BomSpacing.spacing16 else 0.dp),
         verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing8),
     ) {
         if (!blocked && start != null && !state.starting) {
@@ -304,9 +303,24 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
                         },
                     ),
                     style = typography.t4.regular,
-                    color = colors.fgNeutralSubtle,
+                    // fgNeutralSubtle 은 라이트 흰 바탕에서 3.26:1 이라 본문 기준(4.5:1)에 못 미친다.
+                    color = colors.fgNeutralMuted,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+        // 대화를 여는 동안 기다린다는 것과 무엇을 기다리는지 보인다(ui-quality 기다림). 다 열리면 이 자리는 누름 안내로 돌아간다.
+        if (waiting) {
+            val calling = stringResource(Res.string.talk_starting)
+            Column(
+                Modifier.fillMaxWidth().testTag(TALK_STARTING_TAG).clearAndSetSemantics {
+                    contentDescription = calling
+                    liveRegion = LiveRegionMode.Polite
+                },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BomGatheringDots(calling)
+                Text(calling, style = typography.t5.regular, color = colors.fgNeutralMuted, textAlign = TextAlign.Center)
             }
         }
         state.notice?.let {
@@ -315,6 +329,9 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
         }
         when {
             state.notice == TalkNotice.KeyRejected -> BomButton(text = stringResource(Res.string.talk_key), onClick = onOpenKeySettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
+
+            // 망 문제와 그 밖의 실패는 다시 해 볼 만하다. 캐릭터 누름과 같은 일을 한다. 한도는 내일까지 다시 해도 같아 버튼을 두지 않는다.
+            state.notice == TalkNotice.Network || state.notice == TalkNotice.Failed -> BomButton(text = stringResource(Res.string.talk_reconnect), onClick = onTap, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth().testTag(TALK_RECONNECT_TAG))
 
             state.notice == TalkNotice.ConsentNeeded -> BomButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.TapCharacter) }, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
 
@@ -350,6 +367,8 @@ internal const val TALK_BUBBLES_TAG = "talk-bubbles"
 internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
 internal const val TALK_HINT_TAG = "talk-hint"
 internal const val TALK_HINT_PILL_TAG = "talk-hint-pill"
+internal const val TALK_STARTING_TAG = "talk-starting"
+internal const val TALK_RECONNECT_TAG = "talk-reconnect"
 
 /** 말풍선 영역의 최대 높이. 캐릭터 영역 높이에 대한 비율이다. 캐릭터는 영역 위쪽 절반에 얼굴과 어깨가 있어 그 아래만 덮는다. */
 internal const val BUBBLES_MAX_HEIGHT = 0.5f
@@ -397,6 +416,7 @@ internal object TalkSamples {
     val keyRejected = ready.copy(notice = TalkNotice.KeyRejected)
     val network = ready.copy(notice = TalkNotice.Network)
     val failed = ready.copy(notice = TalkNotice.Failed, failStatus = 500)
+    val starting = ready.copy(starting = true)
     val running = ready.copy(talk = talk)
     val paused = ready.copy(talk = talk.copy(paused = true))
     val chatOnly = running.copy(chatOnly = true)

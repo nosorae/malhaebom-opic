@@ -5,7 +5,10 @@ package io.github.nosorae.aiopic.ui.design
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -124,6 +127,12 @@ object BomMotion {
     /** 등급 구슬, 진행 점처럼 정해진 위치로 가서 멈추는 것. 한 번 살짝 지나쳤다 1초 안에 멈춘다. 동작 줄이기면 바로 끝 값이다. */
     @Composable @ReadOnlyComposable
     fun <T> settle(): FiniteAnimationSpec<T> = if (reduceMotion) snap() else spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessLow)
+
+    /** 진행 중 표시(대화 중 빨간 점)가 켜졌다 흐려지는 반 박자. */
+    const val BLINK_MILLIS = 800
+
+    /** 켜졌다 흐려지기를 되풀이한다. 계속 도는 표시라 동작 줄이기면 부르지 말고 켜진 그림 그대로 둔다. */
+    fun <T> blink(): InfiniteRepeatableSpec<T> = infiniteRepeatable(tween(BLINK_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse)
 
     /** [BomTheme] 의 이미 움직인 표시. 부품은 처음 그릴 때 자기 키가 여기 있으면 끝 장면부터 그리고, 움직이기 시작할 때 키를 넣는다. */
     internal val played: MutableSet<String>

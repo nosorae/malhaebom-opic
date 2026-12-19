@@ -2,10 +2,12 @@ package io.github.nosorae.aiopic.ui.featuretalk
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -183,5 +185,37 @@ class TalkLayoutTest {
         val row = bounds(TALK_TOP_ROW_TAG)
         // 버튼 두 개(48dp씩)와 끝 여백 8dp
         assertTrue(status.right <= row.right - 104.dp)
+    }
+
+    @Test
+    fun `D1 대화를 여는 중에는 기다림 표시가 보인다`() {
+        // 점 무리는 계속 도는 표시라 동작 줄이기로 멈춰 둔다. 돌면 테스트 규칙이 화면이 쉬기를 끝없이 기다린다.
+        rule.setContent { BomTheme(reduceMotion = true) { TalkScreen(TalkSamples.starting, {}, PlaceholderAvatar, {}, {}) } }
+
+        rule.onNodeWithTag(TALK_STARTING_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun `D2 망 문제면 다시 연결을 눌러 캐릭터 누름과 같은 일을 한다`() {
+        val got = mutableListOf<TalkIntent>()
+        rule.setContent { BomTheme { TalkScreen(TalkSamples.network, { got += it }, PlaceholderAvatar, {}, {}) } }
+
+        rule.onNodeWithTag(TALK_RECONNECT_TAG).performClick()
+
+        assertEquals(listOf<TalkIntent>(TalkIntent.TapCharacter), got)
+    }
+
+    @Test
+    fun `D2 그 밖의 실패에도 다시 연결이 있다`() {
+        show(TalkSamples.failed)
+
+        rule.onNodeWithTag(TALK_RECONNECT_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun `D2 한도면 다시 연결이 없다`() {
+        show(TalkSamples.quota)
+
+        rule.onNodeWithTag(TALK_RECONNECT_TAG).assertDoesNotExist()
     }
 }
