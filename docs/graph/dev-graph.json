@@ -2576,8 +2576,10 @@
       ],
       "done": "./gradlew :ui:feature-onboarding:allTests",
       "done_desc": "첫 실행 동의가 녹음 분석이 아니라 실시간 대화 음성 전송을 설명한다",
-      "status": "todo",
-      "issue": 367
+      "status": "done",
+      "issue": 367,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-unwire",
