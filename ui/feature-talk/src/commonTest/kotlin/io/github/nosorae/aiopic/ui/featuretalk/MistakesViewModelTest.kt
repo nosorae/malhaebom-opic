@@ -4,6 +4,7 @@ import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.engine.talk.MistakeStatus
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -13,7 +14,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.first
 import kotlin.time.Instant
 
 /** 실수 탭(S25, F23.4, F23.5). 실제 실수 저장소(메모리 Room)를 지켜본다. */
@@ -72,13 +72,14 @@ class MistakesViewModelTest {
     }
 
     @Test
-    fun `D11 처음 보는 NEW 실수만 센다`() = runTest(dispatcher) {
+    fun `D11 본 뒤에 들어온 NEW 실수만 센다`() = runTest(dispatcher) {
         val db = inMemoryDatabase(dispatcher)
         val store = TalkStore(db)
         store.save(Mistake("I go home.", "I went home.", "", at, "t1"))
         store.save(Mistake("He go.", "He goes.", "", at, "t1", MistakeStatus.Practicing))
         MarkMistakesSeenUseCase(seen)(store.mistakes().first())
         store.save(Mistake("She don't.", "She doesn't.", "", at, "t2"))
+        store.save(Mistake("They was.", "They were.", "", at, "t2", MistakeStatus.Practicing))
 
         val unseen = ObserveUnseenMistakesUseCase(store, seen)().first()
 
