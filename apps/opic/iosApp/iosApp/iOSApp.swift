@@ -1,8 +1,6 @@
 import BackgroundTasks
 import SwiftUI
 import Shared
-import UserNotifications
-import WidgetKit
 
 @main
 struct iOSApp: App {
@@ -19,59 +17,27 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(shell: shell)
-                // 복습 링크(malhaebom://review)로 열면 복습 화면을 연다(F19.5).
-                .onOpenURL { url in
-                    if let route = ReviewReminderKt.routeFromLink(link: url.absoluteString) { RouteOpener.shared.pending = route }
-                }
         }
     }
 }
 
-// 앱이 꺼진 사이 녹음 분석 전송이 끝나면 시스템이 앱을 뒤에서 깨워 결과를 넘긴다(#216). 결과를 다 받으면 처리기를 불러 알린다.
-// 분석 끝 알림을 누르면 그 리포트를 열고, iOS 26 이상은 분석 진행을 시스템 진행 표시에 띄운다(#229).
-final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+// iOS 26 이상은 대화 정리 진행을 시스템 진행 표시에 띄운다(#229, F25.1).
+final class AppDelegate: NSObject, UIApplicationDelegate {
     static var shell: IosShell?
     private var continued: AnyObject?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
-        guard let shell = AppDelegate.shell else { return true }
-        if #available(iOS 26.0, *) {
-            let task = ContinuedAnalysis(shell: shell)
-            continued = task
-            shell.watchProgress { task.update($0) }
-        } else {
-            // 26 미만은 진행 표시 없이 지금처럼 백그라운드 처리 작업으로 비운다. 알림 권한 요청만 같은 때 한다.
-            shell.watchProgress { _ in }
-        }
-        // 복습이나 연습 정리로 위젯 장면이 바뀌면 위젯을 다시 그린다(F19.7).
-        shell.watchReviewWidget { WidgetCenter.shared.reloadAllTimelines() }
+        guard let shell = AppDelegate.shell, #available(iOS 26.0, *) else { return true }
+        let task = ContinuedAnalysis(shell: shell)
+        continued = task
+        shell.watchProgress { task.update($0) }
         return true
     }
-
-    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
-        AppDelegate.shell?.whenUploadsDelivered(done: completionHandler)
-    }
-
-    // 분석 끝 알림은 리포트 경로를, 복습 알림은 복습 링크를 싣는다(F19.5).
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let info = response.notification.request.content.userInfo
-        guard let route = (info[IosShellKt.ROUTE_KEY] as? String).flatMap({ AnalysisNoticeKt.routeFromJson(json: $0) })
-            ?? (info[IosShellKt.LINK_KEY] as? String).flatMap({ ReviewReminderKt.routeFromLink(link: $0) }) else { return }
-        await MainActor.run { RouteOpener.shared.pending = route }
-    }
-}
-
-/** 알림이나 링크로 열 화면. 앱이 꺼져 있었으면 탭이 뜰 때까지 남겨 두었다가 연다. */
-@Observable
-final class RouteOpener {
-    static let shared = RouteOpener()
-    var pending: AppRoute?
 }
 
 /**
- * 분석 진행을 시스템 진행 표시(잠금화면, 다이내믹 아일랜드)에 띄운다(iOS 26 이상, #229). 앱이 화면에 있을 때 기다리는 분석이 생기면 요청하고,
- * 다 끝나면 성공으로 닫는다. 사용자가 거기서 멈추면 남은 분석을 취소로 끝낸다. 비우기 자체는 지금처럼 분석 대기열이 한다.
+ * 대화 정리 진행을 시스템 진행 표시(잠금화면, 다이내믹 아일랜드)에 띄운다(iOS 26 이상, #229). 앱이 화면에 있을 때 기다리는 정리가 생기면 요청하고,
+ * 다 끝나면 성공으로 닫는다. 사용자가 거기서 멈추면 남은 정리를 취소로 끝낸다. 비우기 자체는 분석 대기열이 한다.
  */
 @available(iOS 26.0, *)
 final class ContinuedAnalysis {
@@ -117,7 +83,7 @@ final class ContinuedAnalysis {
             self.show(latest, on: task)
         }
         let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: progress.title, subtitle: progress.text)
-        // 바로 시작하지 못하면 기다리지 않는다. 진행 표시가 없어도 분석은 대기열이 한다.
+        // 바로 시작하지 못하면 기다리지 않는다. 진행 표시가 없어도 정리는 대기열이 한다.
         request.strategy = .fail
         submitted = (try? BGTaskScheduler.shared.submit(request)) != nil
     }
