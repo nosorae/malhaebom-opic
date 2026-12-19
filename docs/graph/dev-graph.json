@@ -2671,8 +2671,10 @@
       ],
       "done": "python3 scripts/graph/validate.py",
       "done_desc": "Android 와 iOS 이름, 짧은 설명, 긴 설명, 키워드, 홍보 문구, 심사 메모가 원어민 대화 앱을 설명한다",
-      "status": "todo",
-      "issue": 371
+      "status": "done",
+      "issue": 371,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-identity",
