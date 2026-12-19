@@ -5,8 +5,10 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.featureonboarding.Res
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_free_tier
+import io.github.nosorae.aiopic.ui.featureonboarding.consent_send
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +34,15 @@ class ConsentScreenshotTest {
 
         assertTrue(text, "무료" in text && "제품 개선" in text)
         assertTrue(Res.string.consent_free_tier in consentNotices)
+    }
+
+    @Test
+    fun `F27_4 녹음 분석이 아니라 대화 중 실시간 음성 전송을 알린다`() {
+        val send = runBlocking { getString(Res.string.consent_send) }
+        val all = runBlocking { consentNotices.map { getString(it) } }
+
+        assertTrue(send, "대화하는 동안에만" in send && "실시간" in send)
+        all.forEach { assertFalse(it, "녹음" in it || "답변" in it) }
     }
 
     private fun shot(dark: Boolean = false) = captureRoboImage {

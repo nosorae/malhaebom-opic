@@ -24,13 +24,22 @@ import io.github.nosorae.aiopic.ui.featureonboarding.Res
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_agree
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_eligibility
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_free_tier
+import io.github.nosorae.aiopic.ui.featureonboarding.consent_own_key
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_revoke
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_send
 import io.github.nosorae.aiopic.ui.featureonboarding.consent_title
+import io.github.nosorae.aiopic.ui.featureonboarding.consent_transcript
 import org.jetbrains.compose.resources.stringResource
 
 /** 화면에 보이는 안내 순서. 무료 등급 안내(F1.3)는 굵게 둔다. 키 입력, 모델 선택 화면은 이 화면으로 연결만 한다. */
-internal val consentNotices = listOf(Res.string.consent_send, Res.string.consent_free_tier, Res.string.consent_eligibility, Res.string.consent_revoke)
+internal val consentNotices = listOf(
+    Res.string.consent_send,
+    Res.string.consent_transcript,
+    Res.string.consent_own_key,
+    Res.string.consent_free_tier,
+    Res.string.consent_eligibility,
+    Res.string.consent_revoke,
+)
 
 /** ViewModel 을 관측해 이동을 처리하는 바깥 겹. 동의 뒤 어디로 갈지는 화면을 등록한 쪽이 [onDone] 으로 정한다. */
 @Composable
