@@ -89,6 +89,21 @@ class TalkScreenshotTest {
 
     @Test fun partnerEditing() = shot { PartnerScreen(PartnerSamples.editing, {}) }
 
+    @Test fun partnerEditing_dark() = shot(dark = true) { PartnerScreen(PartnerSamples.editing, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun partnerEditing_fontScale200() = shot { PartnerScreen(PartnerSamples.editing, {}) }
+
+    /** 바라는 점을 저장하면 체크와 문구가 잠깐 보인다(D10). */
+    @Test fun partnerSaved() = shot { PartnerScreen(PartnerSamples.saved, {}) }
+
+    @Test fun partnerSaved_dark() = shot(dark = true) { PartnerScreen(PartnerSamples.saved, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun partnerSaved_fontScale200() = shot { PartnerScreen(PartnerSamples.saved, {}) }
+
     @Test fun partnerEmpty() = shot { PartnerScreen(PartnerSamples.empty, {}) }
 
     @Composable
