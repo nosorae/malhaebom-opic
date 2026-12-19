@@ -1,6 +1,11 @@
 package io.github.nosorae.aiopic.ui.featuresettings
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -42,9 +47,32 @@ class SettingsRowsTest {
         rule.onAllNodesWithText("녹음한 음성", substring = true).assertCountEquals(0)
     }
 
+    @Test
+    fun `묶음 이름은 화면 읽기에서 제목으로 읽힌다`() {
+        rule.setContent { BomTheme { screen() } }
+
+        listOf("대화 정리 모델", "API 키", "음성 전송", "편의 기능", "화면 모드")
+            .forEach { rule.onNodeWithText(it).performScrollTo().assert(isHeading()) }
+    }
+
+    @Test
+    fun `고른 모델과 화면 모드는 선택됨으로 읽힌다`() {
+        rule.setContent { BomTheme { screen(SettingsSamples.dark) } }
+
+        rule.onNode(hasText("Gemini 3.8 Flash")).performScrollTo().assertIsSelected()
+        rule.onNode(hasText("다크")).performScrollTo().assertIsSelected()
+    }
+
+    @Test
+    fun `진동 줄은 켜짐 상태를 가진 체크박스 하나로 읽힌다`() {
+        rule.setContent { BomTheme { screen() } }
+
+        rule.onNode(hasText("진동")).performScrollTo().assertIsOn()
+    }
+
     @androidx.compose.runtime.Composable
-    private fun screen() = SettingsScreen(
-        SettingsSamples.default,
+    private fun screen(state: SettingsUiState = SettingsSamples.default) = SettingsScreen(
+        state,
         onIntent = {},
         onOpenKeyEntry = {},
         onOpenFreeTierNotice = {},
