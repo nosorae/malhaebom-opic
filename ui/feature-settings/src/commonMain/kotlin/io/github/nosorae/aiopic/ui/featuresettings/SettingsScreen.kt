@@ -3,6 +3,7 @@ package io.github.nosorae.aiopic.ui.featuresettings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,6 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -103,6 +109,7 @@ fun SettingsScreen(
                     caption = modelCaption(model),
                     selected = model.id == state.selectedModelId,
                     onClick = { onIntent(SettingsIntent.SelectModel(model.id)) },
+                    modifier = Modifier.selectedSemantics(model.id == state.selectedModelId),
                 )
             }
             if (state.showsPreviewNotice) Notice(stringResource(Res.string.settings_model_preview_notice))
@@ -146,12 +153,13 @@ fun SettingsScreen(
                 // 켜는 즉시 저장돼 앱 틀의 켜기/끄기를 통과하므로, 켰을 때만 느낌을 한 번 보여 준다.
                 if (on) haptics.play(HapticEffect.Selection)
             }
+            // 줄 전체가 체크박스 하나다. 화면 읽기가 줄과 체크박스를 따로 멈추지 않고 "진동, 체크됨" 으로 한 번 읽는다.
             BomListCell(
                 title = stringResource(Res.string.settings_haptics),
                 caption = stringResource(Res.string.settings_haptics_caption),
-                onClick = { setHaptics(!state.hapticsOn) },
+                modifier = Modifier.toggleable(value = state.hapticsOn, role = Role.Checkbox, onValueChange = setHaptics),
             ) {
-                BomCheckbox(checked = state.hapticsOn, onCheckedChange = setHaptics)
+                BomCheckbox(checked = state.hapticsOn, onCheckedChange = setHaptics, modifier = Modifier.clearAndSetSemantics {})
             }
 
             SectionLabel(Res.string.settings_theme_section)
@@ -160,6 +168,7 @@ fun SettingsScreen(
                     title = stringResource(themeLabel(mode)),
                     selected = mode == state.themeMode,
                     onClick = { onIntent(SettingsIntent.SelectThemeMode(mode)) },
+                    modifier = Modifier.selectedSemantics(mode == state.themeMode),
                 )
             }
 
@@ -213,7 +222,7 @@ private fun SectionLabel(text: StringResource) {
         text = stringResource(text),
         style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
-        modifier = Modifier.padding(
+        modifier = Modifier.semantics { heading() }.padding(
             start = BomSpacing.spacing20,
             end = BomSpacing.spacing20,
             top = BomSpacing.spacing24,
@@ -221,6 +230,10 @@ private fun SectionLabel(text: StringResource) {
         ),
     )
 }
+
+/** 고른 줄에 체크 표시만 있으면 화면 읽기는 어느 줄이 골라졌는지 모른다. 선택 상태를 함께 알린다. */
+// ponytail: BomListCell 이 selected 를 의미 정보로 내보내면 이 수식어는 지운다.
+private fun Modifier.selectedSemantics(isSelected: Boolean) = semantics { selected = isSelected }
 
 @Composable
 private fun Notice(text: String) {
