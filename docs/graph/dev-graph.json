@@ -2650,8 +2650,10 @@
       ],
       "done": "python3 scripts/graph/validate.py",
       "done_desc": "방침이 실시간 음성 전송, 대화 전문, 기기에 두는 내 정보와 실수 목록, 대화 중 포그라운드 마이크 서비스를 설명하고 신고 답안이 이와 맞는다",
-      "status": "todo",
-      "issue": 370
+      "status": "done",
+      "issue": 370,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-store-text",
