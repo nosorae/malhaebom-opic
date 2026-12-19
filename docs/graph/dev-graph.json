@@ -2777,8 +2777,7 @@
       "kind": "fix",
       "title": "대화 탭 오류 안내가 뜨면 화면 읽기가 바로 읽게 한다",
       "dependsOn": [
-        "rel-qa",
-        "talk-first-guide"
+        "rel-qa"
       ],
       "owns": [
         "ui/feature-talk/"
@@ -2816,8 +2815,7 @@
       "kind": "fix",
       "title": "공용 부품이 제목, 선택, 오류 상태를 화면 읽기에 알린다",
       "dependsOn": [
-        "rel-qa",
-        "talk-first-guide"
+        "rel-qa"
       ],
       "owns": [
         "ui/design/"
@@ -2831,13 +2829,39 @@
       "issue": 395
     },
     {
+      "id": "rel-avatar-model",
+      "phase": "P9",
+      "kind": "release",
+      "title": "캐릭터 모델 없이 릴리스 빌드가 만들어지지 않게 한다",
+      "dependsOn": [
+        "rel-identity"
+      ],
+      "owns": [
+        "apps/opic/androidApp/build.gradle.kts",
+        "apps/opic/iosApp/",
+        "docs/release.md"
+      ],
+      "reqs": [
+        "F27.8"
+      ],
+      "done": "python3 -m unittest scripts/test_release_avatar.py",
+      "done_desc": "모델 파일이 없으면 Android packageRelease, packageReleaseBundle 과 iOS Release 빌드가 fetch_model.sh 를 돌리라는 말과 함께 실패하고, 디버그 빌드와 check 는 그대로 통과한다",
+      "status": "done",
+      "issue": 397,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
       "id": "talk-first-guide",
       "phase": "P8",
       "kind": "ui",
       "title": "대화 탭에 처음 들어오면 내 원어민 설정을 권하는 안내를 띄우고 다시 보지 않기를 둔다",
       "dependsOn": [
         "talk-status",
-        "rel-unwire"
+        "rel-unwire",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font",
+        "qa-design-semantics"
       ],
       "owns": [
         "ui/feature-talk/",
