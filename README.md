@@ -36,9 +36,9 @@ Gemini 는 구조화된 JSON 을 돌려주지만 내용까지 맞다는 보장�
 
 분석이 실패로 끝나면 리포트에 이유와 다시 분석하기를 보인다. 받은 응답 원문은 해석하기 전에 DB 에 먼저 저장해서, 해석 코드가 실패하거나 앱이 죽어도 같은 요청을 다시 보내지 않는다(ADR 0032).
 
-앱이 거르지 못하는 오류(맞는 말을 틀렸다고 함, 등급이 후함)는 품질 확인 도구 [`tools/eval`](tools/eval)로 찾는다. 같은 회차를 5번 채점시켜 등급 범위가 몇 번 일치하는지, 일부러 넣은 문법 오류 5개 중 몇 개를 잡는지, 수준이 다른 대본 셋의 등급 순서가 맞는지를 보고서로 남긴다. 지금까지 찾아 고친 것은 둘이다.
+앱이 거르지 못하는 오류(맞는 말을 틀렸다고 함, 등급이 후함)는 품질 확인 도구 `tools/eval` 로 찾았다(도구와 보고서는 [ADR 0061](docs/adr/0061-오픽-모듈과-문항-팩을-지운다.md) 에서 지웠다). 같은 회차를 5번 채점시켜 등급 범위가 몇 번 일치하는지, 일부러 넣은 문법 오류 5개 중 몇 개를 잡는지, 수준이 다른 대본 셋의 등급 순서가 맞는지를 보고서로 남긴다. 지금까지 찾아 고친 것은 둘이다.
 
-1. **등급이 한 단계 후했다.** IM2 수준으로 쓴 대본이 5번씩 두 번 돌린 10번 모두 IM3~IH 를 받았다. 프롬프트가 문장 수준으로 해낸 과거 서술도 Advanced 근거로 셌기 때문이다. Advanced 체크는 문단으로 해낸 것만 세고 등급 아래쪽은 모든 답변에서 유지한 수준으로 정하게 고치자 같은 대본이 5번 모두 IM2~IM3 을 받았다. 오류를 잡은 수(4/5)와 등급 순서는 그대로였다([ADR 0028](docs/adr/0028-회차-등급은-하한으로-정하고-Advanced-체크는-문단으로만-센다.md), [보고서 v1](evals/reports/opic-en-session-grade-v1_opic-en-answer-v2_gemini-3.8-flash.md), [v2](evals/reports/opic-en-session-grade-v2_opic-en-answer-v2_gemini-3.8-flash.md))
+1. **등급이 한 단계 후했다.** IM2 수준으로 쓴 대본이 5번씩 두 번 돌린 10번 모두 IM3~IH 를 받았다. 프롬프트가 문장 수준으로 해낸 과거 서술도 Advanced 근거로 셌기 때문이다. Advanced 체크는 문단으로 해낸 것만 세고 등급 아래쪽은 모든 답변에서 유지한 수준으로 정하게 고치자 같은 대본이 5번 모두 IM2~IM3 을 받았다. 오류를 잡은 수(4/5)와 등급 순서는 그대로였다([ADR 0028](docs/adr/0028-회차-등급은-하한으로-정하고-Advanced-체크는-문단으로만-센다.md))
 2. **무음 녹음에 받아쓰기를 지어냈다.** 아무 말도 하지 않은 녹음에 "Um, I often visit a park near my house..." 받아쓰기와 45점이 나왔다. 프롬프트에 들리지 않는 말은 쓰지 말라고 적었고, 앱은 녹음 내내 음량이 기준 아래면 보내지 않으며 받아쓰기가 비어 있으면 점수를 버리고 무음으로 친다
 
 사례와 프롬프트 버전별 결과는 [`docs/error-analysis.md`](docs/error-analysis.md) 에 쌓는다. 사용자가 앱에서 틀린 교정을 표시해 내보내면 같은 표에 더한다.
@@ -129,13 +129,11 @@ flowchart TD
     apps["apps<br/>opic/shared<br/>androidApp<br/>iosApp"]
     ui["ui<br/>design<br/>navigation<br/>feature-*"]
     packs["packs<br/>opic-en"]
-    engine["engine<br/>session, answer<br/>question<br/>ai-gemini"]
-    libs["libs<br/>recorder<br/>tts, timer<br/>llm-gemini<br/>work-queue<br/>keyvault<br/>haptics, debug"]
-    tools["tools/eval"]
+    engine["engine<br/>session, answer<br/>question, talk<br/>ai-gemini"]
+    libs["libs<br/>duplex-audio, lipsync<br/>llm-gemini, live-gemini<br/>work-queue<br/>keyvault<br/>haptics, debug"]
 
     apps --> ui
     apps --> packs
-    tools --> packs
     ui --> engine
     packs --> engine
     engine --> libs
@@ -145,11 +143,11 @@ flowchart TD
 |---|---|
 | apps | 조립만. DI 그래프, 화면 경로 표와 화면 등록(`AppRoute`, `RouteContent`), Android, iOS 앱 틀 |
 | ui | 화면. 시험 팩을 모르고 엔진의 타입으로 그린다 |
-| packs | 시험 하나의 내용. 서베이, 문항 순서, 체크리스트, 프롬프트, 등급 |
+| packs | 원어민 대화 지시와 핵심 패턴 프롬프트 |
 | engine | 시험 진행 계산과 이어 보기, 답변 분석 흐름과 출력 검사, 출제, Gemini 어댑터 |
-| libs | 녹음, Gemini 호출, 대기열, 키 보관, 음성 합성, 타이머, 진동, 디버그 도구 |
+| libs | 말하면서 듣는 오디오, 립싱크, Gemini 호출, 대기열, 키 보관, 진동, 디버그 도구 |
 
-시험 내용은 `packs/opic-en` 하나에만 있다. 다른 언어 오픽이나 다른 말하기 시험은 팩과 앱 모듈만 새로 만들면 된다.
+대화 지시는 `packs/opic-en` 하나에만 있다. 오픽 문항, 음성, 시험 프롬프트는 [ADR 0061](docs/adr/0061-오픽-모듈과-문항-팩을-지운다.md) 에서 지웠다.
 
 ## 모의고사 한 회
 

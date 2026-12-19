@@ -12,9 +12,6 @@ import io.github.nosorae.aiopic.ui.featuresettings.haptics.SetHapticsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.key.DeleteKeyUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.model.ModelSelectionStore
 import io.github.nosorae.aiopic.ui.featuresettings.model.SelectModelUseCase
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.UpdateSpeakingPrefsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.theme.SetThemeModeUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
@@ -34,10 +31,8 @@ class FakeSettingsStore(var modelId: String? = null) :
     ModelSelectionStore,
     ThemeModeStore,
     VoiceConsent,
-    HapticsStore,
-    SpeakingPrefsStore {
+    HapticsStore {
     var consentGiven = true
-    var speaking = SpeakingPrefs()
     var hapticsOn = true
 
     override val themeMode = MutableStateFlow(ThemeMode.System)
@@ -67,12 +62,6 @@ class FakeSettingsStore(var modelId: String? = null) :
     override suspend fun setHapticsOn(on: Boolean) {
         hapticsOn = on
     }
-
-    override suspend fun speakingPrefs(): SpeakingPrefs = speaking
-
-    override suspend fun saveSpeakingPrefs(prefs: SpeakingPrefs) {
-        speaking = prefs
-    }
 }
 
 /** 남은 분석 작업 id 를 들고 있다가 [cancelAll] 에 비운다. */
@@ -84,13 +73,12 @@ class FakePendingAnalysis(vararg pending: String) : PendingAnalysis {
 
 /** 설정 화면 테스트마다 같은 가짜로 ViewModel 을 만든다. */
 fun settingsViewModel(store: FakeSettingsStore, vault: FakeKeyVault, queue: FakePendingAnalysis = FakePendingAnalysis()) = SettingsViewModel(
-    loadSettingsUseCase = LoadSettingsUseCase(FakeCatalog, store, store, vault, store, store, store),
+    loadSettingsUseCase = LoadSettingsUseCase(FakeCatalog, store, store, vault, store, store),
     selectModelUseCase = SelectModelUseCase(store),
     deleteKeyUseCase = DeleteKeyUseCase(vault),
     setThemeModeUseCase = SetThemeModeUseCase(store),
     revokeVoiceConsentUseCase = RevokeVoiceConsentUseCase(store, queue),
     setHapticsUseCase = SetHapticsUseCase(store),
-    updateSpeakingPrefsUseCase = UpdateSpeakingPrefsUseCase(store),
 )
 
 class FakeKeyVault(vararg saved: Pair<String, String>) : KeyVault {

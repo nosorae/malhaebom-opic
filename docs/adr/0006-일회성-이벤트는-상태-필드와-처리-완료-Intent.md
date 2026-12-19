@@ -26,5 +26,5 @@ UiState 필드와 처리 완료 Intent 를 쓴다. Channel, SharedFlow 이벤트
 
 ## 근거
 
-- [navigation 필드와 NavigationHandled](../../ui/feature-exam/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featureexam/ExamUiState.kt)
-- [처리 완료를 보내는 화면](../../ui/feature-exam/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featureexam/ExamScreen.kt)
+- navigation 필드와 NavigationHandled
+- 처리 완료를 보내는 화면

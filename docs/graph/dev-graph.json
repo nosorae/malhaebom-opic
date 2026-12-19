@@ -2634,8 +2634,10 @@
       ],
       "done": "./gradlew check",
       "done_desc": "앱이 쓰지 않는 화면 모듈과 엔진, 문항과 질문 음성 파일이 없고, 지운 까닭과 남긴 것을 ADR 로 적는다",
-      "status": "todo",
-      "issue": 369
+      "status": "done",
+      "issue": 369,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-policy",
@@ -2700,8 +2702,10 @@
       ],
       "done": "./gradlew :apps:opic:androidApp:assembleDebug",
       "done_desc": "버전 코드가 오르고, 마이크 권한 문구가 대화 기준이며, 출시 문서가 지금 앱을 가리킨다",
-      "status": "todo",
-      "issue": 372
+      "status": "done",
+      "issue": 372,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-screens",

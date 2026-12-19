@@ -20,7 +20,6 @@ TEST_GLOBS = [
     "apps/opic/shared/src/*Test/**/*",
     "apps/opic/androidApp/src/androidTest/**/*",
     "apps/opic/iosApp/iosAppUITests/**/*",
-    "tools/eval/src/test/**/*",
 ]
 
 # 첫 버전 범위 밖이거나 앱 코드로 확인할 대상이 아닌 번호와 그 이유.

@@ -7,8 +7,6 @@ import io.github.nosorae.aiopic.ui.featuresettings.consent.RevokeVoiceConsentUse
 import io.github.nosorae.aiopic.ui.featuresettings.haptics.SetHapticsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.key.DeleteKeyUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.model.SelectModelUseCase
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.UpdateSpeakingPrefsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.theme.SetThemeModeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 설정 탭(S14)의 대화 정리 모델, 제공사별 키, 음성 전송 동의, 진동, 말하기 연습과 복습(F19.1), 화면 모드. 오픽 시절 설정은 뺐다(F27.3).
- * ponytail: 말하기 연습과 복습 묶음은 화면에서 뺐고(F24.2, ADR 0052) 값과 Intent 는 남겼다. 오픽 모듈을 지우는 노드에서 함께 지운다.
+ * 설정 탭(S14)의 대화 정리 모델, 제공사별 키, 음성 전송 동의, 진동, 화면 모드. 오픽 시절 설정은 뺐다(F27.3, ADR 0061).
  */
 @Inject
 class SettingsViewModel(
@@ -28,7 +25,6 @@ class SettingsViewModel(
     private val setThemeModeUseCase: SetThemeModeUseCase,
     private val revokeVoiceConsentUseCase: RevokeVoiceConsentUseCase,
     private val setHapticsUseCase: SetHapticsUseCase,
-    private val updateSpeakingPrefsUseCase: UpdateSpeakingPrefsUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -73,22 +69,6 @@ class SettingsViewModel(
                 setHapticsUseCase(intent.on)
                 _uiState.update { it.copy(hapticsOn = intent.on) }
             }
-
-            is SettingsIntent.SetPracticeMinutes -> updateSpeaking { it.copy(minutes = intent.minutes) }
-
-            is SettingsIntent.SetEndWait -> updateSpeaking { it.copy(endWait = intent.wait) }
-
-            is SettingsIntent.SetBargeIn -> updateSpeaking { it.copy(bargeIn = intent.on) }
-
-            is SettingsIntent.SetGrammarNudge -> updateSpeaking { it.copy(grammarNudge = intent.on) }
-
-            is SettingsIntent.SetOralReview -> updateSpeaking { it.copy(oralReview = intent.on) }
-
-            is SettingsIntent.SetReviewAmount -> updateSpeaking { it.copy(amount = intent.amount) }
-
-            is SettingsIntent.SetReviewReminder -> updateSpeaking { it.copy(reminderOn = intent.on) }
-
-            is SettingsIntent.SetReminderTime -> updateSpeaking { it.copy(reminderAt = intent.time) }
         }
     }
 
@@ -105,17 +85,8 @@ class SettingsViewModel(
                     themeMode = loaded.themeMode,
                     consentGiven = loaded.consentGiven,
                     hapticsOn = loaded.hapticsOn,
-                    speaking = loaded.speaking,
                 )
             }
-        }
-    }
-
-    /** 누른 순서대로 저장한다. 저장한 값을 그대로 보여서 화면과 저장소가 어긋나지 않는다. */
-    private fun updateSpeaking(change: (SpeakingPrefs) -> SpeakingPrefs) {
-        viewModelScope.launch {
-            val saved = updateSpeakingPrefsUseCase(change)
-            _uiState.update { it.copy(speaking = saved) }
         }
     }
 

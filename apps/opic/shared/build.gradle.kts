@@ -30,8 +30,6 @@ kotlin {
         // 분석 작업 표(대화 정리)와 설정의 모델 목록.
         implementation(project(":engine:answer"))
         implementation(project(":engine:ai-gemini"))
-        // 설정의 말하기 설정(SpeakingPrefs)이 복습 양을 들고 있어 설정 저장소가 그 값을 저장한다.
-        implementation(project(":engine:review"))
         // 대화, 대화 정리, 바라는 점(F21, F22).
         implementation(project(":engine:talk"))
         implementation(project(":libs:duplex-audio"))

@@ -2,7 +2,7 @@ package io.github.nosorae.aiopic.engine.aigemini
 
 /**
  * Gemini API 가 실제로 돌려준 응답 본문(2026-10-10, gemini-3.5-flash-lite). 헤더와 키는 남기지 않았다.
- * 녹음은 `spikes/gemini-audio/audio/full.m4a`, 프롬프트는 `packs/opic-en` 의 answer.md 와 session-grade.md(v1), 스키마는 그 팩의 응답 클래스다.
+ * 녹음은 `spikes/gemini-audio/audio/full.m4a`, 프롬프트는 지운 오픽 답변, 회차 채점 프롬프트(v1, ADR 0061), 스키마는 그 팩의 응답 클래스다.
  * 회차 등급은 같은 답변 피드백 셋과 같은 녹음 셋으로 보냈다.
  */
 internal object GeminiFixtures {
@@ -83,7 +83,7 @@ internal object GeminiFixtures {
 """
 
     /**
-     * 출제 응답(2026-10-10, gemini-3.8-flash). 프롬프트는 questions.md(v2), 수준 2, 서베이 주제 12개, 약점 routine 과 past-experience,
+     * 출제 응답(2026-10-10, gemini-3.8-flash). 프롬프트는 지운 출제 프롬프트(v2, ADR 0061), 수준 2, 서베이 주제 12개, 약점 routine 과 past-experience,
      * 순서는 연습 문항(0번)과 12문항이다.
      */
     const val QUESTIONS = """

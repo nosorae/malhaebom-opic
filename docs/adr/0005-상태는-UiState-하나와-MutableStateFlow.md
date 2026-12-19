@@ -32,6 +32,6 @@ ViewModel 이 화면에 내보내는 상태를 어떻게 만들지 정해야 한
 
 ## 근거
 
-- [UiState 예](../../ui/feature-exam/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featureexam/ExamUiState.kt)
-- [MutableStateFlow 와 update](../../ui/feature-exam/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featureexam/ExamViewModel.kt)
-- [stateIn 을 쓰는 기록 화면](../../ui/feature-history/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featurehistory/HistoryViewModel.kt)
+- UiState 예
+- MutableStateFlow 와 update
+- stateIn 을 쓰는 기록 화면

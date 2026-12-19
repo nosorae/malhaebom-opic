@@ -49,8 +49,8 @@
 
 ## 근거
 
-- [질문 음성](../../apps/opic/shared/src/commonMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/QuestionVoice.kt)
-- [미리 받는 시점](../../apps/opic/shared/src/commonMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/data/StoreExamRepository.kt)
-- [내장 음성 생성 스크립트](../../packs/opic-en/scripts/make_question_voices.py)
+- 질문 음성
+- 미리 받는 시점
+- 내장 음성 생성 스크립트
 - [Gemini 음성 받기](../../libs/llm-gemini/src/commonMain/kotlin/io/github/nosorae/aiopic/libs/llmgemini/GeminiClient.kt)
-- [재생과 기기 음성](../../libs/tts/README.md)
+- 재생과 기기 음성

@@ -2,7 +2,9 @@ package io.github.nosorae.aiopic.engine.aigemini
 
 import io.github.nosorae.aiopic.libs.livegemini.DuplexSession
 import io.github.nosorae.aiopic.libs.livegemini.LiveEvent
+import io.github.nosorae.aiopic.libs.livegemini.LiveSocket
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,5 +45,23 @@ class GeminiTalkLinkTest {
         key = null
 
         assertTrue(link.connect("Be a friend.").toList().isEmpty() && bodies.isEmpty())
+    }
+}
+
+/** 서버 대신 글 프레임을 넣어 주는 WebSocket. */
+private class FakeSocket : LiveSocket {
+    private val frames = Channel<String>(Channel.UNLIMITED)
+    override var closeReason: LiveEvent.Disconnected? = null
+
+    fun server(text: String) {
+        frames.trySend(text)
+    }
+
+    override suspend fun send(text: String) = Unit
+
+    override suspend fun receive(): String? = frames.receiveCatching().getOrNull()
+
+    override suspend fun close() {
+        frames.close()
     }
 }
