@@ -27,11 +27,11 @@
     <string name="settings_privacy_policy">개인정보처리방침</string>
     <string name="settings_consent_section">음성 전송</string>
     <string name="settings_consent">음성 전송 동의</string>
-    <string name="settings_consent_given">동의함. 대화하는 동안 내 목소리를 Gemini 로 실시간 보내요.</string>
-    <string name="settings_consent_revoked">철회함. 내 목소리를 보내지 않고, 다음에 앱을 켜면 동의를 다시 물어요. 눌러서 지금 동의하기</string>
+    <string name="settings_consent_given">동의함. 대화하는 동안 내 목소리를 Gemini 로 실시간 보냅니다.</string>
+    <string name="settings_consent_revoked">철회함. 내 목소리를 보내지 않고, 다음에 앱을 켜면 동의를 다시 묻습니다. 눌러서 지금 동의하기</string>
     <string name="settings_consent_revoke">철회</string>
     <string name="settings_consent_revoke_title">음성 전송 동의를 철회할까요?</string>
-    <string name="settings_consent_revoke_message">철회하면 원어민과 대화할 수 없어요. 내 정보와 실수 목록은 기기에 남고, 다음에 앱을 켜면 동의를 다시 물어요.</string>
+    <string name="settings_consent_revoke_message">철회하면 원어민과 대화할 수 없습니다. 내 정보와 실수 목록은 기기에 남고, 다음에 앱을 켜면 동의를 다시 묻습니다.</string>
     <string name="settings_practice_section">편의 기능</string>
     <string name="settings_speaking_section">말하기 연습</string>
     <string name="settings_speaking_minutes">기본 연습 시간</string>
