@@ -10,9 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -33,20 +30,17 @@ import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.icon_normal_external_link
-import io.github.nosorae.aiopic.ui.featurelive.TargetGradeChips
 import io.github.nosorae.aiopic.ui.featureonboarding.key.KeyProvider
 import io.github.nosorae.aiopic.ui.featuresettings.key.KeyStatus
-import io.github.nosorae.aiopic.ui.featuresettings.practice.QuestionImportResult
-import io.github.nosorae.aiopic.ui.featuresettings.practice.rememberQuestionFilePicker
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.nosorae.aiopic.ui.design.Res as DesignRes
 
 /**
- * ViewModel 을 관측하는 바깥 겹. 키 입력, 무료 등급 안내(동의 화면), 서베이, 내보내기, 앱 정보는 단순 이동이라 화면을 등록한 쪽이 람다로 연다.
+ * ViewModel 을 관측하는 바깥 겹. 키 입력, 무료 등급 안내(동의 화면), 앱 정보는 단순 이동이라 화면을 등록한 쪽이 람다로 연다.
  * 키 입력이나 동의 화면에서 돌아오면 화면이 다시 보일 때마다 키 저장 여부와 동의 상태를 새로 읽는다.
- * 문항 파일 고르기는 플랫폼 창이라 여기서 열고 고른 내용만 ViewModel 에 넘긴다.
+ * ponytail: [onOpenFlagExport] 와 [onOpenSurvey] 는 줄을 뺀 뒤 쓰지 않는다(F27.3). 앱 층이 아직 넘겨서 남겼고, 오픽 연결을 끊는 노드에서 지운다.
  */
 @Composable
 fun SettingsRoute(
@@ -62,17 +56,13 @@ fun SettingsRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(SettingsIntent.Reload) }
-    val pickQuestionFile = rememberQuestionFilePicker { viewModel.onIntent(SettingsIntent.ImportQuestions(it)) }
     SettingsScreen(
         state = state,
         onIntent = viewModel::onIntent,
         onOpenKeyEntry = onOpenKeyEntry,
         onOpenFreeTierNotice = onOpenFreeTierNotice,
-        onOpenFlagExport = onOpenFlagExport,
         onOpenAppInfo = onOpenAppInfo,
-        onPickQuestionFile = pickQuestionFile,
         modifier = modifier,
-        onOpenSurvey = onOpenSurvey,
         onOpenDeveloperTools = onOpenDeveloperTools,
         onOpenPartner = onOpenPartner,
     )
@@ -89,11 +79,8 @@ fun SettingsScreen(
     onIntent: (SettingsIntent) -> Unit,
     onOpenKeyEntry: (KeyProvider) -> Unit,
     onOpenFreeTierNotice: () -> Unit,
-    onOpenFlagExport: () -> Unit,
     onOpenAppInfo: () -> Unit,
-    onPickQuestionFile: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSurvey: () -> Unit = {},
     onOpenDeveloperTools: (() -> Unit)? = null,
     onOpenPartner: (() -> Unit)? = null,
 ) {
@@ -156,20 +143,6 @@ fun SettingsScreen(
             )
 
             SectionLabel(Res.string.settings_practice_section)
-            BomListCell(
-                title = stringResource(Res.string.settings_survey),
-                caption = stringResource(Res.string.settings_survey_caption),
-                chevron = true,
-                onClick = onOpenSurvey,
-                modifier = Modifier.testTag("settings-survey"),
-            )
-            BomListCell(
-                title = stringResource(Res.string.settings_answer_timer),
-                caption = stringResource(Res.string.settings_answer_timer_caption),
-                onClick = { onIntent(SettingsIntent.SetAnswerTimer(!state.answerTimerOn)) },
-            ) {
-                BomCheckbox(checked = state.answerTimerOn, onCheckedChange = { onIntent(SettingsIntent.SetAnswerTimer(it)) })
-            }
             val haptics = LocalHaptics.current
             val setHaptics = { on: Boolean ->
                 onIntent(SettingsIntent.SetHaptics(on))
@@ -183,43 +156,6 @@ fun SettingsScreen(
             ) {
                 BomCheckbox(checked = state.hapticsOn, onCheckedChange = setHaptics)
             }
-            BomListCell(
-                title = stringResource(Res.string.settings_question_file),
-                caption = if (state.importedQuestionCount > 0) {
-                    stringResource(Res.string.settings_question_file_count, state.importedQuestionCount)
-                } else {
-                    stringResource(Res.string.settings_question_file_empty)
-                },
-                chevron = true,
-                onClick = onPickQuestionFile,
-            )
-            state.questionImport?.let { QuestionImportNotice(it) }
-
-            SectionLabel(Res.string.settings_target_grade_section)
-            TargetGradeChips(
-                grades = state.targetGrades,
-                selected = state.targetGrade,
-                onSelect = { onIntent(SettingsIntent.SelectTargetGrade(it)) },
-                modifier = Modifier.padding(horizontal = BomSpacing.spacing20),
-            )
-            Notice(stringResource(Res.string.settings_target_grade_caption))
-
-            SectionLabel(Res.string.settings_voice_section)
-            BomListCell(
-                title = stringResource(Res.string.settings_voice_natural),
-                caption = stringResource(Res.string.settings_voice_natural_caption),
-                selected = state.naturalVoiceOn,
-                onClick = { onIntent(SettingsIntent.SetNaturalVoice(on = true)) },
-                modifier = Modifier.testTag("settings-voice-natural"),
-            )
-            BomListCell(
-                title = stringResource(Res.string.settings_voice_device),
-                caption = stringResource(Res.string.settings_voice_device_caption),
-                selected = !state.naturalVoiceOn,
-                onClick = { onIntent(SettingsIntent.SetNaturalVoice(on = false)) },
-                modifier = Modifier.testTag("settings-voice-device"),
-            )
-            if (state.showsDeviceVoiceGuide) Notice(stringResource(Res.string.settings_voice_device_guide))
 
             SectionLabel(Res.string.settings_theme_section)
             ThemeMode.entries.forEach { mode ->
@@ -237,8 +173,6 @@ fun SettingsScreen(
                 chevron = true,
                 onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
             )
-            // 리포트에서 "틀림"을 누른 교정을 JSON 으로 복사하는 화면(F8.3).
-            BomListCell(title = stringResource(Res.string.export_title), chevron = true, onClick = onOpenFlagExport)
             BomListCell(title = stringResource(Res.string.app_info_title), chevron = true, onClick = onOpenAppInfo)
             onOpenDeveloperTools?.let {
                 // 계측 테스트와 XCUITest 는 기기를 흔들 수 없어 이 줄로 디버깅 화면을 연다.
@@ -322,24 +256,6 @@ private fun ConsentRow(given: Boolean, onRevoke: () -> Unit, onOpenConsent: () -
     }
 }
 
-/** 방금 불러온 결과. 틀린 파일이면 무엇이 틀렸는지 검사가 돌려준 이유를 그대로 보인다(F6.3). */
-@Composable
-private fun QuestionImportNotice(result: QuestionImportResult) {
-    val text = when (result) {
-        is QuestionImportResult.Imported -> stringResource(Res.string.settings_question_file_imported, result.count)
-        QuestionImportResult.Unreadable -> stringResource(Res.string.settings_question_file_unreadable)
-        is QuestionImportResult.Invalid -> stringResource(Res.string.settings_question_file_invalid, result.reason)
-    }
-    Text(
-        text = text,
-        style = BomTheme.typography.t4.regular,
-        color = if (result is QuestionImportResult.Imported) BomTheme.colors.fgNeutralMuted else BomTheme.colors.fgCritical,
-        modifier = Modifier
-            .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing8)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    )
-}
-
 @Composable
 private fun KeyRow(key: KeyStatus, onOpen: () -> Unit, onDelete: () -> Unit) {
     BomListCell(
@@ -383,29 +299,17 @@ internal object SettingsSamples {
         models = listOf(stable, preview),
         selectedModelId = stable.id,
         keys = listOf(KeyStatus(KeyProvider.Gemini, maskedKey = "AQ.…b1Ig")),
-        targetGrades = listOf("IM1", "IM2", "IM3", "IH", "AL"),
-        targetGrade = "IH",
     )
     val previewSelected = default.copy(selectedModelId = preview.id)
     val fellBack = default.copy(fellBackFrom = "gemini-2.0-flash", keys = listOf(KeyStatus(KeyProvider.Gemini, maskedKey = null)))
     val dark = default.copy(themeMode = ThemeMode.Dark)
 
-    /** 동의를 철회했고, 타이머를 켰고, 불러온 파일이 있는데 방금 고른 파일은 틀렸다. */
-    val practiceSet = default.copy(
-        consentGiven = false,
-        answerTimerOn = true,
-        importedQuestionCount = 12,
-        questionImport = QuestionImportResult.Invalid("id 가 겹친다: [my-1]"),
-    )
-
-    /** 기기 음성을 골랐는데 고품질 기기 음성이 없다. */
-    val deviceVoice = default.copy(naturalVoiceOn = false, highQualityDeviceVoice = false)
-
-    val imported = default.copy(answerTimerOn = true, importedQuestionCount = 12, questionImport = QuestionImportResult.Imported(12))
+    /** 음성 전송 동의를 철회했다. */
+    val consentRevoked = default.copy(consentGiven = false)
 }
 
 @Preview
 @Composable
 private fun SettingsScreenPreview() {
-    BomTheme { SettingsScreen(SettingsSamples.practiceSet, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenFlagExport = {}, onOpenAppInfo = {}, onPickQuestionFile = {}) }
+    BomTheme { SettingsScreen(SettingsSamples.consentRevoked, onIntent = {}, onOpenKeyEntry = {}, onOpenFreeTierNotice = {}, onOpenAppInfo = {}) }
 }
