@@ -28,7 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -162,7 +164,8 @@ fun KeyEntryScreen(
                         selected = provider == state.provider,
                         enabled = !locked,
                         onClick = { onIntent(KeyEntryIntent.SelectProvider(provider)) },
-                        modifier = Modifier.testTag("key-provider-${provider.id}"),
+                        // 체크 표시만으로는 화면 읽기가 고른 제공사를 모른다.
+                        modifier = Modifier.testTag("key-provider-${provider.id}").semantics { selected = provider == state.provider },
                     )
                 }
             }
@@ -279,6 +282,7 @@ private fun WhyKeyCard(modifier: Modifier = Modifier) {
             text = stringResource(Res.string.key_entry_why_title),
             style = BomTheme.typography.t5.bold,
             color = BomTheme.colors.fgNeutral,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             text = stringResource(Res.string.key_entry_why_body),
@@ -294,14 +298,19 @@ private fun SectionLabel(text: StringResource, modifier: Modifier = Modifier) {
         text = stringResource(text),
         style = BomTheme.typography.t4.bold,
         color = BomTheme.colors.fgNeutralMuted,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
     )
 }
 
 /** 번호 원과 한 줄 설명. 원은 글자 크기를 키우면 같이 커지도록 최소 크기만 정한다. */
 @Composable
 private fun Step(number: Int, text: StringResource) {
-    Row(horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing12), verticalAlignment = Alignment.CenterVertically) {
+    // 번호와 설명을 따로 멈추지 않고 "1, 아래 버튼으로..." 로 한 번에 읽는다.
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(BomSpacing.spacing12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
             modifier = Modifier
                 .sizeIn(minWidth = BomSpacing.spacing24, minHeight = BomSpacing.spacing24)
