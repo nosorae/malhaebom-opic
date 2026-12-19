@@ -2850,6 +2850,32 @@
       "issue": 397,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "mistakes-uiux",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "실수 줄에 더보기 버튼과 취소선, 빈 화면 버튼, 하단 탭 점을 둔다",
+      "dependsOn": [
+        "rel-unwire",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font",
+        "qa-design-semantics"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/",
+        "apps/opic/shared/"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "줄 끝 더보기로 신고 메뉴가 열리고, 내가 한 말에 취소선이 있고, 빈 화면 버튼이 대화 탭을 열고, 보지 않은 NEW 실수가 있으면 하단 실수 탭에 점이 있다",
+      "status": "done",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "issue": 376
     }
   ]
 }

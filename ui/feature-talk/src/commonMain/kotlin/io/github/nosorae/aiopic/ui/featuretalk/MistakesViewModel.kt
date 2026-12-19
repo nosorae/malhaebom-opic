@@ -29,12 +29,22 @@ sealed interface MistakesIntent {
 }
 
 @Inject
-class MistakesViewModel(observeMistakesUseCase: ObserveMistakesUseCase, private val reportMistakeUseCase: ReportMistakeUseCase) : ViewModel() {
+class MistakesViewModel(
+    observeMistakesUseCase: ObserveMistakesUseCase,
+    private val reportMistakeUseCase: ReportMistakeUseCase,
+    private val markMistakesSeenUseCase: MarkMistakesSeenUseCase,
+) : ViewModel() {
     private val _uiState = MutableStateFlow(MistakesUiState())
     val uiState: StateFlow<MistakesUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { observeMistakesUseCase().collect { all -> _uiState.update { it.copy(loaded = true, all = all) } } }
+        // 탭이 열려 있는 동안 들어온 실수도 바로 본 것이다. 하단 탭 점이 이 탭에 있을 때 켜지지 않는다(D11).
+        viewModelScope.launch {
+            observeMistakesUseCase().collect { all ->
+                _uiState.update { it.copy(loaded = true, all = all) }
+                markMistakesSeenUseCase(all)
+            }
+        }
     }
 
     fun onIntent(intent: MistakesIntent) {

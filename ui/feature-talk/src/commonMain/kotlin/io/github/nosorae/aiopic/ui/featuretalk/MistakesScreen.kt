@@ -22,38 +22,46 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.engine.talk.MistakeStatus
+import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomChip
 import io.github.nosorae.aiopic.ui.design.BomChipVariant
+import io.github.nosorae.aiopic.ui.design.BomIconButton
 import io.github.nosorae.aiopic.ui.design.BomScreen
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.BomTopBar
 import io.github.nosorae.aiopic.ui.design.bomItemMotion
+import io.github.nosorae.aiopic.ui.design.icon_normal_more_vertical
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import io.github.nosorae.aiopic.ui.design.Res as DesignRes
 
 @Composable
-fun MistakesRoute(viewModel: MistakesViewModel, modifier: Modifier = Modifier) {
+fun MistakesRoute(viewModel: MistakesViewModel, onOpenTalk: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    MistakesScreen(state, viewModel::onIntent, modifier)
+    MistakesScreen(state, viewModel::onIntent, onOpenTalk, modifier)
 }
 
 /**
  * 실수 탭(S25, F23.4, F23.5). 필터 셋(NEW, 연습 중, 고쳐짐)과 줄마다 내가 한 말과 고친 말 짝이다.
- * 줄을 길게 누르면 "이 교정이 틀렸어요" 메뉴가 뜬다. 화면 읽기 프로그램은 같은 일을 줄의 동작으로 한다.
+ * 줄 끝 더보기 버튼이나 줄 길게 누르기로 "이 교정이 틀렸어요" 메뉴가 뜬다. 화면 읽기 프로그램은 같은 일을 줄의 동작으로 한다.
+ * 빈 화면에는 실수를 모으는 길인 대화 탭으로 가는 버튼을 둔다(D8).
  */
 @Composable
-fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, modifier: Modifier = Modifier) {
+fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, onOpenTalk: () -> Unit, modifier: Modifier = Modifier) {
     BomScreen(modifier = modifier, topBar = { BomTopBar(title = stringResource(Res.string.mistakes_title)) }) {
         Column(Modifier.fillMaxSize()) {
             Row(
@@ -72,12 +80,13 @@ fun MistakesScreen(state: MistakesUiState, onIntent: (MistakesIntent) -> Unit, m
             when {
                 !state.loaded -> Unit
 
-                state.shown.isEmpty() -> Text(
-                    stringResource(state.filter.empty),
-                    style = BomTheme.typography.t5.regular,
-                    color = BomTheme.colors.fgNeutralMuted,
-                    modifier = Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing24),
-                )
+                state.shown.isEmpty() -> Column(
+                    Modifier.padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing24),
+                    verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing16),
+                ) {
+                    Text(stringResource(state.filter.empty), style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutralMuted)
+                    BomButton(text = stringResource(Res.string.mistakes_open_talk), onClick = onOpenTalk, modifier = Modifier.fillMaxWidth().testTag(MISTAKES_OPEN_TALK_TAG))
+                }
 
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     items(state.shown, key = { it.id }) { mistake ->
@@ -99,33 +108,41 @@ private fun MistakeRow(mistake: Mistake, onReport: () -> Unit) {
     val report = stringResource(Res.string.mistakes_report)
     val said = stringResource(Res.string.mistakes_said)
     val better = stringResource(Res.string.mistakes_better)
+    val more = stringResource(Res.string.mistakes_more)
     var menu by remember { mutableStateOf(false) }
-    Box {
+    Row(Modifier.fillMaxWidth().background(colors.bgLayerDefault), verticalAlignment = Alignment.CenterVertically) {
         Column(
             Modifier
-                .fillMaxWidth()
-                .background(colors.bgLayerDefault)
+                .weight(1f)
                 // 탭 동작은 없고 길게 누르기만 있다. clickable 을 쓰면 화면 읽기 프로그램이 누를 수 있는 줄로 읽는다.
                 .pointerInput(Unit) { detectTapGestures(onLongPress = { menu = true }) }
                 .clearAndSetSemantics {
                     contentDescription = listOf("$said: ${mistake.said}", "$better: ${mistake.better}", mistake.note).filter { it.isNotBlank() }.joinToString(". ")
                     customActions = listOf(CustomAccessibilityAction(report) { onReport().let { true } })
                 }
-                .padding(horizontal = BomSpacing.spacing20, vertical = BomSpacing.spacing12),
+                .padding(start = BomSpacing.spacing20, top = BomSpacing.spacing12, bottom = BomSpacing.spacing12),
             verticalArrangement = Arrangement.spacedBy(BomSpacing.spacing4),
         ) {
-            Text(mistake.said, style = typography.t5.regular, color = colors.fgNeutralMuted)
+            // 틀린 말은 긋고 고친 말은 굵게 둔다. 색만으로 가르지 않아 흑백이나 색약에서도 어느 쪽이 맞는지 보인다(D7).
+            Text(mistake.said, style = typography.t5.regular.copy(textDecoration = TextDecoration.LineThrough), color = colors.fgNeutralMuted)
             Text(mistake.better, style = typography.t5.bold, color = colors.fgNeutral)
             if (mistake.note.isNotBlank()) Text(mistake.note, style = typography.t4.regular, color = colors.fgNeutralMuted)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text(report) }, onClick = {
-                menu = false
-                onReport()
-            })
+        // 길게 누르기는 알려 주지 않으면 못 찾는다. 줄 끝 더보기 버튼(48dp)으로 같은 메뉴를 연다(D6). 메뉴는 이 버튼 아래에 뜬다.
+        Box(Modifier.padding(end = BomSpacing.spacing8)) {
+            BomIconButton(icon = DesignRes.drawable.icon_normal_more_vertical, contentDescription = more, onClick = { menu = true }, tint = colors.fgNeutralMuted, modifier = Modifier.testTag(MISTAKES_MORE_TAG))
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(report) }, onClick = {
+                    menu = false
+                    onReport()
+                })
+            }
         }
     }
 }
+
+internal const val MISTAKES_MORE_TAG = "mistakes-more"
+internal const val MISTAKES_OPEN_TALK_TAG = "mistakes-open-talk"
 
 private val MistakeStatus.label
     get() = when (this) {
@@ -158,5 +175,5 @@ internal object MistakesSamples {
 @Preview
 @Composable
 private fun MistakesScreenPreview() {
-    BomTheme { MistakesScreen(MistakesSamples.list, {}) }
+    BomTheme { MistakesScreen(MistakesSamples.list, {}, {}) }
 }

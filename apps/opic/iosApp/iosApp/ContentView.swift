@@ -88,6 +88,8 @@ struct Tabs: View {
     @State private var paths: [AppRoute: [AppRoute]] = [:]
     /** 키 확인처럼 처리 중인 화면이 있다. 그동안 탭 바를 눌러도 탭이 바뀌지 않는다. */
     @State private var busy = false
+    /** 실수 탭에서 아직 보지 못한 NEW 실수 수. 0 이면 배지가 없다(D11). */
+    @State private var unseenMistakes = 0
 
     var body: some View {
         TabView(selection: $tab) {
@@ -103,8 +105,10 @@ struct Tabs: View {
                         tab = next
                     })
                 }
+                .badge(root == AppRoute.MistakesTab.shared ? unseenMistakes : 0)
             }
         }
+        .task { shell.watchUnseenMistakes { unseenMistakes = $0.intValue } }
         .onChange(of: busy) { _, busy in setTabBarEnabled(!busy) }
     }
 

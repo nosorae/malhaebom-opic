@@ -65,19 +65,26 @@ class TalkScreenshotTest {
 
     @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }
 
-    @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}) }
+    @Test fun mistakes() = shot { MistakesScreen(MistakesSamples.list, {}, {}) }
 
-    @Test fun mistakes_dark() = shot(dark = true) { MistakesScreen(MistakesSamples.list, {}) }
+    @Test fun mistakes_dark() = shot(dark = true) { MistakesScreen(MistakesSamples.list, {}, {}) }
 
     @Config(fontScale = 2f)
     @Test
-    fun mistakes_fontScale200() = shot { MistakesScreen(MistakesSamples.list, {}) }
+    fun mistakes_fontScale200() = shot { MistakesScreen(MistakesSamples.list, {}, {}) }
 
-    @Test fun mistakesPracticing() = shot { MistakesScreen(MistakesSamples.practicing, {}) }
+    @Test fun mistakesPracticing() = shot { MistakesScreen(MistakesSamples.practicing, {}, {}) }
 
-    @Test fun mistakesEmpty() = shot { MistakesScreen(MistakesSamples.empty, {}) }
+    @Test fun mistakesEmpty() = shot { MistakesScreen(MistakesSamples.empty, {}, {}) }
 
-    @Test fun mistakesFixedEmpty() = shot { MistakesScreen(MistakesSamples.fixedEmpty, {}) }
+    /** 빈 화면에는 대화 탭으로 가는 버튼이 있다(D8). */
+    @Test fun mistakesEmpty_dark() = shot(dark = true) { MistakesScreen(MistakesSamples.empty, {}, {}) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun mistakesEmpty_fontScale200() = shot { MistakesScreen(MistakesSamples.empty, {}, {}) }
+
+    @Test fun mistakesFixedEmpty() = shot { MistakesScreen(MistakesSamples.fixedEmpty, {}, {}) }
 
     @Test fun partner() = shot { PartnerScreen(PartnerSamples.list, {}) }
 

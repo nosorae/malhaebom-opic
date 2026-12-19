@@ -2,12 +2,14 @@ package io.github.nosorae.aiopic.apps.opic.shared
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.nosorae.aiopic.engine.talk.Mistake
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.time.Instant
 
 /** Android 앱 틀의 대우(탭 화면, 하위 화면, 첫 실행)를 찍는다. 화면 안쪽 모양은 화면 모듈이 따로 찍는다. */
 @RunWith(AndroidJUnit4::class)
@@ -21,6 +23,14 @@ class AppShellScreenshotTest {
     fun home_dark() = shot(AppRoute.TalkTab)
 
     @Test fun mistakesTab() = shot(AppRoute.TalkTab, AppRoute.MistakesTab)
+
+    /** 아직 실수 탭에서 보지 못한 NEW 실수가 있으면 실수 탭 아이콘에 점이 있다(D11). */
+    @Test
+    fun home_unseenMistake() {
+        val graph = testAppGraph(AppSettings.inMemory())
+        runBlocking { graph.talkStore.save(Mistake("I go home.", "I went home.", "", Instant.parse("2026-12-17T09:00:00Z"), "t1")) }
+        captureRoboImage { AppShell(graph, startStack = listOf(AppRoute.TalkTab)) }
+    }
 
     @Test fun partner() = shot(AppRoute.TalkTab, AppRoute.Settings, AppRoute.Partner)
 

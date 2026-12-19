@@ -48,7 +48,7 @@ internal fun RouteContent(
             modifier = modifier,
         )
 
-        AppRoute.MistakesTab -> MistakesRoute(viewModel = viewModel { graph.mistakesViewModel }, modifier = modifier)
+        AppRoute.MistakesTab -> MistakesRoute(viewModel = viewModel { graph.mistakesViewModel }, onOpenTalk = { onOpen(AppRoute.TalkTab) }, modifier = modifier)
 
         AppRoute.Partner -> PartnerRoute(viewModel = viewModel { graph.partnerViewModel }, modifier = modifier)
 

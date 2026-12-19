@@ -3,12 +3,14 @@ package io.github.nosorae.aiopic.ui.featuretalk
 import dev.zacsweers.metro.Inject
 import io.github.nosorae.aiopic.engine.talk.Fact
 import io.github.nosorae.aiopic.engine.talk.Mistake
+import io.github.nosorae.aiopic.engine.talk.MistakeStatus
 import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.engine.talk.TodayPatterns
 import io.github.nosorae.aiopic.engine.talk.WishesStore
 import io.github.nosorae.aiopic.ui.featurelive.LiveConsent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -50,6 +52,23 @@ class ControlTalkUseCase(private val control: TalkControl) {
 @Inject
 class ObserveMistakesUseCase(private val store: TalkStore) {
     operator fun invoke(): Flow<List<Mistake>> = store.mistakes()
+}
+
+/**
+ * 하단 실수 탭 점(D11). 실수 탭에서 아직 보지 못한 NEW 실수 수다. 0 이면 점이 없다.
+ * NEW 수만 세면 실수 탭을 열어도 점이 남는다. NEW 는 다음 대화에서 맞게 써야 바뀌기 때문이다. 그래서 본 실수 id 를 저장해 그보다 새 것만 센다.
+ */
+@Inject
+class ObserveUnseenMistakesUseCase(private val store: TalkStore, private val seen: MistakesSeenStore) {
+    operator fun invoke(): Flow<Int> = combine(store.mistakes(), seen.seenMistakeId) { all, id -> all.count { it.status == MistakeStatus.New && it.id > id } }
+}
+
+/** 실수 탭에 보인 실수를 본 것으로 남긴다(D11). */
+@Inject
+class MarkMistakesSeenUseCase(private val seen: MistakesSeenStore) {
+    suspend operator fun invoke(mistakes: List<Mistake>) {
+        mistakes.maxOfOrNull { it.id }?.let { seen.markMistakesSeen(it) }
+    }
 }
 
 /** "이 교정이 틀렸어요"(F23.5). 목록과 다음 대화 지시에서 빠진다. */
