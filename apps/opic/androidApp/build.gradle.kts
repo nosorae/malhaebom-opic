@@ -5,7 +5,7 @@ plugins {
 android {
     defaultConfig {
         applicationId = "io.github.nosorae.aiopic"
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
         // 시나리오 테스트가 Gemini 만 저장한 응답으로 바꾼 앱으로 띄운다.
         testInstrumentationRunner = "io.github.nosorae.aiopic.apps.opic.androidapp.E2eRunner"
