@@ -2506,9 +2506,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests",
       "done_desc": "정보 줄을 누르면 고치기가 열리고 지우기는 고치는 칸 안에만 있으며, 바라는 점을 저장하면 체크와 저장했어요가 잠깐 보인다",
-      "status": "doing",
+      "status": "done",
       "issue": 377,
-      "start": "2026-12-19"
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
