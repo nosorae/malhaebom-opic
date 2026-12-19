@@ -6,8 +6,8 @@
     <string name="settings_model_section">대화 정리 모델</string>
     <string name="settings_model_stable">안정</string>
     <string name="settings_model_preview">미리보기</string>
-    <string name="settings_model_hears_audio">음성 직접 분석</string>
-    <string name="settings_model_transcribes">받아쓴 뒤 글 분석</string>
+    <string name="settings_model_hears_audio">음성도 알아듣는 모델</string>
+    <string name="settings_model_transcribes">글을 다루는 모델</string>
     <string name="settings_model_caption">%1$s, %2$s, %3$s</string>
     <string name="settings_model_preview_notice">미리보기 모델은 제공사가 2주 전에 알리고 내릴 수 있습니다. 내려가면 기본 모델로 돌아갑니다.</string>
     <string name="settings_model_fell_back">고른 모델(%1$s)을 더 쓸 수 없어서 기본 모델인 %2$s 로 바꿨습니다.</string>
@@ -18,7 +18,7 @@
     <string name="settings_key_missing">없음. 눌러서 넣기</string>
     <string name="settings_key_delete">지우기</string>
     <string name="settings_key_delete_title">%1$s 키를 지울까요?</string>
-    <string name="settings_key_delete_message">지우면 답변을 분석하기 전에 키를 다시 넣어야 합니다. 다른 제공사 키는 그대로 남습니다.</string>
+    <string name="settings_key_delete_message">지우면 원어민과 대화하기 전에 키를 다시 넣어야 합니다. 다른 제공사 키는 그대로 남습니다.</string>
     <string name="settings_key_delete_cancel">취소</string>
     <string name="settings_theme_section">화면 모드</string>
     <string name="settings_theme_system">시스템 따라가기</string>
@@ -62,10 +62,10 @@
     <string name="settings_time_pm">오후 %1$d:%2$s</string>
     <string name="settings_review_reminder_time_save">저장</string>
     <string name="settings_haptics">진동</string>
-    <string name="settings_haptics_caption">선택, 녹음, 결과 안내에 짧은 진동을 줍니다. 기기의 터치 진동 설정도 따릅니다.</string>
+    <string name="settings_haptics_caption">버튼을 누를 때와 대화 상태가 바뀔 때 짧은 진동을 줍니다. 기기의 터치 진동 설정도 따릅니다.</string>
     <string name="app_info_title">앱 정보와 라이선스</string>
     <string name="settings_developer_tools">개발자 도구</string>
-    <string name="app_info_about">말하기 시험을 실제 순서대로 연습하는 앱입니다. 서버 없이 사용자가 넣은 API 키로 답변을 분석합니다.</string>
+    <string name="app_info_about">원어민 캐릭터와 영어로 대화하며 말하기를 익히는 앱입니다. 서버 없이 사용자가 넣은 API 키로 Gemini 에 바로 연결합니다.</string>
     <string name="app_info_design">디자인 시스템: SEED Design by 당근마켓 (Apache-2.0), Montage by Wantedlab (MIT)</string>
     <string name="app_info_font">글꼴: IBM Plex Sans KR (SIL OFL 1.1)</string>
     <string name="export_title">틀림 표시 내보내기</string>
