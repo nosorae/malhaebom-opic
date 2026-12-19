@@ -27,6 +27,8 @@
     <string name="talk_network">원어민 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시작해 주세요.</string>
     <string name="talk_failed">원어민과 연결하지 못했어요. 잠시 뒤 다시 시작해 주세요.</string>
     <string name="talk_failed_status">원어민과 연결하지 못했어요(오류 %1$d). 잠시 뒤 다시 시작해 주세요.</string>
+    <string name="talk_starting">원어민을 부르고 있어요</string>
+    <string name="talk_reconnect">다시 연결</string>
     <string name="talk_idle">쉬는 중</string>
     <string name="talk_listening">듣는 중</string>
     <string name="talk_thinking">생각 중</string>
