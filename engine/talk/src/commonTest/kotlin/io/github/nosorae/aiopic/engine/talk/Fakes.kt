@@ -74,5 +74,8 @@ class TestClock(private val start: Instant, private val elapsed: () -> Duration)
 val LOUD = ByteArray(DuplexAudio.MIC_CHUNK_BYTES) { if (it % 2 == 0) 0xFF.toByte() else 0x7F }
 val SILENT = ByteArray(DuplexAudio.MIC_CHUNK_BYTES)
 
-/** 원어민 소리 1초(24kHz 16비트 모노). */
-val MODEL_SECOND = ByteArray(DuplexAudio.PLAYBACK_SAMPLE_RATE * 2)
+/** 원어민 소리 1초. 들리는 크기(진폭 4096)의 사각파다. */
+val MODEL_SECOND = ByteArray(DuplexAudio.PLAYBACK_SAMPLE_RATE * 2) { i -> if (i % 2 == 1) (if (i / 200 % 2 == 0) 0x10 else -0x10).toByte() else 0 }
+
+/** 원어민이 말하지 않을 때도 오는 무음 1초. duplex 는 말이 없어도 조각을 보낸다. */
+val MODEL_SILENT_SECOND = ByteArray(DuplexAudio.PLAYBACK_SAMPLE_RATE * 2)

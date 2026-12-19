@@ -183,10 +183,14 @@ class TalkSession(
         end(end, failStatus)
     }
 
-    /** 받은 소리를 재생하고 말하는 중으로 둔다. 받은 길이만큼 재생이 끝나면 듣는 중으로 돌린다. */
+    /**
+     * 받은 소리를 재생하고 말하는 중으로 둔다. 받은 길이만큼 재생이 끝나면 듣는 중으로 돌린다.
+     * duplex 는 원어민이 말하지 않을 때도 무음 조각을 보내므로, 무음 조각은 재생만 하고 상태를 바꾸지 않는다(F21.7).
+     */
     private suspend fun speak(pcm: ByteArray) {
         audio.play(pcm)
         _playback.emit(pcm)
+        if (!pcm.audible()) return
         val now = clock.now()
         val until = maxOf(speakUntil ?: now, now) + (pcm.size / 2).seconds / DuplexAudio.PLAYBACK_SAMPLE_RATE
         speakUntil = until
@@ -225,7 +229,19 @@ class TalkSession(
         }
     }
 
+    /** 16비트 PCM 가운데 한 표본이라도 [AUDIBLE_PEAK] 를 넘으면 들리는 소리다. */
+    private fun ByteArray.audible(): Boolean {
+        for (i in 0 until size - 1 step 2) {
+            val sample = (this[i].toInt() and 0xFF) or (this[i + 1].toInt() shl 8)
+            if (sample > AUDIBLE_PEAK || sample < -AUDIBLE_PEAK) return true
+        }
+        return false
+    }
+
     private companion object {
         const val BUFFER = 64
+
+        /** 들리는 소리로 치는 표본 크기. 16비트 최대의 1.5%(약 -36dBFS)다. */
+        const val AUDIBLE_PEAK = 500
     }
 }

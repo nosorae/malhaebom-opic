@@ -2606,7 +2606,8 @@
       "title": "쓰지 않는 오픽 모듈과 문항 팩 자료를 지우고 ADR 로 남긴다",
       "dependsOn": [
         "rel-unwire",
-        "rel-consent"
+        "rel-consent",
+        "rel-talk-phase"
       ],
       "owns": [
         "ui/feature-exam/",
@@ -2732,6 +2733,26 @@
       "done_desc": "ui-quality 기준으로 대화, 실수, 내 정보, 설정, 첫 실행 화면의 빈 상태, 오류 안내, 글씨 200%, 다크, 화면 읽기를 점검하고 찾은 문제를 고치거나 노드로 남긴다",
       "status": "todo",
       "issue": 374
+    },
+    {
+      "id": "rel-talk-phase",
+      "phase": "P9",
+      "kind": "fix",
+      "title": "무음 음성 조각은 말하는 중으로 치지 않는다",
+      "dependsOn": [
+        "rel-plan"
+      ],
+      "owns": [
+        "engine/talk/"
+      ],
+      "reqs": [
+        "F21.7"
+      ],
+      "done": "./gradlew :engine:talk:testAndroidHostTest",
+      "done_desc": "무음 조각만 오면 듣는 중이나 생각 중이 이어지고, 들리는 조각이 오면 말하는 중이 된다",
+      "status": "doing",
+      "issue": 380,
+      "start": "2026-12-19"
     }
   ]
 }
