@@ -13,6 +13,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
 import kotlin.time.Instant
 
 /** 실수 탭(S25, F23.4, F23.5). 실제 실수 저장소(메모리 Room)를 지켜본다. */
@@ -24,13 +25,15 @@ class MistakesViewModelTest {
 
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
+    private val seen = FakeSeenStore()
+
     private fun test(block: suspend kotlinx.coroutines.test.TestScope.(TalkStore, MistakesViewModel) -> Unit) = runTest(dispatcher) {
         val db = inMemoryDatabase(dispatcher)
         val store = TalkStore(db)
         store.save(Mistake("I go home.", "I went home.", "", at, "t1"))
         store.save(Mistake("He go.", "He goes.", "", at, "t1", MistakeStatus.Practicing))
         store.save(Mistake("She don't.", "She doesn't.", "", at, "t1", MistakeStatus.Fixed))
-        val viewModel = MistakesViewModel(ObserveMistakesUseCase(store), ReportMistakeUseCase(store))
+        val viewModel = MistakesViewModel(ObserveMistakesUseCase(store), ReportMistakeUseCase(store), MarkMistakesSeenUseCase(seen))
         advanceUntilIdle()
         try {
             block(store, viewModel)
@@ -61,5 +64,25 @@ class MistakesViewModelTest {
         advanceUntilIdle()
 
         assertEquals(emptyList(), viewModel.uiState.value.shown)
+    }
+
+    @Test
+    fun `D11 실수 탭을 열면 보지 않은 실수가 없다`() = test { store, _ ->
+        assertEquals(0, ObserveUnseenMistakesUseCase(store, seen)().first())
+    }
+
+    @Test
+    fun `D11 처음 보는 NEW 실수만 센다`() = runTest(dispatcher) {
+        val db = inMemoryDatabase(dispatcher)
+        val store = TalkStore(db)
+        store.save(Mistake("I go home.", "I went home.", "", at, "t1"))
+        store.save(Mistake("He go.", "He goes.", "", at, "t1", MistakeStatus.Practicing))
+        MarkMistakesSeenUseCase(seen)(store.mistakes().first())
+        store.save(Mistake("She don't.", "She doesn't.", "", at, "t2"))
+
+        val unseen = ObserveUnseenMistakesUseCase(store, seen)().first()
+
+        db.close()
+        assertEquals(1, unseen)
     }
 }

@@ -48,6 +48,8 @@
     <string name="mistakes_said">내가 한 말</string>
     <string name="mistakes_better">고친 말</string>
     <string name="mistakes_report">이 교정이 틀렸어요</string>
+    <string name="mistakes_more">교정 더보기</string>
+    <string name="mistakes_open_talk">원어민과 대화하기</string>
 
     <string name="partner_title">내 원어민</string>
     <string name="partner_wishes">원어민에게 바라는 점</string>

@@ -23,6 +23,7 @@ import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
 import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
+import io.github.nosorae.aiopic.ui.featuretalk.MistakesSeenStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,7 +47,8 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
     LiveConsent,
     ReviewSettings,
     SpeakingPrefsStore,
-    WishesStore {
+    WishesStore,
+    MistakesSeenStore {
     private val mode = MutableStateFlow(ThemeMode.entries.firstOrNull { it.name == read(THEME_MODE) } ?: ThemeMode.System)
     override val themeMode: StateFlow<ThemeMode> = mode.asStateFlow()
 
@@ -177,6 +179,16 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
 
     override suspend fun saveWishes(text: String) = write(WISHES, text.trim())
 
+    private val seenMistake = MutableStateFlow(read(SEEN_MISTAKE)?.toLongOrNull() ?: 0L)
+    override val seenMistakeId: StateFlow<Long> = seenMistake.asStateFlow()
+
+    // 신고로 큰 id 가 빠져도 본 표시는 줄지 않는다. 이미 본 실수가 다시 점을 켜지 않게 한다(D11).
+    override suspend fun markMistakesSeen(id: Long) {
+        if (id <= seenMistake.value) return
+        write(SEEN_MISTAKE, id.toString())
+        seenMistake.value = id
+    }
+
     /** 첫 분석을 시작할 때 알림 권한을 한 번 물었는가(#229). 거절해도 다시 묻지 않는다. */
     var notificationsAsked: Boolean
         get() = read(NOTIFICATIONS_ASKED) == "true"
@@ -211,6 +223,7 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
         private const val REMINDER_ON = "review_reminder_on"
         private const val REMINDER_AT = "review_reminder_at"
         private const val WISHES = "talk_wishes"
+        private const val SEEN_MISTAKE = "mistakes_seen_id"
 
         /** 앱 틀 테스트처럼 기기에 남길 필요가 없을 때 쓴다. */
         fun inMemory(): AppSettings {

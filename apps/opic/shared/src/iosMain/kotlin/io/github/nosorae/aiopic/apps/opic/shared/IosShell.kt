@@ -196,6 +196,11 @@ class IosShell {
 
     fun showsTabBar(route: AppRoute): Boolean = route.showsTabBar(Platform.Ios)
 
+    /** 실수 탭에서 아직 보지 못한 NEW 실수 수를 [onChange] 로 넘긴다(D11). 앱 틀(Swift)이 실수 탭 배지에 쓴다. */
+    fun watchUnseenMistakes(onChange: (Int) -> Unit) {
+        MainScope().launch { graph.observeUnseenMistakes().collect(onChange) }
+    }
+
     private fun applyToWindows(mode: ThemeMode) {
         val style = when (mode) {
             ThemeMode.System -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified

@@ -18,6 +18,13 @@ interface TalkControl {
     suspend fun command(command: TalkCommand)
 }
 
+/** 실수 탭에서 마지막으로 본 실수 id(D11). 하단 실수 탭 점이 이보다 새 NEW 실수가 있는지 본다. 앱 층의 설정 저장소가 구현한다. */
+interface MistakesSeenStore {
+    val seenMistakeId: Flow<Long>
+
+    suspend fun markMistakesSeen(id: Long)
+}
+
 /** 대화 화면 버튼(F21.5). */
 enum class TalkCommand { Pause, Resume, Finish }
 

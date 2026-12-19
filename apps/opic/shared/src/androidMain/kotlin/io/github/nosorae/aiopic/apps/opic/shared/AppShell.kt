@@ -17,6 +17,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -39,6 +41,8 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -113,6 +117,8 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
         val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
         activity?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
+    // 실수 탭에서 아직 보지 못한 NEW 실수가 있으면 그 탭 아이콘에 점을 단다. 실수 탭을 열면 본 것이 되어 사라진다(D11).
+    val unseenMistakes by remember(graph) { graph.observeUnseenMistakes() }.collectAsState(0)
     val context = LocalContext.current
     // ponytail: 앱을 띄울 때 한 번 읽는다. 앱이 떠 있는 동안 설정을 바꾸면 다음 실행부터 반영된다. 바로 따라가야 하면 ContentObserver 를 단다.
     val reduceMotion = remember(context) { context.animationsOff() }
@@ -128,7 +134,11 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
                             ShortNavigationBarItem(
                                 selected = top == tab,
                                 onClick = { backStack.selectTab(tab) },
-                                icon = { Icon(painterResource(tabIcon(tab)), contentDescription = null) },
+                                icon = {
+                                    BadgedBox(badge = { if (tab == AppRoute.MistakesTab && unseenMistakes > 0) Badge(Modifier.semantics { contentDescription = NEW_MISTAKES }) }) {
+                                        Icon(painterResource(tabIcon(tab)), contentDescription = null)
+                                    }
+                                },
                                 label = { Text(tab.title) },
                             )
                         }
@@ -185,6 +195,9 @@ private fun tabIcon(tab: AppRoute) = when (tab) {
     AppRoute.Settings -> Res.drawable.icon_normal_setting
     else -> Res.drawable.icon_normal_document_text
 }
+
+/** 실수 탭 점을 화면 읽기 프로그램이 읽는 말. 탭 이름(AppRoute.title)처럼 앱 틀 문구라 여기 둔다. */
+private const val NEW_MISTAKES = "새 실수 있음"
 
 private val backStackSaver = listSaver<SnapshotStateList<AppRoute>, String>(
     save = { stack -> stack.map { Json.encodeToString(AppRoute.serializer(), it) } },

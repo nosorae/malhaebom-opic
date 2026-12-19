@@ -36,3 +36,11 @@ class FakeConsent(var given: Boolean = true) : LiveConsent {
         given = true
     }
 }
+
+class FakeSeenStore : MistakesSeenStore {
+    override val seenMistakeId = MutableStateFlow(0L)
+
+    override suspend fun markMistakesSeen(id: Long) {
+        seenMistakeId.value = id
+    }
+}

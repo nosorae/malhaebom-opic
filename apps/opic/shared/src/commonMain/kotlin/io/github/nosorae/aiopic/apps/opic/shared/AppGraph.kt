@@ -146,7 +146,9 @@ import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSettings
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingStartViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingSummaryViewModel
 import io.github.nosorae.aiopic.ui.featurespeaking.SpeakingViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.MistakesSeenStore
 import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
+import io.github.nosorae.aiopic.ui.featuretalk.ObserveUnseenMistakesUseCase
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.TalkCommand
 import io.github.nosorae.aiopic.ui.featuretalk.TalkControl
@@ -234,6 +236,9 @@ interface AppGraph {
 
     /** 내 원어민(S26). */
     val partnerViewModel: PartnerViewModel
+
+    /** 앱 틀이 하단 실수 탭 점(D11)을 그릴 때 구독한다. */
+    val observeUnseenMistakes: ObserveUnseenMistakesUseCase
 
     /** 앱 틀이 구독해서 화면 모드를 고르는 즉시 테마를 바꾼다(F9.1). */
     val themeModeStore: ThemeModeStore
@@ -323,6 +328,8 @@ interface AppGraph {
     }
 
     @Provides fun wishesStore(settings: AppSettings): WishesStore = settings
+
+    @Provides fun mistakesSeenStore(settings: AppSettings): MistakesSeenStore = settings
 
     /** 화면은 앱 범위 연습을 지켜보고 명령만 넘긴다(ADR 0038). */
     @Provides fun practiceControl(practice: RunningPractice): PracticeControl = practice
