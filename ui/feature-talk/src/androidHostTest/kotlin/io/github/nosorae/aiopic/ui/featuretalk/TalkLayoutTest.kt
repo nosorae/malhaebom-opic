@@ -136,4 +136,52 @@ class TalkLayoutTest {
 
         assertTrue(height(TALK_HINT_TAG) <= height(TALK_CHARACTER_TAG) * BUBBLES_MAX_HEIGHT + 1.dp)
     }
+
+    @Test
+    fun `F21_8 위 줄 상태 글은 가운데에 있다`() {
+        show(TalkSamples.running)
+
+        val status = bounds(TALK_STATUS_TAG)
+        val row = bounds(TALK_TOP_ROW_TAG)
+        assertTrue((((status.left + status.right) - (row.left + row.right)) / 2).value.let { kotlin.math.abs(it) } <= 1f)
+    }
+
+    @Test
+    fun `F21_8 진행 중에는 살아 있는 점을 보이고 덮개는 없다`() {
+        show(TalkSamples.running)
+
+        rule.onNodeWithTag(TALK_LIVE_DOT_TAG, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(TALK_PAUSE_MARK_TAG, useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag(TALK_PAUSED_SCRIM_TAG, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `F21_8 일시정지에는 일시정지 표시와 캐릭터 덮개를 보인다`() {
+        show(TalkSamples.paused)
+
+        rule.onNodeWithTag(TALK_PAUSE_MARK_TAG, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(TALK_PAUSED_SCRIM_TAG, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(TALK_LIVE_DOT_TAG, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `F21_8 일시정지 덮개 위에서 캐릭터를 눌러도 대화 누름이 간다`() {
+        val got = mutableListOf<TalkIntent>()
+        rule.setContent { BomTheme { TalkScreen(TalkSamples.paused, { got += it }, PlaceholderAvatar, {}, {}) } }
+
+        rule.onNodeWithTag(TALK_CHARACTER_TAG, useUnmergedTree = true).performTouchInput { click(center.copy(y = height * 0.25f)) }
+
+        assertEquals(listOf<TalkIntent>(TalkIntent.TapCharacter), got)
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun `F21_8 글씨 200퍼센트에서도 상태 글은 오른쪽 버튼 두 개와 겹치지 않는다`() {
+        show(TalkSamples.paused)
+
+        val status = bounds(TALK_STATUS_TAG)
+        val row = bounds(TALK_TOP_ROW_TAG)
+        // 버튼 두 개(48dp씩)와 끝 여백 8dp
+        assertTrue(status.right <= row.right - 104.dp)
+    }
 }

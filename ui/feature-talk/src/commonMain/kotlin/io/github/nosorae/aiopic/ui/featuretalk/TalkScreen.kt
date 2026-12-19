@@ -1,5 +1,10 @@
 package io.github.nosorae.aiopic.ui.featuretalk
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -19,11 +24,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -31,10 +39,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,6 +57,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +70,7 @@ import io.github.nosorae.aiopic.ui.design.BomButtonType
 import io.github.nosorae.aiopic.ui.design.BomButtonVariant
 import io.github.nosorae.aiopic.ui.design.BomDialog
 import io.github.nosorae.aiopic.ui.design.BomIconButton
+import io.github.nosorae.aiopic.ui.design.BomMotion
 import io.github.nosorae.aiopic.ui.design.BomRadius
 import io.github.nosorae.aiopic.ui.design.BomSpacing
 import io.github.nosorae.aiopic.ui.design.BomTheme
@@ -123,6 +135,12 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
                             }
                         },
                     )
+                    // 일시정지면 캐릭터를 흐리게 덮고 큰 일시정지 표시를 둔다. 말풍선이 아래 절반을 덮으므로 표시는 위쪽 절반 가운데다. 멈춘 것이 한눈에 보인다(F21.8).
+                    if (talk?.paused == true) {
+                        Box(Modifier.fillMaxSize().testTag(TALK_PAUSED_SCRIM_TAG).background(colors.bgLayerDefault.copy(alpha = PAUSED_SCRIM_ALPHA)), contentAlignment = BiasAlignment(0f, -0.5f)) {
+                            Box(Modifier.size(72.dp).background(colors.bgLayerFloating, CircleShape), contentAlignment = Alignment.Center) { PauseBars(colors.fgNeutral, Modifier, big = true) }
+                        }
+                    }
                     // 렌더러 배경은 Compose 배경과 아주 조금 달라 위 버튼 줄과 맞닿는 곳에 금이 보인다. 위쪽을 배경색에서 흐리게 이어 붙인다.
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(EDGE_FADE).background(Brush.verticalGradient(listOf(colors.bgLayerDefault, Color.Transparent))))
                 }
@@ -166,23 +184,50 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
 private fun TopRow(talk: TalkState?, chatOnly: Boolean, canClear: Boolean, onToggle: () -> Unit, onClear: () -> Unit) {
     val description = stringResource(Res.string.talk_chat_only)
     val toggle = stringResource(if (chatOnly) Res.string.talk_chat_only_on else Res.string.talk_chat_only_off)
-    Row(Modifier.fillMaxWidth().testTag(TALK_TOP_ROW_TAG).padding(start = BomSpacing.spacing20, end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            talk?.let { stringResource(it.phaseLabel) }.orEmpty(),
-            style = BomTheme.typography.t4.bold,
-            color = BomTheme.colors.fgNeutralMuted,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
-        if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
-        BomIconButton(
-            icon = DesignRes.drawable.icon_normal_document_text,
-            contentDescription = description,
-            onClick = onToggle,
-            tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
-            modifier = Modifier.semantics { stateDescription = toggle },
-        )
+    // 상태 글은 줄 가운데에 둔다. 오른쪽 버튼 두 개와 끝 여백 폭만큼 양쪽을 비워 겹치지 않게 한다(F21.8).
+    Box(Modifier.fillMaxWidth().testTag(TALK_TOP_ROW_TAG).heightIn(min = 48.dp)) {
+        if (talk != null) Status(talk, Modifier.align(Alignment.Center).padding(horizontal = TOP_BUTTONS_WIDTH))
+        Row(Modifier.align(Alignment.CenterEnd).padding(end = BomSpacing.spacing8), verticalAlignment = Alignment.CenterVertically) { TopButtons(chatOnly, canClear, description, toggle, onToggle, onClear) }
     }
+}
+
+/** 위 줄 가운데 상태. 진행 중에는 깜박이는 점, 일시정지에는 일시정지 표시를 글 앞에 둔다(F21.8). */
+@Composable
+private fun Status(talk: TalkState, modifier: Modifier = Modifier) {
+    val colors = BomTheme.colors
+    Row(modifier.testTag(TALK_STATUS_TAG).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+        if (talk.paused) {
+            PauseBars(colors.fgNeutral, Modifier.testTag(TALK_PAUSE_MARK_TAG))
+        } else {
+            // 동작 줄이기면 깜박이지 않고 켜진 채로 둔다.
+            val still = BomMotion.reduceMotion
+            val pulse = if (still) null else rememberInfiniteTransition().animateFloat(1f, 0.3f, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+            Box(Modifier.testTag(TALK_LIVE_DOT_TAG).size(10.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.background(colors.fgCritical, CircleShape))
+        }
+        Spacer(Modifier.width(BomSpacing.spacing8))
+        Text(stringResource(talk.phaseLabel), style = BomTheme.typography.t5.bold, color = colors.fgNeutral, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 일시정지 표시. 세로 막대 둘이다. */
+@Composable
+private fun PauseBars(color: Color, modifier: Modifier = Modifier, big: Boolean = false) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(if (big) 8.dp else 3.dp)) {
+        repeat(2) { Box(Modifier.size(width = if (big) 8.dp else 4.dp, height = if (big) 26.dp else 12.dp).background(color, RoundedCornerShape(2.dp))) }
+    }
+}
+
+@Composable
+private fun TopButtons(chatOnly: Boolean, canClear: Boolean, description: String, toggle: String, onToggle: () -> Unit, onClear: () -> Unit) {
+    // 비우기: 말풍선을 지우고 원어민 기억을 새로 시작한다. 실수 목록에 넣은 교정은 그대로라 되돌리기를 두지 않는다.
+    if (canClear) BomIconButton(icon = DesignRes.drawable.icon_normal_refresh, contentDescription = stringResource(Res.string.talk_clear), onClick = onClear)
+    BomIconButton(
+        icon = DesignRes.drawable.icon_normal_document_text,
+        contentDescription = description,
+        onClick = onToggle,
+        tint = if (chatOnly) BomTheme.colors.fgBrand else BomTheme.colors.fgNeutral,
+        modifier = Modifier.semantics { stateDescription = toggle },
+    )
 }
 
 /** 말풍선 목록. 새 줄이 오면 맨 아래로 내린다. */
@@ -286,11 +331,21 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
     }
 }
 
+/** 위 줄 오른쪽 버튼 두 개(48dp씩)와 끝 여백(spacing8)을 합친 폭. 상태 글이 이만큼 양쪽을 비운다. */
+private val TOP_BUTTONS_WIDTH = 104.dp
+
+/** 일시정지 때 캐릭터를 덮는 배경색의 불투명도. 캐릭터가 비쳐 보이되 멈춘 것이 분명하다. */
+private const val PAUSED_SCRIM_ALPHA = 0.6f
+
 /** 캐릭터 위아래 끝을 배경색으로 흐리게 잇는 높이(F21.8). */
 private val EDGE_FADE = 64.dp
 
 internal const val TALK_CHARACTER_TAG = "talk-character"
 internal const val TALK_TOP_ROW_TAG = "talk-top-row"
+internal const val TALK_STATUS_TAG = "talk-status"
+internal const val TALK_LIVE_DOT_TAG = "talk-live-dot"
+internal const val TALK_PAUSE_MARK_TAG = "talk-pause-mark"
+internal const val TALK_PAUSED_SCRIM_TAG = "talk-paused-scrim"
 internal const val TALK_BUBBLES_TAG = "talk-bubbles"
 internal const val TALK_BUBBLES_FADE_TAG = "talk-bubbles-fade"
 internal const val TALK_HINT_TAG = "talk-hint"
