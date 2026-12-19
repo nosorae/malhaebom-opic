@@ -113,17 +113,27 @@ class DuplexSessionTest {
     }
 
     @Test
-    fun `interim 자막은 버리고 final 자막은 말한 쪽대로 낸다`() = runTest {
+    fun `interim 자막은 진행 중 자막으로 final 자막은 말한 쪽대로 낸다`() = runTest {
         val events = collect {
             val socket = sockets.single()
             socket.connected()
             socket.server("""{"event_type":"output.transcript.start","transcript_id":"t1","source":"user"}""")
             socket.server("""{"event_type":"output.transcript.delta","transcript_id":"t1","source":"user","transcription_type":"interim","text":"I go"}""")
             socket.server("""{"event_type":"output.transcript.delta","transcript_id":"t1","source":"user","transcription_type":"final","text":"I went home"}""")
+            socket.server("""{"event_type":"output.transcript.delta","transcript_id":"t2","source":"model","transcription_type":"interim","text":"Ni"}""")
             socket.server("""{"event_type":"output.transcript.delta","transcript_id":"t2","source":"model","transcription_type":"final","text":"Nice!"}""")
         }
 
-        assertEquals(listOf(LiveEvent.Connected, LiveEvent.InputTranscript("I went home"), LiveEvent.OutputTranscript("Nice!")), events)
+        assertEquals(
+            listOf(
+                LiveEvent.Connected,
+                LiveEvent.InterimTranscript(fromUser = true, text = "I go"),
+                LiveEvent.InputTranscript("I went home"),
+                LiveEvent.InterimTranscript(fromUser = false, text = "Ni"),
+                LiveEvent.OutputTranscript("Nice!"),
+            ),
+            events,
+        )
     }
 
     @Test

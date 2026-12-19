@@ -2,9 +2,12 @@ package io.github.nosorae.aiopic.ui.featuretalk
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
@@ -30,6 +33,20 @@ class TalkLayoutTest {
     private fun bounds(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
     private fun height(tag: String) = bounds(tag).let { it.bottom - it.top }
+
+    @Test
+    fun `F21_9 말하는 동안의 글은 확정 말풍선 뒤에 진행 중 말풍선으로 보인다`() {
+        show(TalkSamples.drafting)
+
+        rule.onNodeWithTag(TALK_DRAFT_TAG, useUnmergedTree = true).assertContentDescriptionContains("I want to try surf", substring = true)
+    }
+
+    @Test
+    fun `F21_9 진행 중 글이 없으면 진행 중 말풍선이 없다`() {
+        show(TalkSamples.running)
+
+        rule.onAllNodesWithTag(TALK_DRAFT_TAG, useUnmergedTree = true).assertCountEquals(0)
+    }
 
     @Test
     fun `F21_8 캐릭터는 위 버튼 줄 아래에서 시작한다`() {

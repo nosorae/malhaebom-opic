@@ -58,6 +58,10 @@ data class TalkState(
     val wrapStatus: WrapStatus = WrapStatus.Pending,
     val newMistakes: Int = 0,
     val newFacts: Int = 0,
+    /** 아직 끝나지 않은 내 말. 확정 조각 뒤에 지금 들리는 글(interim)을 붙인 것이다. 화면에만 보이고 저장하지 않는다(F21.9). */
+    val userDraft: String = "",
+    /** 아직 끝나지 않은 원어민 말. [userDraft] 와 같다. */
+    val partnerDraft: String = "",
 ) {
     val finished: Boolean get() = endedAt != null
 }

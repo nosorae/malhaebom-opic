@@ -333,7 +333,7 @@ Room 을 version 4 에서 5로 올리고 표 4개를 더한다. 아직 출시 �
 1. 만들기: `POST v1beta/interactions` 에 모델, `store: false`, 지시, 음성, 입력 형식(16kHz PCM)을 보내고 `id` 를 받는다
 2. 연결: `wss://…/v1beta/interactions/live` 를 열고 `interaction.connect` 에 그 id 를 실어 보낸 뒤 `interaction.connected` 를 기다린다
 3. 보내기: `input.audio.append` 에 16kHz 16bit 모노 PCM 100ms(3,200바이트) 조각을 base64 로 싣는다. 말이 없어도 마이크 조각을 그대로 보내고, 일시정지 중에는 0 PCM 을 보낸다. 60초 동안 아무것도 보내지 않으면 서버가 끝낸다
-4. 받기: `output.audio.append`(24kHz PCM), `output.transcript.start/delta/stop`(`source` 가 user 면 내 말, model 이면 원어민 말. `transcription_type` 이 interim 이면 버린다), `interaction.status_update`(누적 사용량. 필드 이름이 문서에 없어 지금은 버리고 duplex-trial 에서 실제 메시지로 맞춘다), `interaction.requires_reconnection`(깨끗이 닫힌 뒤 같은 id 로 다시 connect), `interaction.completed`, `error`. 모르는 `step.*` 는 버린다
+4. 받기: `output.audio.append`(24kHz PCM), `output.transcript.start/delta/stop`(`source` 가 user 면 내 말, model 이면 원어민 말. `transcription_type` 이 interim 이면 진행 중 자막으로 화면에만 보이고 저장하지 않는다), `interaction.status_update`(누적 사용량. 필드 이름이 문서에 없어 지금은 버리고 duplex-trial 에서 실제 메시지로 맞춘다), `interaction.requires_reconnection`(깨끗이 닫힌 뒤 같은 id 로 다시 connect), `interaction.completed`, `error`. 모르는 `step.*` 는 버린다
 5. 끝내기: `interaction.complete` 를 보내고 `interaction.completed` 를 기다린다
 
 라이브러리는 받은 것을 기존 `LiveEvent` 로 바꿔 낸다. 소리는 `AudioChunk`, 자막은 `InputTranscript`, `OutputTranscript`, 자막 한 줄의 끝은 `TranscriptDone` 이다. 사용량(`Usage`)은 duplex-trial 뒤에 낸다. 서버가 다시 이어 달라고 하거나 망이 끊기면 라이브러리가 같은 id 로 3번까지 다시 연결하고, 그래도 안 되면 `Disconnected` 로 끝낸다.

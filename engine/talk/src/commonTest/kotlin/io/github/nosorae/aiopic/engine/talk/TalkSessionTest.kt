@@ -108,6 +108,54 @@ class TalkSessionTest {
     }
 
     @Test
+    fun `F21_9 말하는 동안 확정 조각과 지금 들리는 글을 진행 중 글로 보이고 줄이 끝나면 비운다`() = test { db ->
+        val session = started(db)
+
+        link.server(LiveEvent.InterimTranscript(fromUser = true, text = "I go"))
+        runCurrent()
+        assertEquals("I go", session.state.value?.userDraft)
+
+        link.server(LiveEvent.InputTranscript("I went home"), LiveEvent.InterimTranscript(fromUser = true, text = " and sle"))
+        runCurrent()
+        assertEquals("I went home and sle", session.state.value?.userDraft)
+
+        link.server(LiveEvent.OutputTranscript("Nice"), LiveEvent.InterimTranscript(fromUser = false, text = "!"))
+        runCurrent()
+        assertEquals("Nice!", session.state.value?.partnerDraft)
+
+        link.server(LiveEvent.InputTranscript(" and slept."), LiveEvent.TranscriptDone(fromUser = true))
+        runCurrent()
+        val state = session.state.value!!
+        assertEquals("", state.userDraft)
+        assertEquals("Nice!", state.partnerDraft)
+        assertEquals(listOf("I went home and slept."), state.lines.map { it.text })
+    }
+
+    @Test
+    fun `F21_9 진행 중 글은 저장하지 않고 확정 자막만 줄로 남긴다`() = test { db ->
+        val session = started(db)
+
+        link.server(LiveEvent.InterimTranscript(fromUser = true, text = "I goed"), LiveEvent.TranscriptDone(fromUser = true))
+        runCurrent()
+
+        assertEquals(emptyList(), session.state.value?.lines)
+        assertEquals(emptyList(), TalkStore(db).talk("t1")?.lines)
+        assertEquals("", session.state.value?.userDraft)
+    }
+
+    @Test
+    fun `F21_11 멈추면 진행 중 글을 비운다`() = test { db ->
+        val session = started(db)
+        link.server(LiveEvent.InterimTranscript(fromUser = true, text = "I go"), LiveEvent.OutputTranscript("Hi"))
+        runCurrent()
+
+        session.pause()
+
+        assertEquals("", session.state.value?.userDraft)
+        assertEquals("", session.state.value?.partnerDraft)
+    }
+
+    @Test
     fun `F21_7 내 말이 끝난 뒤 무음 조각이 와도 생각 중이 이어진다`() = test { db ->
         val session = started(db)
         link.server(LiveEvent.InputTranscript("I went to Busan"), LiveEvent.TranscriptDone(fromUser = true))

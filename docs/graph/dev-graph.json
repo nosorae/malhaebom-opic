@@ -2850,6 +2850,33 @@
       "issue": 397,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "talk-live-caption",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "말하는 동안 자막을 진행 중 말풍선으로 보인다",
+      "dependsOn": [
+        "talk-status",
+        "rel-modules",
+        "rel-talk-phase",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font"
+      ],
+      "owns": [
+        "libs/live-gemini/",
+        "engine/talk/",
+        "ui/feature-talk/"
+      ],
+      "reqs": [
+        "F21.9"
+      ],
+      "done": "./gradlew :libs:live-gemini:allTests :engine:talk:allTests :ui:feature-talk:allTests",
+      "done_desc": "libs/live-gemini DuplexSession 이 interim 자막을 InterimTranscript 로 낸다. TalkSession 이 확정 조각과 지금 들리는 글을 TalkState.userDraft, partnerDraft 로 내고 줄이 끝나거나 멈추면 비운다. 저장과 교정은 확정 자막만 쓴다. 대화 화면은 진행 중 글을 바탕이 옅은 말풍선으로 확정 말풍선 뒤에 보인다. 테스트: DuplexSessionTest interim, TalkSessionTest 진행 중 글 3개, TalkLayoutTest 진행 중 말풍선 2개, 스크린샷 runningDrafting 라이트 다크 200%",
+      "status": "done",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "issue": 400
     }
   ]
 }

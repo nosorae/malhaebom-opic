@@ -150,7 +150,7 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                     if (!state.chatOnly && state.lines.isNotEmpty()) Box(Modifier.fillMaxWidth().height(EDGE_FADE).testTag(TALK_BUBBLES_FADE_TAG).background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgLayerDefault))))
                     // 안내 줄을 먼저 재고 말풍선은 남은 높이만 쓴다. 채팅만 보기에서 말풍선이 많아도 안내 줄이 밀려나지 않는다.
-                    Bubbles(state.lines, Modifier.weight(1f, fill = false).heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
+                    Bubbles(state.lines, state.drafts, Modifier.weight(1f, fill = false).heightIn(max = maxBubbles).background(colors.bgLayerDefault).testTag(TALK_BUBBLES_TAG))
                     // 안내 줄도 캐릭터 위에 겹쳐 띄운다. 캐릭터가 탭 바 바로 위까지 이어진다. 글자가 커져도 얼굴을 가리지 않게 절반까지만 자라고 스크롤된다.
                     Blocked(state, onIntent, onOpenKeySettings, onOpenSettings, tap, Modifier.heightIn(max = maxBlocked))
                 }
@@ -232,11 +232,13 @@ private fun TopButtons(chatOnly: Boolean, canClear: Boolean, description: String
 
 /** 말풍선 목록. 새 줄이 오면 맨 아래로 내린다. */
 @Composable
-private fun Bubbles(lines: List<TalkLine>, modifier: Modifier = Modifier) {
+private fun Bubbles(lines: List<TalkLine>, drafts: List<TalkLine>, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
-    LaunchedEffect(lines.size) { if (lines.isNotEmpty()) list.animateScrollToItem(lines.lastIndex) }
+    val count = lines.size + drafts.size
+    // 진행 중 글이 자라 줄이 늘어도 맨 아래를 따라간다
+    LaunchedEffect(count, drafts.lastOrNull()?.text?.length) { if (count > 0) list.scrollToItem(count - 1, Int.MAX_VALUE) }
     // 말풍선이 없으면 여백도 두지 않아 높이가 0 이다. 캐릭터가 아래까지 보인다.
-    if (lines.isEmpty()) {
+    if (count == 0) {
         Spacer(modifier)
         return
     }
@@ -247,11 +249,14 @@ private fun Bubbles(lines: List<TalkLine>, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(horizontal = BomSpacing.spacing16, vertical = BomSpacing.spacing12),
     ) {
         itemsIndexed(lines, key = { index, _ -> index }) { _, line -> Bubble(line) }
+        // 진행 중 말풍선은 확정되면 같은 자리의 확정 말풍선으로 바뀐다
+        itemsIndexed(drafts, key = { index, _ -> lines.size + index }) { _, line -> Bubble(line, draft = true) }
     }
 }
 
+/** [draft] 면 아직 끝나지 않은 말이다. 바탕을 옅게 두어 확정된 말과 가른다. 글자는 그대로라 대비가 줄지 않는다(F21.9). */
 @Composable
-private fun Bubble(line: TalkLine) {
+private fun Bubble(line: TalkLine, draft: Boolean = false) {
     val colors = BomTheme.colors
     val who = stringResource(if (line.fromUser) Res.string.talk_me else Res.string.talk_partner)
     Box(Modifier.fillMaxWidth(), contentAlignment = if (line.fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
@@ -261,9 +266,10 @@ private fun Bubble(line: TalkLine) {
                 style = BomTheme.typography.t5.regular,
                 color = colors.fgNeutral,
                 modifier = Modifier
+                    .then(if (draft) Modifier.testTag(TALK_DRAFT_TAG) else Modifier)
                     // 말풍선을 누르면 캐릭터 누름(대화 시작, 끝)으로 넘어가지 않게 여기서 받는다
                     .pointerInput(Unit) { detectTapGestures { } }
-                    .background(if (line.fromUser) colors.bgBrandWeak else colors.bgNeutralWeak, RoundedCornerShape(BomRadius.radius16))
+                    .background((if (line.fromUser) colors.bgBrandWeak else colors.bgNeutralWeak).let { if (draft) it.copy(alpha = DRAFT_ALPHA) else it }, RoundedCornerShape(BomRadius.radius16))
                     .padding(horizontal = BomSpacing.spacing16, vertical = BomSpacing.spacing12)
                     .clearAndSetSemantics { contentDescription = "$who: ${line.text}" },
             )
@@ -337,10 +343,14 @@ private val TOP_BUTTONS_WIDTH = 104.dp
 /** 일시정지 때 캐릭터를 덮는 배경색의 불투명도. 캐릭터가 비쳐 보이되 멈춘 것이 분명하다. */
 private const val PAUSED_SCRIM_ALPHA = 0.6f
 
+/** 진행 중 말풍선 바탕의 불투명도. */
+private const val DRAFT_ALPHA = 0.5f
+
 /** 캐릭터 위아래 끝을 배경색으로 흐리게 잇는 높이(F21.8). */
 private val EDGE_FADE = 64.dp
 
 internal const val TALK_CHARACTER_TAG = "talk-character"
+internal const val TALK_DRAFT_TAG = "talk-draft"
 internal const val TALK_TOP_ROW_TAG = "talk-top-row"
 internal const val TALK_STATUS_TAG = "talk-status"
 internal const val TALK_LIVE_DOT_TAG = "talk-live-dot"
@@ -399,6 +409,7 @@ internal object TalkSamples {
     val failed = ready.copy(notice = TalkNotice.Failed, failStatus = 500)
     val running = ready.copy(talk = talk)
     val paused = ready.copy(talk = talk.copy(paused = true))
+    val drafting = ready.copy(talk = talk.copy(lines = talk.lines.dropLast(1), phase = TalkPhase.Listening, userDraft = "I want to try surf"))
     val chatOnly = running.copy(chatOnly = true)
     val askClear = running.copy(askClear = true)
 }

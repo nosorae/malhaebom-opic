@@ -34,6 +34,9 @@ data class TalkUiState(
 ) {
     /** 채팅에 보이는 말. 끊겨 다시 붙기 전 말과 지금 대화의 말이다. */
     val lines: List<TalkLine> get() = earlier + talk?.lines.orEmpty()
+
+    /** 아직 끝나지 않은 말(F21.9). 내 말, 원어민 말 순이고 비었으면 뺀다. 확정 말풍선 뒤에 진행 중으로 보인다. */
+    val drafts: List<TalkLine> get() = talk?.let { listOf(TalkLine(true, it.userDraft, 0), TalkLine(false, it.partnerDraft, 0)).filter { line -> line.text.isNotEmpty() } }.orEmpty()
 }
 
 /** 채팅 아래에 남기는 안내. 연결을 열지 못한 이유를 한도, 키 거부, 망 문제, 그 밖으로 나눈다(F21.12). [ConsentNeeded] 는 동의 대화상자를 닫았을 때다. */

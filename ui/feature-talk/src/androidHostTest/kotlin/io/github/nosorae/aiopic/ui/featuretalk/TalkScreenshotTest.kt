@@ -61,6 +61,14 @@ class TalkScreenshotTest {
     @Test
     fun running_fontScale200() = shot { talk(TalkSamples.running) }
 
+    @Test fun runningDrafting() = shot { talk(TalkSamples.drafting) }
+
+    @Test fun runningDrafting_dark() = shot(dark = true) { talk(TalkSamples.drafting) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun runningDrafting_fontScale200() = shot { talk(TalkSamples.drafting) }
+
     @Test fun runningPaused() = shot { talk(TalkSamples.paused) }
 
     @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }

@@ -20,6 +20,12 @@ public sealed interface LiveEvent {
 
     public data class OutputTranscript(val text: String) : LiveEvent
 
+    /**
+     * 아직 확정되지 않은 자막(interim). 말하는 동안 지금까지 들린 글을 보이는 데만 쓴다. 다음 interim 이 앞 것을 바꾸고,
+     * 확정 자막([InputTranscript], [OutputTranscript])이 오면 버린다. duplex 연결([DuplexSession])만 낸다.
+     */
+    public data class InterimTranscript(val fromUser: Boolean, val text: String) : LiveEvent
+
     /** 답은 [LiveSession.sendToolResponse] 에 같은 [id] 로 보낸다. */
     public data class ToolCall(val id: String, val name: String, val args: JsonObject) : LiveEvent
 
