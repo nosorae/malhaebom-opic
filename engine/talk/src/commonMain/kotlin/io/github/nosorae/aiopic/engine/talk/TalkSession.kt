@@ -79,6 +79,8 @@ class TalkSession(
     private var speakUntil: Instant? = null
     private val userLine = StringBuilder()
     private val modelLine = StringBuilder()
+    private var userInterim = ""
+    private var modelInterim = ""
     private var userTalk = Duration.ZERO
 
     /** 지시를 만들고 대화를 저장한 뒤 연결한다(F21.3). */
@@ -103,7 +105,9 @@ class TalkSession(
         speakUntil = null
         userLine.clear()
         modelLine.clear()
-        _state.value = talk.copy(paused = true, phase = TalkPhase.Idle)
+        userInterim = ""
+        modelInterim = ""
+        _state.value = talk.copy(paused = true, phase = TalkPhase.Idle, userDraft = "", partnerDraft = "")
         pauseTimer = scope.launch {
             delay(PAUSE_LIMIT)
             link.complete()
@@ -153,11 +157,22 @@ class TalkSession(
 
                     is LiveEvent.AudioChunk -> if (!paused) speak(event.pcm)
 
-                    is LiveEvent.InputTranscript -> if (!paused) userLine.append(event.text)
+                    is LiveEvent.InputTranscript -> if (!paused) {
+                        userLine.append(event.text)
+                        userInterim = ""
+                        drafts()
+                    }
 
                     is LiveEvent.OutputTranscript -> if (!paused) {
                         modelLine.append(event.text)
+                        modelInterim = ""
                         _captions.emit(event.text)
+                        drafts()
+                    }
+
+                    is LiveEvent.InterimTranscript -> if (!paused) {
+                        if (event.fromUser) userInterim = event.text else modelInterim = event.text
+                        drafts()
                     }
 
                     is LiveEvent.TranscriptDone -> line(event.fromUser)
@@ -203,16 +218,24 @@ class TalkSession(
         }
     }
 
-    /** 말 한 줄을 대화에 붙여 저장한다. 내 말이 끝났고 원어민이 아직 말하지 않으면 생각 중이다. */
+    /** 말하는 동안의 글을 상태에 낸다. 확정 조각 뒤에 지금 들리는 글을 붙인다(F21.9). */
+    private suspend fun drafts() = update { it.copy(userDraft = (userLine.toString() + userInterim).trim(), partnerDraft = (modelLine.toString() + modelInterim).trim()) }
+
+    /** 말 한 줄을 대화에 붙여 저장한다. 확정 자막만 쓰고 진행 중 글은 비운다. 내 말이 끝났고 원어민이 아직 말하지 않으면 생각 중이다. */
     private suspend fun line(fromUser: Boolean) {
         val buffer = if (fromUser) userLine else modelLine
         val text = buffer.toString().trim()
         buffer.clear()
-        if (text.isEmpty()) return
+        if (fromUser) userInterim = "" else modelInterim = ""
+        if (text.isEmpty()) {
+            drafts()
+            return
+        }
         val saved = lock.withLock {
             val talk = _state.value?.takeIf { !it.finished && !it.paused } ?: return
             val phase = if (fromUser && talk.phase == TalkPhase.Listening) TalkPhase.Thinking else talk.phase
-            talk.copy(lines = talk.lines + TalkLine(fromUser, text, clock.now().toEpochMilliseconds()), userTalk = userTalk, phase = phase).also { _state.value = it }
+            val draft = if (fromUser) talk.copy(userDraft = "") else talk.copy(partnerDraft = "")
+            draft.copy(lines = talk.lines + TalkLine(fromUser, text, clock.now().toEpochMilliseconds()), userTalk = userTalk, phase = phase).also { _state.value = it }
         }
         store.saveTalk(saved)
         val last = saved.lines.dropLast(1).lastOrNull()
