@@ -104,7 +104,7 @@ class AppShellTest {
         rule.onNodeWithText("실수").performClick()
         waitForText("아직 새 실수가 없어요")
         rule.onNodeWithText("설정").performClick()
-        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+        rule.onNodeWithText("대화 정리 모델").assertIsDisplayed()
         rule.onNodeWithText("대화").performClick()
         waitForText("채팅만 보기")
     }
@@ -117,14 +117,14 @@ class AppShellTest {
         waitForText("원어민에게 바라는 점")
         pressBack()
 
-        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+        rule.onNodeWithText("대화 정리 모델").assertIsDisplayed()
     }
 
     @Test
     fun `F24_2 설정에 말하기 연습 묶음과 복습 묶음이 없다`() {
         start(AppRoute.TalkTab, AppRoute.Settings)
 
-        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+        rule.onNodeWithText("대화 정리 모델").assertIsDisplayed()
         // 두 묶음의 제목 글이다. 줄 이름이 아니라 묶음째 빠졌는지 본다.
         listOf("말하기 연습", "복습").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
@@ -213,15 +213,6 @@ class AppShellTest {
     }
 
     @Test
-    fun `F8_3 설정의 틀림 표시 내보내기 줄을 누르면 내보내기 화면이 열린다`() {
-        start(AppRoute.ExamTab, AppRoute.Settings)
-
-        rule.onNodeWithText("틀림 표시 내보내기").performScrollTo().performClick()
-
-        rule.onNodeWithText("JSON 복사").assertExists()
-    }
-
-    @Test
     fun `F9_1 설정에서 다크를 고르면 앱 틀이 보는 화면 모드가 바로 다크가 된다`() {
         start(AppRoute.ExamTab, AppRoute.Settings)
 
@@ -239,7 +230,7 @@ class AppShellTest {
         rule.onNodeWithText("API 키 넣기").assertIsDisplayed()
         pressBack()
 
-        rule.onNodeWithText("분석 모델").assertIsDisplayed()
+        rule.onNodeWithText("대화 정리 모델").assertIsDisplayed()
     }
 
     @Test

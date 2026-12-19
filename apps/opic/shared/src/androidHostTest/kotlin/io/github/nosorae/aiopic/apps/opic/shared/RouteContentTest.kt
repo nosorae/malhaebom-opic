@@ -31,7 +31,7 @@ class RouteContentTest {
         AppRoute.ExpressionsTab -> "말하기 연습을 하면 여기에 표현이 쌓여요"
         is AppRoute.Expression -> "지워진 표현이에요"
         AppRoute.Review -> "오늘 복습할 표현이 없어요"
-        AppRoute.Settings -> "분석 모델"
+        AppRoute.Settings -> "대화 정리 모델"
         is AppRoute.ReportDetail -> "이 회차를 찾을 수 없습니다."
         is AppRoute.AnswerReport -> "이 답변을 찾을 수 없습니다."
         is AppRoute.Exam -> "지금 하는 일은 어느 쪽에"
