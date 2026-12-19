@@ -1,5 +1,7 @@
 # AI 출력 오류 분석
 
+오픽 답변 분석, 품질 확인 도구(`tools/eval`), 보고서(`evals/`)는 [ADR 0060](adr/0060-오픽-모듈과-문항-팩을-지운다.md) 에서 지웠다. 아래는 그 전 기록이다.
+
 이 문서는 Gemini 가 낸 피드백과 등급에서 틀린 것을 모아 종류별로 세고, 다음 프롬프트 버전에서 무엇을 고칠지 정하는 기록이다(F8.4). 2026-10-10 기준으로 모인 사례는 3건이고 모두 품질 확인 보고서에서 나왔다. 첫 보고서는 `evals/reports/opic-en-session-grade-v1_opic-en-answer-v2_gemini-3.8-flash.md` 이고, 등급 프롬프트를 고친 뒤의 보고서는 `evals/reports/opic-en-session-grade-v2_opic-en-answer-v2_gemini-3.8-flash.md` 다. 사용자 표시 파일은 아직 들어오지 않았다.
 
 ## 재료
