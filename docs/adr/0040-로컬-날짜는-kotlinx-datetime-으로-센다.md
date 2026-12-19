@@ -35,5 +35,5 @@
 
 ## 근거
 
-- [로컬 날짜 번호와 오늘 복습 고르기](../../engine/review/src/commonMain/kotlin/io/github/nosorae/aiopic/engine/review/ReviewQueue.kt)
-- [카드 저장소](../../engine/review/src/commonMain/kotlin/io/github/nosorae/aiopic/engine/review/CardStore.kt)
+- 로컬 날짜 번호와 오늘 복습 고르기
+- 카드 저장소
