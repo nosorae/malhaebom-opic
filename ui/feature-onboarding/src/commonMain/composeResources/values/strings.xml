@@ -21,7 +21,7 @@
     <string name="key_entry_free_tier_link">무료 등급 안내 보기</string>
     <string name="consent_title">음성 전송 동의</string>
     <string name="consent_send">원어민과 대화하는 동안에만 내 목소리를 Google Gemini 로 실시간 전송합니다. 동의하기 전에는 아무것도 보내지 않습니다.</string>
-    <string name="consent_transcript">대화가 끝나면 대화 글을 Gemini 로 보내 실수를 정리하고 내 정보를 기억합니다. 정리한 결과는 이 기기에만 저장합니다.</string>
+    <string name="consent_transcript">원어민이 답할 때마다, 그리고 대화가 끝날 때 대화 글을 Gemini 로 보내 실수를 정리하고 내 정보를 기억합니다. 정리한 결과는 이 기기에만 저장합니다.</string>
     <string name="consent_own_key">이 앱은 서버가 없습니다. 모두 내 키로 Gemini 에 바로 보냅니다.</string>
     <string name="consent_free_tier">무료 등급 키로 보낸 음성과 대화 글은 Google 이 제품 개선에 쓸 수 있고, 사람이 직접 보거나 들을 수도 있습니다.</string>
     <string name="consent_eligibility">Gemini API 는 만 18세 이상만 쓸 수 있습니다. 무료 등급을 쓸 수 없는 지역도 있습니다.</string>
