@@ -161,8 +161,9 @@ public class DuplexSession(
 
                 "output.transcript.delta" -> {
                     val delta = message.string("text")
-                    if (message.string("transcription_type") != "interim" && !delta.isNullOrEmpty()) {
-                        send(if (source == USER) LiveEvent.InputTranscript(delta) else LiveEvent.OutputTranscript(delta))
+                    when {
+                        message.string("transcription_type") == "interim" -> send(LiveEvent.InterimTranscript(fromUser = source == USER, text = delta.orEmpty()))
+                        !delta.isNullOrEmpty() -> send(if (source == USER) LiveEvent.InputTranscript(delta) else LiveEvent.OutputTranscript(delta))
                     }
                 }
 
