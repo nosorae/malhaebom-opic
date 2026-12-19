@@ -2834,7 +2834,10 @@
       "kind": "ui",
       "title": "내 원어민 정보 줄을 눌러 고치고 바라는 점 저장 완료를 보인다",
       "dependsOn": [
-        "talk-status"
+        "talk-status",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font",
+        "qa-design-semantics"
       ],
       "owns": [
         "ui/feature-talk/",
