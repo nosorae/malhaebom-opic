@@ -125,6 +125,6 @@ App Store 에 올리는 메모 전문은 `metadata/ios/review_information/notes.
 - 저장소를 공개해 개인정보처리방침 주소가 열리게 한다
 - Play Console: Data safety(CSV 가져오기 뒤 세 유형 확인), 포그라운드 서비스 신고(원어민 대화, 대화 정리 전송)와 시연 영상 두 개를 대화 기준으로 다시 찍기, 대상 연령, 콘텐츠 등급 설문
 - App Store Connect: App Privacy(세 유형), 심사 메모와 심사용 유료 키
-- iOS 앱의 `Info.plist` 마이크 사용 문구(`NSMicrophoneUsageDescription`)가 아직 시험 답변 녹음과 코치 기준이다. 원어민 대화 기준으로 고친다(F27.8). 백그라운드 오디오(`UIBackgroundModes` 의 `audio`)는 들어 있다
+- iOS 앱의 `Info.plist` 마이크 사용 문구(`NSMicrophoneUsageDescription`)는 원어민 대화 기준이다(F27.8). 백그라운드 오디오(`UIBackgroundModes` 의 `audio`)는 들어 있다
 - Android 매니페스트의 `RECEIVE_BOOT_COMPLETED` 와 복습 알림 수신기, 복습 위젯은 복습 알림이 꺼져 쓰이지 않는다. 오픽 모듈을 뺄 때(F27.5) 같이 빼고, 빼기 전에 올리면 권한 설명을 묻는 경우 "복습 알림 알람을 다시 건다, 지금은 꺼져 있다"로 답한다
 - 릴리스 서명 키와 업로드 키 준비

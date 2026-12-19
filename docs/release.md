@@ -25,7 +25,7 @@ chmod 600 upload.jks signing.properties
 
 iOS 서명 팀은 `Local.xcconfig` 의 `TEAM_ID` 에서 온다. App Store 용 ipa 를 내보내려면 그 팀 계정이 Xcode 설정의 계정에 로그인돼 있어야 배포 프로파일이 자동으로 만들어진다.
 
-Play 는 같은 `versionCode` 를, App Store Connect 는 같은 빌드 번호를 두 번 받지 않는다. Play 에 올릴 때마다 `apps/opic/androidApp/build.gradle.kts` 의 `versionCode` 도 1 올린다. 새 빌드를 올릴 때마다 `apps/opic/iosApp/Configuration/Config.xcconfig` 의 `CURRENT_PROJECT_VERSION` 을 1 올리고(버전 1.0 의 첫 빌드가 1 이다), 사용자에게 보이는 버전이 바뀌면 `MARKETING_VERSION` 도 올린 뒤 커밋한다. 그다음 위 두 명령으로 ipa 를 만들고 TestFlight 로 올린다. 수출 규정 답은 `Info.plist` 의 `ITSAppUsesNonExemptEncryption`(HTTPS 만 써서 `false`)이 대신해서 업로드 뒤에 콘솔에서 따로 답하지 않는다.
+Play 는 같은 `versionCode` 를, App Store Connect 는 같은 빌드 번호를 두 번 받지 않는다. Play 에 올릴 때마다 `apps/opic/androidApp/build.gradle.kts` 의 `versionCode` 도 1 올린다. 새 빌드를 올릴 때마다 `apps/opic/iosApp/Configuration/Config.xcconfig` 의 `CURRENT_PROJECT_VERSION` 을 1 올리고, 사용자에게 보이는 버전이 바뀌면 `MARKETING_VERSION` 도 올린 뒤 커밋한다. 그다음 위 두 명령으로 ipa 를 만들고 TestFlight 로 올린다. 수출 규정 답은 `Info.plist` 의 `ITSAppUsesNonExemptEncryption`(HTTPS 만 써서 `false`)이 대신해서 업로드 뒤에 콘솔에서 따로 답하지 않는다.
 
 ```sh
 export ASC_API_KEY_PATH=<App Store Connect API 키 JSON 경로>
@@ -51,13 +51,15 @@ fastlane store                                              # 한 스토어만: 
 | Play 스크린샷, 아이콘 | `fastlane/metadata/android/ko-KR/images/` (`phoneScreenshots/` 등) |
 | App Store 스크린샷 | `fastlane/screenshots/ios/ko/` |
 
-스크린샷은 에뮬레이터와 시뮬레이터에서 실제 앱 화면을 찍는다. 예전의 지어낸 예시 기록과 스크린샷 자동 테스트는 오픽 화면과 함께 지웠다(ADR 0060). 대화, 실수, 내 원어민, 설정 화면을 찍고, 대화 중 화면은 실시간 대화가 되는 키를 앱에 넣은 뒤에 찍는다.
+스크린샷은 에뮬레이터와 시뮬레이터에서 실제 앱 화면을 찍는다. 예전의 지어낸 예시 기록과 스크린샷 자동 테스트는 오픽 화면과 함께 지웠다(ADR 0061). 대화, 실수, 내 원어민, 설정 화면을 찍고, 대화 중 화면은 실시간 대화가 되는 키를 앱에 넣은 뒤에 찍는다.
 
 ```sh
 # Play 폰 스크린샷(세로 9:16 이상, 1080 이상). 상태 표시줄을 고정한 뒤 찍는다
 adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
 adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
 adb exec-out screencap -p > fastlane/metadata/android/ko-KR/images/phoneScreenshots/1_talk.png
+adb shell am broadcast -a com.android.systemui.demo -e command exit   # 다 찍은 뒤
 # App Store 6.9형(1320x2868)은 iPhone 17 Pro Max 시뮬레이터
 xcrun simctl status_bar 'iPhone 17 Pro Max' override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl io 'iPhone 17 Pro Max' screenshot fastlane/screenshots/ios/ko/1_talk.png
