@@ -40,17 +40,14 @@ import io.github.nosorae.aiopic.ui.design.Res as DesignRes
 /**
  * ViewModel 을 관측하는 바깥 겹. 키 입력, 무료 등급 안내(동의 화면), 앱 정보는 단순 이동이라 화면을 등록한 쪽이 람다로 연다.
  * 키 입력이나 동의 화면에서 돌아오면 화면이 다시 보일 때마다 키 저장 여부와 동의 상태를 새로 읽는다.
- * ponytail: [onOpenFlagExport] 와 [onOpenSurvey] 는 줄을 뺀 뒤 쓰지 않는다(F27.3). 앱 층이 아직 넘겨서 남겼고, 오픽 연결을 끊는 노드에서 지운다.
  */
 @Composable
 fun SettingsRoute(
     viewModel: SettingsViewModel,
     onOpenKeyEntry: (KeyProvider) -> Unit,
     onOpenFreeTierNotice: () -> Unit,
-    onOpenFlagExport: () -> Unit,
     onOpenAppInfo: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSurvey: () -> Unit = {},
     onOpenDeveloperTools: (() -> Unit)? = null,
     onOpenPartner: (() -> Unit)? = null,
 ) {

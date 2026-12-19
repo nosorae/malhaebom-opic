@@ -4,15 +4,16 @@ import io.github.nosorae.aiopic.engine.talk.TalkSession
 import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.libs.duplexaudio.api.AudioInterruption
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
-import io.github.nosorae.aiopic.ui.featurespeaking.PracticeCommand
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
@@ -60,14 +61,14 @@ class RunningTalk(
         session.value = next
     }
 
-    suspend fun command(command: PracticeCommand) {
+    suspend fun command(command: LiveCommand) {
         val running = session.value ?: return
         interruptedPause = false
         when (command) {
-            PracticeCommand.Pause -> running.pause()
-            PracticeCommand.Resume -> running.resume()
-            PracticeCommand.Finish -> running.finish()
-            PracticeCommand.Toggle -> if (running.state.value?.paused == true) running.resume() else running.pause()
+            LiveCommand.Pause -> running.pause()
+            LiveCommand.Resume -> running.resume()
+            LiveCommand.Finish -> running.finish()
+            LiveCommand.Toggle -> if (running.state.value?.paused == true) running.resume() else running.pause()
         }
     }
 
@@ -94,25 +95,49 @@ class RunningTalk(
     }
 }
 
+/** 알림 버튼, 이어폰 버튼, 대화 화면이 앱 범위 대화에 넣는 명령(F21.5). [Toggle] 은 이어폰 한 번 누르기다. */
+enum class LiveCommand { Pause, Resume, Finish, Toggle }
+
+/**
+ * 이어폰 버튼은 한 번 누르기만 받는다(F21.5). 앞 누르기 뒤 [window] 밀리초 안에 다시 눌리면 두 번 누르기의 일부라 버린다.
+ * 버린 누르기도 앞 누르기로 쳐서 세 번 누르기도 첫 누르기만 남는다.
+ */
+class SinglePress(private val window: Long) {
+    private var last: Long? = null
+
+    fun accept(at: Long): Boolean {
+        val single = last.let { it == null || at - it >= window }
+        last = at
+        return single
+    }
+}
+
+/**
+ * 진행 알림(F21.5)에 띄울 값. [toggle] 버튼은 [toggleCommand] 를 넣고, 다른 버튼은 끝내기다.
+ * [counting] 이면 대화 시간이 흐르는 중이라 알림이 지난 시간을 센다. [elapsedMs] 는 지금까지의 대화 시간이다.
+ */
+data class LiveNotice(val title: String, val text: String, val toggle: String, val toggleCommand: LiveCommand, val finish: String, val counting: Boolean, val elapsedMs: Long)
+
 /** 진행 알림(F21.5)에 띄울 값. 대화 시간은 시작부터 지금까지다. */
-suspend fun TalkState.notice(clock: Clock): PracticeNotice {
+suspend fun TalkState.notice(clock: Clock): LiveNotice {
     val title = getString(if (paused) Res.string.practice_paused_title else Res.string.talk_running_title)
     val text = getString(if (paused) Res.string.talk_paused_text else Res.string.talk_running_text)
     val toggle = getString(if (paused) Res.string.practice_resume else Res.string.practice_pause)
     // ponytail: 일시정지한 시간도 대화 시간에 넣는다. 알림 시계가 어긋나 보이면 일시정지 시간을 상태에 모은다.
     val elapsed = (clock.now() - startedAt).inWholeMilliseconds
-    return PracticeNotice(title, text, toggle, if (paused) PracticeCommand.Resume else PracticeCommand.Pause, getString(Res.string.practice_finish), counting = !paused, elapsedMs = elapsed)
+    return LiveNotice(title, text, toggle, if (paused) LiveCommand.Resume else LiveCommand.Pause, getString(Res.string.practice_finish), counting = !paused, elapsedMs = elapsed)
 }
+
+/** 서비스와 iOS 원격 명령이 보는 앱 범위 대화(ADR 0038). 도는 대화가 없으면 null 이다. */
+fun AppGraph.liveNotice(): Flow<LiveNotice?> = runningTalk.state.map { talk -> talk?.takeUnless { it.finished }?.notice(clock) }
+
+/** 알림 버튼과 이어폰 버튼 명령을 도는 대화에 넘긴다(F21.5). */
+suspend fun AppGraph.liveCommand(command: LiveCommand) = runningTalk.command(command)
 
 /**
- * 서비스와 iOS 원격 명령이 보는 앱 범위 음성 일(ADR 0038). 원어민 대화가 돌면 대화를, 아니면 말하기 연습을 본다.
- * 둘은 같은 마이크를 써서 함께 돌지 않는다. 돌고 있는 일이 없으면 null 이다.
+ * 처음 알림 권한을 물을 때까지 기다린다. 대화가 돌기 시작하거나 대화 정리가 돌기 시작하면 묻는다(F21.5).
+ * 대화 진행 알림과 정리 진행 알림이 이 권한을 쓴다. Android 와 iOS 앱 틀이 이 조건 하나로 묻는다.
  */
-fun AppGraph.liveNotice(): Flow<PracticeNotice?> = combine(runningTalk.state, runningPractice.state) { talk, practice ->
-    talk?.takeUnless { it.finished }?.notice(clock) ?: practice?.takeUnless { it.finished }?.notice()
-}
-
-/** 알림 버튼과 이어폰 버튼 명령을 돌고 있는 일에 넘긴다(F21.5, F16.10). */
-suspend fun AppGraph.liveCommand(command: PracticeCommand) {
-    if (runningTalk.running) runningTalk.command(command) else runningPractice.command(command)
+internal suspend fun AppGraph.awaitNotificationAsk() {
+    merge(opicStore.analyzing(), runningTalk.state.map { it?.finished == false }).first { it }
 }

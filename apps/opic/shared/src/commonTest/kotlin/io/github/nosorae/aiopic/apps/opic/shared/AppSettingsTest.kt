@@ -1,14 +1,9 @@
 package io.github.nosorae.aiopic.apps.opic.shared
 
-import io.github.nosorae.aiopic.engine.question.model.Question
-import io.github.nosorae.aiopic.engine.question.model.QuestionType
-import io.github.nosorae.aiopic.engine.question.model.SurveyAnswers
-import io.github.nosorae.aiopic.engine.review.Rating
 import io.github.nosorae.aiopic.engine.review.ReviewAmount
 import io.github.nosorae.aiopic.engine.talk.DEFAULT_WISHES
 import io.github.nosorae.aiopic.libs.haptics.api.HapticEffect
 import io.github.nosorae.aiopic.libs.haptics.api.Haptics
-import io.github.nosorae.aiopic.ui.featureexpressions.ReviewBatch
 import io.github.nosorae.aiopic.ui.featuresettings.speaking.EndWait
 import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
@@ -104,55 +99,6 @@ class AppSettingsTest {
     }
 
     @Test
-    fun `F2_7 답변 타이머는 기본으로 꺼져 있고 켜면 다시 켜도 남아 시험 화면 조립에 쓰인다`() = runTest {
-        assertFalse(reopen().answerTimer)
-
-        reopen().setAnswerTimerOn(true)
-
-        assertTrue(reopen().answerTimer)
-        assertTrue(reopen().answerTimerOn())
-    }
-
-    @Test
-    fun `F6_3 불러온 문항은 내장 문항 뒤에 붙어 한 문항 연습 풀에 들어간다`() = runTest {
-        val builtIn = Question("pack-1", "Tell me about yourself.", QuestionType("self-intro"), "self")
-        val settings = reopen()
-        assertEquals(listOf(builtIn), practicePool(settings) { listOf(builtIn) })
-
-        settings.saveQuestionFile("""[{"id": "my-1", "text": "Describe your room.", "type": "description", "topic": "home"}]""")
-
-        assertEquals(listOf(builtIn, Question("my-1", "Describe your room.", QuestionType("description"), "home")), practicePool(reopen()) { listOf(builtIn) })
-    }
-
-    @Test
-    fun `서베이 답은 앱을 다시 켜도 남는다`() = runTest {
-        assertNull(reopen().surveyAnswers())
-        val answers = SurveyAnswers(mapOf("work" to "none"), listOf("movies", "golf"))
-
-        reopen().saveSurveyAnswers(answers)
-
-        assertEquals(answers, reopen().surveyAnswers())
-    }
-
-    @Test
-    fun `한 문항 연습은 유형마다 서베이에서 고른 주제의 질문만 남기고 고른 주제가 없는 유형은 그대로 둔다`() {
-        fun q(id: String, type: String, topic: String) = Question(id, id, QuestionType(type), topic)
-        val pool = listOf(q("d-park", "description", "parks"), q("d-golf", "description", "golf"), q("self", "self-intro", "self"))
-
-        assertEquals(listOf(q("d-golf", "description", "golf"), q("self", "self-intro", "self")), preferTopics(pool, listOf("golf")))
-        assertEquals(pool, preferTopics(pool, emptyList()))
-    }
-
-    @Test
-    fun `저장한 서베이 주제의 질문이 한 문항 연습 풀에 남는다`() = runTest {
-        fun q(id: String, topic: String) = Question(id, id, QuestionType("description"), topic)
-        val settings = reopen()
-        settings.saveSurveyAnswers(SurveyAnswers(topics = listOf("golf")))
-
-        assertEquals(listOf(q("golf", "golf")), practicePool(settings) { listOf(q("park", "parks"), q("golf", "golf")) })
-    }
-
-    @Test
     fun `진동은 기본으로 켜져 있고 끄면 재생하지 않는다`() = runTest {
         val played = mutableListOf<HapticEffect>()
         val settings = reopen()
@@ -169,55 +115,11 @@ class AppSettingsTest {
     }
 
     @Test
-    fun `F10_4 목표 등급을 고른 적이 없으면 IH 다`() {
-        assertEquals("IH", reopen().targetGrade.value)
-    }
-
-    @Test
-    fun `F10_3 고른 목표 등급은 앱을 다시 켜도 남는다`() = runTest {
-        reopen().setTargetGrade("AL")
-
-        assertEquals("AL", reopen().targetGrade.value)
-    }
-
-    @Test
-    fun `저장된 목표 등급이 목록에 없으면 IH 로 시작한다`() {
-        disk["target_grade"] = "NL"
-
-        assertEquals("IH", reopen().targetGrade.value)
-    }
-
-    @Test
-    fun `F18_8 이번 묶음과 누른 결과는 앱을 다시 켜도 남는다`() = runTest {
-        val batch = ReviewBatch(20_000L, listOf(3L, 1L, 2L), listOf(3L to null, 1L to Rating.Again))
-        reopen().saveReviewBatch(batch)
-
-        assertEquals(batch, reopen().reviewBatch())
-    }
-
-    @Test
-    fun `F18_8 읽지 못하는 묶음 값은 묶음이 없는 것으로 본다`() = runTest {
-        disk["review_batch"] = "3,1,2|,Again"
-
-        assertEquals(null, reopen().reviewBatch())
-    }
-
-    @Test
-    fun `F18_5 F18_7 소리 없이는 처음 꺼짐이고 복습 양은 처음 보통이다`() = runTest {
-        val settings = reopen()
-
-        assertEquals(false to ReviewAmount.Normal, settings.silent() to settings.reviewAmount())
-    }
-
-    @Test
-    fun `F19_1 말하기 연습과 복습 설정은 앱을 다시 켜도 남고 복습 양과 기본 연습 시간이 그 값을 따른다`() = runTest {
+    fun `F19_1 말하기 연습과 복습 설정은 앱을 다시 켜도 남는다`() = runTest {
         val prefs = SpeakingPrefs(minutes = 30, endWait = EndWait.Short, bargeIn = false, grammarNudge = true, oralReview = false, amount = ReviewAmount.Less, reminderOn = true, reminderAt = LocalTime(7, 30))
         reopen().saveSpeakingPrefs(prefs)
 
-        val reopened = reopen()
-
-        assertEquals(prefs, reopened.speakingPrefs())
-        assertEquals(ReviewAmount.Less to 30, reopened.reviewAmount() to reopened.practiceMinutes)
+        assertEquals(prefs, reopen().speakingPrefs())
     }
 
     @Test

@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 
 /**
  * 디버그 빌드의 설정 화면 "개발자 도구" 줄로 디버깅 화면을 열고, 키 확인 요청이 Network 탭에 남았는지 본다.
- * 계측 인자 `debugTools true` 를 줄 때만 돈다. 첫 실행을 지나가면 [ExamE2eTest] 가 기대하는 첫 실행 화면이 사라져서 평소 묶음에서는 건너뛴다.
+ * 계측 인자 `debugTools true` 를 줄 때만 돈다. 첫 실행을 지나가므로 첫 실행 화면을 보는 테스트와 섞이지 않게 평소 묶음에서는 건너뛴다.
  */
 @RunWith(AndroidJUnit4::class)
 class DebugToolsTest {
@@ -38,7 +38,7 @@ class DebugToolsTest {
         }
         ActivityScenario.launch(MainActivity::class.java)
 
-        // 첫 실행이면 키 입력 화면, 아니면 탭이 있는 모의고사 탭이 뜬다.
+        // 첫 실행이면 키 입력 화면, 아니면 탭이 있는 대화 탭이 뜬다.
         waitFor(hasSetTextAction() or hasText("설정"))
         if (compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()) {
             click("Gemini")
