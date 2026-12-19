@@ -163,8 +163,8 @@ class LipSyncTest {
     }
 
     /**
-     * 재생보다 늦지 않게 분석하는지 본다. 기준은 1초 소리에 250ms(코어 하나의 4분의 1)다.
-     * iOS 시뮬레이터 디버그 빌드는 다른 컴파일과 같이 돌 때 75ms 까지 늘어서, 그보다 넉넉하게 잡았다.
+     * 재생보다 늦지 않게 분석하는지 본다. 기준은 요구 그대로 1초 소리에 1초다.
+     * 250ms 로 잡았을 때 CI 의 iOS 시뮬레이터 디버그 빌드가 다른 컴파일과 같이 돌며 넘긴 적이 있다(F27.2).
      */
     @Test
     fun `1초 소리를 재생보다 빨리 분석한다`() {
@@ -174,6 +174,6 @@ class LipSyncTest {
         repeat(20) { LipSync(profile).push(s) }
         val ms = mark.elapsedNow().inWholeMicroseconds / 1000.0 / 20
         println("1초 분석 ${ms}ms")
-        assertTrue(ms < 250, "$ms ms")
+        assertTrue(ms < 1000, "$ms ms")
     }
 }

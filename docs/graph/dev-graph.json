@@ -2532,10 +2532,11 @@
       "reqs": [
         "F27.2"
       ],
-      "done": "./gradlew :libs:lipsync:jvmTest",
+      "done": "./gradlew :libs:lipsync:testAndroidHostTest",
       "done_desc": "main 실행은 커밋마다 따로 그룹을 갖고, PR 은 PR 번호로 묶인다. 립싱크 분석 시간 테스트는 실제 요구(재생보다 빠름)만 단언한다",
-      "status": "todo",
-      "issue": 365
+      "status": "doing",
+      "issue": 365,
+      "start": "2026-12-19"
     },
     {
       "id": "rel-settings",
