@@ -47,13 +47,10 @@ import io.github.nosorae.aiopic.libs.haptics.api.androidHaptics
 import io.github.nosorae.aiopic.ui.design.BomTheme
 import io.github.nosorae.aiopic.ui.design.LocalHaptics
 import io.github.nosorae.aiopic.ui.design.Res
-import io.github.nosorae.aiopic.ui.design.icon_normal_ai_review
-import io.github.nosorae.aiopic.ui.design.icon_normal_calendar
 import io.github.nosorae.aiopic.ui.design.icon_normal_check
 import io.github.nosorae.aiopic.ui.design.icon_normal_document_text
 import io.github.nosorae.aiopic.ui.design.icon_normal_microphone
 import io.github.nosorae.aiopic.ui.design.icon_normal_setting
-import io.github.nosorae.aiopic.ui.featureonboarding.start.StartDestination
 import io.github.nosorae.aiopic.ui.featureonboarding.start.StartUiState
 import io.github.nosorae.aiopic.ui.featureonboarding.start.StartViewModel
 import kotlinx.serialization.json.Json
@@ -63,22 +60,21 @@ import org.jetbrains.compose.resources.painterResource
  * 시작 분기(S0, F1.0)를 마친 Android 앱. [start] 가 첫 화면을 정하기 전에는 아무것도 그리지 않는다.
  * 그동안 MainActivity 가 같은 [start] 의 [StartUiState.keepSplash] 로 시스템 스플래시를 잡아 둔다.
  * 화면이 쓰는 진동은 이 화면의 View 로 내고, 설정에서 끄면 내지 않는다.
- * [opened] 는 분석 끝 알림을 눌러 연 리포트다(#229). 첫 탭에서 시작할 때만 그 위에 쌓는다.
  */
 @Composable
-fun OpicApp(graph: AppGraph, start: StartViewModel, opened: AppRoute? = null) {
+fun OpicApp(graph: AppGraph, start: StartViewModel) {
     val state by start.uiState.collectAsState()
     val view = LocalView.current
     val haptics = remember(view) { graph.settings.haptics(androidHaptics(view)) }
     AskNotificationsOnFirstAnalysis(graph)
     CompositionLocalProvider(LocalHaptics provides haptics) {
-        state.destination?.let { AppShell(graph, startStack = listOfNotNull(AppRoute.start(it), opened.takeIf { _ -> it == StartDestination.Home })) }
+        state.destination?.let { AppShell(graph, startStack = listOf(AppRoute.start(it))) }
     }
 }
 
 /**
- * Android 13 이상에서 첫 분석이나 첫 말하기 연습을 시작할 때 알림 권한을 한 번 묻는다(#229, F16.3). 연습 진행 알림과 정리 끝 알림이 이 권한을 쓴다.
- * 거절해도 분석과 연습은 그대로 돌고 다시 묻지 않는다.
+ * Android 13 이상에서 첫 대화나 첫 대화 정리를 시작할 때 알림 권한을 한 번 묻는다(F21.5). 대화 진행 알림과 정리 진행 알림이 이 권한을 쓴다.
+ * 거절해도 대화와 정리는 그대로 돌고 다시 묻지 않는다.
  */
 @Composable
 private fun AskNotificationsOnFirstAnalysis(graph: AppGraph) {
@@ -138,22 +134,19 @@ fun AppShell(graph: AppGraph, modifier: Modifier = Modifier, startStack: List<Ap
         ) { padding ->
             NavDisplay(
                 backStack = backStack,
-                // 연습 중 화면에서 뒤로 가면 들어온 곳과 상관없이 연습 탭으로 간다. 연습이 계속된다는 안내가 연습 탭 카드에 있다(F16.4).
-                onBack = { if (backStack.last() == AppRoute.Speaking) backStack.selectTab(AppRoute.PracticeTab) else backStack.removeAt(backStack.lastIndex) },
+                onBack = { backStack.removeAt(backStack.lastIndex) },
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                 entryProvider = { route ->
                     NavEntry(route) {
-                        // 시험 중과 화면이 처리 중일 때는 시스템 뒤로가기(예측 뒤로가기 포함)가 화면을 벗어나지 않게 받아서 버린다.
+                        // 화면이 처리 중일 때는 시스템 뒤로가기(예측 뒤로가기 포함)가 화면을 벗어나지 않게 받아서 버린다.
                         var busy by remember { mutableStateOf(false) }
-                        BackHandler(enabled = route.blocksBack || busy) {}
+                        BackHandler(enabled = busy) {}
                         RouteContent(
                             route = route,
                             graph = graph,
-                            // 탭 화면(탭에서 빠진 오픽 탭 화면 포함)을 열면 쌓지 않고 첫 탭 위 그 화면 하나로 바꾼다.
+                            // 탭 화면을 열면 쌓지 않고 첫 탭 위 그 화면 하나로 바꾼다.
                             onOpen = { if (it.showsTabBar(Platform.Android)) backStack.selectTab(it) else backStack.add(it) },
-                            // 시험처럼 뒤로가기를 막은 화면이 나가면 백스택 맨 아래 탭 화면만 남긴다.
-                            onExit = { backStack.replaceAll(listOf(backStack.first())) },
                             onBack = { backStack.removeAt(backStack.lastIndex) },
                             onRestart = { first -> backStack.replaceAll(listOf(first)) },
                             onBlockBack = { busy = it },
@@ -179,9 +172,6 @@ private fun SnapshotStateList<AppRoute>.replaceAll(next: List<AppRoute>) = Snaps
 private fun tabIcon(tab: AppRoute) = when (tab) {
     AppRoute.TalkTab -> Res.drawable.icon_normal_microphone
     AppRoute.MistakesTab -> Res.drawable.icon_normal_check
-    AppRoute.PracticeTab -> Res.drawable.icon_normal_microphone
-    AppRoute.ExpressionsTab -> Res.drawable.icon_normal_ai_review
-    AppRoute.History -> Res.drawable.icon_normal_calendar
     AppRoute.Settings -> Res.drawable.icon_normal_setting
     else -> Res.drawable.icon_normal_document_text
 }
