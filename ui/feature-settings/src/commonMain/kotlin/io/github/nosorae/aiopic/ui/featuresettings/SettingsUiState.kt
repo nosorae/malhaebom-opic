@@ -2,13 +2,9 @@ package io.github.nosorae.aiopic.ui.featuresettings
 
 import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.Stability
-import io.github.nosorae.aiopic.engine.review.ReviewAmount
 import io.github.nosorae.aiopic.ui.featureonboarding.key.KeyProvider
 import io.github.nosorae.aiopic.ui.featuresettings.key.KeyStatus
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.EndWait
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
-import kotlinx.datetime.LocalTime
 
 data class SettingsUiState(
     val models: List<ModelInfo> = emptyList(),
@@ -25,8 +21,6 @@ data class SettingsUiState(
     val revokingConsent: Boolean = false,
     /** 진동. 기본은 켬이다. */
     val hapticsOn: Boolean = true,
-    /** 말하기 연습 묶음과 복습 묶음(F19.1). 화면에는 없다(F24.2). 시작 시트가 아직 읽어 남긴다. */
-    val speaking: SpeakingPrefs = SpeakingPrefs(),
 ) {
     val selectedModel: ModelInfo? get() = models.firstOrNull { it.id == selectedModelId }
 
@@ -55,21 +49,4 @@ sealed interface SettingsIntent {
     data object CancelConsentRevoke : SettingsIntent
 
     data class SetHaptics(val on: Boolean) : SettingsIntent
-
-    data class SetPracticeMinutes(val minutes: Int) : SettingsIntent
-
-    data class SetEndWait(val wait: EndWait) : SettingsIntent
-
-    data class SetBargeIn(val on: Boolean) : SettingsIntent
-
-    data class SetGrammarNudge(val on: Boolean) : SettingsIntent
-
-    data class SetOralReview(val on: Boolean) : SettingsIntent
-
-    data class SetReviewAmount(val amount: ReviewAmount) : SettingsIntent
-
-    /** 복습 알림을 켜고 끈다. 알림 권한은 앱 틀이 켜진 값을 보고 처음 한 번 묻는다(F19.2). */
-    data class SetReviewReminder(val on: Boolean) : SettingsIntent
-
-    data class SetReminderTime(val time: LocalTime) : SettingsIntent
 }

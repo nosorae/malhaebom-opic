@@ -53,7 +53,7 @@ Montage 는 KMP 구현이 없어 직접 옮기는 비용이 든다(노드 `c5`).
 
 ## 근거
 
-- [Montage 색](../../ui/design/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/design/MontagePalette.kt)
+- Montage 색
 - [Android 앱 틀](../../apps/opic/shared/src/androidMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/AppShell.kt)
 - [iOS 앱 틀](../../apps/opic/shared/src/iosMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/IosShell.kt)
 - [라이선스 고지](../../THIRD_PARTY_LICENSES.md)

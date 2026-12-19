@@ -40,7 +40,7 @@
 
 ## 근거
 
-- [알림 판단과 시각 계산](../../apps/opic/shared/src/commonMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/ReviewReminder.kt)
-- [Android 알람과 알림](../../apps/opic/androidApp/src/main/kotlin/io/github/nosorae/aiopic/apps/opic/androidapp/ReviewReminders.kt)
+- 알림 판단과 시각 계산
+- Android 알람과 알림
 - [iOS 미리 걸기](../../apps/opic/shared/src/iosMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/IosShell.kt)
 - [설정 저장소](../../apps/opic/shared/src/commonMain/kotlin/io/github/nosorae/aiopic/apps/opic/shared/AppSettings.kt)

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 대화 진행과 대화 정리 진행 알림(#229, F21.5). 거절해도 대화와 정리는 그대로 돈다. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -35,12 +34,6 @@
             android:name=".PracticeService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
-        <!-- 녹음 서비스는 옛 오픽 녹음만 썼다(F27.5). 대화 탭이 동의 경계(LiveConsent)를 feature-live 에서 받아 그 모듈의 녹음기 의존이 따라 들어온다.
-             ponytail: 병합에서만 뺀다. 경계를 옮겨 feature-live 의존이 빠지면 이 줄도 지운다. -->
-        <service
-            android:name="io.github.nosorae.aiopic.libs.recorder.api.RecordingService"
-            tools:ignore="MissingClass"
-            tools:node="remove" />
     </application>
 
 </manifest>

@@ -35,4 +35,4 @@ Android 16 기기에서는 앱이 edge-to-edge 를 끌 수 없다. 일부 화면
 ## 근거
 
 - [화면 품질 기준](../../.claude/skills/ui-quality/SKILL.md)
-- [공용 화면 틀](../../ui/design/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/design/MontageScreen.kt)
+- 공용 화면 틀
