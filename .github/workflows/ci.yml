@@ -7,10 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
-# PR 은 새 커밋이 오면 이전 실행을 취소한다. main 은 커밋마다 결과를 남기려고 취소하지 않는다.
+# PR 은 새 커밋이 오면 이전 실행을 취소한다. main 은 커밋마다 결과를 남기려고 커밋마다 따로 묶는다.
+# 같은 그룹에서 기다리는 실행은 하나만 남아서, main 을 한 그룹에 두면 대기 중이던 실행이 잡 없이 취소된다(F27.2).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ci-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secrets:
