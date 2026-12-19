@@ -264,8 +264,13 @@ private fun Blocked(state: TalkUiState, onIntent: (TalkIntent) -> Unit, onOpenKe
                 )
             }
         }
-        state.notice?.let { Text(stringResource(it.text), style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical) }
+        state.notice?.let {
+            val text = if (it == TalkNotice.Failed && state.failStatus != null) stringResource(Res.string.talk_failed_status, state.failStatus) else stringResource(it.text)
+            Text(text, style = typography.t5.regular, color = if (it == TalkNotice.ConsentNeeded) colors.fgNeutralMuted else colors.fgCritical)
+        }
         when {
+            state.notice == TalkNotice.KeyRejected -> BomButton(text = stringResource(Res.string.talk_key), onClick = onOpenKeySettings, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
+
             state.notice == TalkNotice.ConsentNeeded -> BomButton(text = stringResource(Res.string.talk_consent_agree_again), onClick = { onIntent(TalkIntent.TapCharacter) }, variant = BomButtonVariant.Outlined, type = BomButtonType.Assistive, modifier = Modifier.fillMaxWidth())
 
             noKey -> {
@@ -309,6 +314,8 @@ private val TalkState.phaseLabel
 private val TalkNotice.text
     get() = when (this) {
         TalkNotice.Quota -> Res.string.talk_quota
+        TalkNotice.KeyRejected -> Res.string.talk_key_rejected
+        TalkNotice.Network -> Res.string.talk_network
         TalkNotice.Failed -> Res.string.talk_failed
         TalkNotice.ConsentNeeded -> Res.string.talk_consent_needed
     }
@@ -332,6 +339,9 @@ internal object TalkSamples {
     val consentDeclined = ready.copy(notice = TalkNotice.ConsentNeeded)
     val noKey = ready.copy(start = TalkStart(hasKey = false, consented = true, today = today))
     val quota = ready.copy(notice = TalkNotice.Quota)
+    val keyRejected = ready.copy(notice = TalkNotice.KeyRejected)
+    val network = ready.copy(notice = TalkNotice.Network)
+    val failed = ready.copy(notice = TalkNotice.Failed, failStatus = 500)
     val running = ready.copy(talk = talk)
     val paused = ready.copy(talk = talk.copy(paused = true))
     val chatOnly = running.copy(chatOnly = true)

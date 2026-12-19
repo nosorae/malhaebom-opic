@@ -47,6 +47,12 @@ class TalkScreenshotTest {
 
     @Test fun readyQuota() = shot { talk(TalkSamples.quota) }
 
+    @Test fun readyKeyRejected() = shot { talk(TalkSamples.keyRejected) }
+
+    @Test fun readyNetwork() = shot { talk(TalkSamples.network) }
+
+    @Test fun readyFailed() = shot { talk(TalkSamples.failed) }
+
     @Test fun running() = shot { talk(TalkSamples.running) }
 
     @Test fun running_dark() = shot(dark = true) { talk(TalkSamples.running) }

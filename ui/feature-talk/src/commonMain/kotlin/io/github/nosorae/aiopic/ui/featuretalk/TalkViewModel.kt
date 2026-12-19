@@ -27,6 +27,8 @@ data class TalkUiState(
     val starting: Boolean = false,
     val askConsent: Boolean = false,
     val notice: TalkNotice? = null,
+    /** [TalkNotice.Failed] 일 때 함께 보일 HTTP 상태. */
+    val failStatus: Int? = null,
     /** 비우기를 눌러 확인 대화상자를 띄운 상태. */
     val askClear: Boolean = false,
 ) {
@@ -34,8 +36,8 @@ data class TalkUiState(
     val lines: List<TalkLine> get() = earlier + talk?.lines.orEmpty()
 }
 
-/** 채팅 아래에 남기는 안내. 연결을 열지 못한 이유다(F21.12). [ConsentNeeded] 는 동의 대화상자를 닫았을 때다. */
-enum class TalkNotice { Quota, Failed, ConsentNeeded }
+/** 채팅 아래에 남기는 안내. 연결을 열지 못한 이유를 한도, 키 거부, 망 문제, 그 밖으로 나눈다(F21.12). [ConsentNeeded] 는 동의 대화상자를 닫았을 때다. */
+enum class TalkNotice { Quota, KeyRejected, Network, Failed, ConsentNeeded }
 
 sealed interface TalkIntent {
     /** 캐릭터를 눌렀다. 대화가 없으면 연다(동의는 처음 한 번, 마이크 권한을 먼저 받는다). 대화 중이면 멈추거나 이어 간다. */
@@ -143,13 +145,15 @@ class TalkViewModel(
         val empty = talk.lines.isEmpty()
         val notice = when {
             talk.end == TalkEnd.Quota -> TalkNotice.Quota
-            empty && talk.end != TalkEnd.Finished -> TalkNotice.Failed
+            talk.end == TalkEnd.KeyRejected -> TalkNotice.KeyRejected
+            empty && talk.end == TalkEnd.Dropped -> TalkNotice.Network
+            empty && talk.end == TalkEnd.Failed -> TalkNotice.Failed
             else -> null
         }
         val restart = clearing || (talk.end == TalkEnd.Dropped && !empty)
         val earlier = if (clearing) emptyList() else _uiState.value.earlier + talk.lines
         clearing = false
-        _uiState.update { it.copy(earlier = earlier, starting = restart, notice = notice) }
+        _uiState.update { it.copy(earlier = earlier, starting = restart, notice = notice, failStatus = talk.failStatus) }
         if (restart) viewModelScope.launch { startTalkUseCase() }
         reload()
     }
