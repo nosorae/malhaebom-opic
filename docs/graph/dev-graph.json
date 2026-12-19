@@ -2556,8 +2556,10 @@
       ],
       "done": "./gradlew :ui:feature-settings:allTests",
       "done_desc": "서베이 답, 답변 타이머, 문항 파일, 코치 목표 등급, 질문 음성, 틀림 표시 내보내기 줄이 없고, 분석 모델과 음성 전송 동의 문구가 원어민 대화 기준이다",
-      "status": "todo",
-      "issue": 366
+      "status": "done",
+      "issue": 366,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-consent",
