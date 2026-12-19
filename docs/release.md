@@ -16,6 +16,12 @@ chmod 600 upload.jks signing.properties
 
 경로는 `local.properties` 의 `AIOPIC_RELEASE_SIGNING` 이나 같은 이름의 환경 변수로 넘긴다. 둘 다 없거나 파일이 모자라면 서명 없이 빌드하고 `릴리스 빌드를 서명 없이 만든다: <이유>` 를 찍는다.
 
+빌드 전에 대화 탭 캐릭터 모델을 받는다. 모델은 20MB 라 저장소에 없다(.gitignore). 새 클론에서 받지 않고 빌드하면 Android 릴리스 패키징과 iOS Release 빌드가 `scripts/avatar/fetch_model.sh 를 먼저 돌린다` 며 멈춘다. 디버그 빌드는 모델 없이 돌고 캐릭터가 빈 상자로 나온다.
+
+```bash
+scripts/avatar/fetch_model.sh   # Android assets 와 iOS 앱 폴더에 avatar.vrm 을 둔다. Pillow 가 필요하다
+```
+
 | 목적 | 명령 |
 |---|---|
 | 서명된 AAB | `./gradlew :apps:opic:androidApp:bundleRelease` (결과 `apps/opic/androidApp/build/outputs/bundle/release/androidApp-release.aab`) |

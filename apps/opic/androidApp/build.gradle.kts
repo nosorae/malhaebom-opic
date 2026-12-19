@@ -63,3 +63,13 @@ configurations.matching { it.name.startsWith("debug") && it.name.endsWith("Runti
         substitute(project(":libs:debug-noop")).using(project(":libs:debug"))
     }
 }
+
+// 캐릭터 모델은 .gitignore 라 새 클론에는 없다. 없이 만든 릴리스는 대화 탭 캐릭터가 빈 상자라 패키징에서 멈춘다(#397).
+// 디버그 빌드와 check 는 모델 없이도 돈다.
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
+    // 스크립트 객체를 잡지 않게 File 만 넘긴다(configuration cache)
+    val avatarModel = layout.projectDirectory.file("src/main/assets/avatar.vrm").asFile
+    doFirst {
+        check(avatarModel.exists()) { "캐릭터 모델 avatar.vrm 이 없다. scripts/avatar/fetch_model.sh 를 먼저 돌린다" }
+    }
+}
