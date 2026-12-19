@@ -2745,8 +2745,10 @@
       ],
       "done": "./gradlew check",
       "done_desc": "ui-quality 기준으로 대화, 실수, 내 정보, 설정, 첫 실행 화면의 빈 상태, 오류 안내, 글씨 200%, 다크, 화면 읽기를 점검하고 찾은 문제를 고치거나 노드로 남긴다",
-      "status": "todo",
-      "issue": 374
+      "status": "done",
+      "issue": 374,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-talk-phase",
@@ -2785,7 +2787,8 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests",
       "done_desc": "키 거부, 연결 실패, 무료 한도, 마이크 거부 안내 글에 liveRegion 이 있어 대화 중에 안내가 새로 뜨면 TalkBack 이 읽는다. 단언 테스트가 안내 글 노드의 LiveRegion 을 본다",
-      "status": "todo"
+      "status": "todo",
+      "issue": 393
     },
     {
       "id": "qa-partner-fact-large-font",
@@ -2803,7 +2806,8 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests :ui:feature-talk:verifyRoborazziAndroidHostTest",
       "done_desc": "내 원어민 화면의 정보 줄은 글씨가 크면 고치기, 지우기 버튼을 글 아래로 내려 정보 글이 화면 폭을 다 쓴다. partner_fontScale200 스크린샷을 다시 찍어 본다",
-      "status": "todo"
+      "status": "todo",
+      "issue": 394
     },
     {
       "id": "qa-design-semantics",
@@ -2821,7 +2825,8 @@
       ],
       "done": "./gradlew :ui:design:allTests :ui:design:verifyRoborazziAndroidHostTest",
       "done_desc": "BomTopBar 제목은 heading, BomListCell(selected) 은 선택됨, BomTextField(error) 는 오류 문구를 의미 정보로 내보낸다. 부품마다 단언 테스트로 본다. 반영되면 설정과 키 입력 화면의 selectedSemantics 호출은 지운다",
-      "status": "todo"
+      "status": "todo",
+      "issue": 395
     }
   ]
 }
