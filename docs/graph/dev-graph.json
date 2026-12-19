@@ -2495,6 +2495,34 @@
       "end": "2026-12-19"
     },
     {
+      "id": "talk-correction",
+      "phase": "P8",
+      "kind": "fix",
+      "title": "한국어와 어색한 표현도 교정으로 남기고 원어민이 자연스러운 영어를 알려 준다",
+      "dependsOn": [
+        "talk-status",
+        "rel-modules",
+        "rel-talk-phase"
+      ],
+      "owns": [
+        "engine/ai-gemini/",
+        "packs/opic-en/",
+        "engine/talk/",
+        "ui/feature-talk/src/androidHostTest/screenshots/"
+      ],
+      "reqs": [
+        "F23.1",
+        "F21.4",
+        "F22.1"
+      ],
+      "done": "./gradlew :engine:ai-gemini:allTests :engine:talk:allTests :packs:opic-en:allTests",
+      "done_desc": "대화 정리 지시가 한국어로 말한 줄과 어색한 영어를 실수로 남기게 하고, 원어민 지시가 자연스러운 영어를 짧게 알려 주고 다시 말해 보게 하며, 바라는 점 처음 값에 같은 바람이 들어 있다",
+      "status": "done",
+      "issue": 401,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    {
       "id": "rel-plan",
       "phase": "P9",
       "kind": "check",
@@ -2777,7 +2805,8 @@
       "kind": "fix",
       "title": "대화 탭 오류 안내가 뜨면 화면 읽기가 바로 읽게 한다",
       "dependsOn": [
-        "rel-qa"
+        "rel-qa",
+        "talk-correction"
       ],
       "owns": [
         "ui/feature-talk/"
@@ -2796,7 +2825,8 @@
       "kind": "fix",
       "title": "글씨 200% 에서 내 정보 줄이 한 단어씩 끊기지 않게 한다",
       "dependsOn": [
-        "qa-talk-notice-announce"
+        "qa-talk-notice-announce",
+        "talk-correction"
       ],
       "owns": [
         "ui/feature-talk/"
