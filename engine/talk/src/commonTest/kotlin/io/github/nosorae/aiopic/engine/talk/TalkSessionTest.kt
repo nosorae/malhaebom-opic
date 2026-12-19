@@ -97,6 +97,30 @@ class TalkSessionTest {
     }
 
     @Test
+    fun `F21_7 무음 조각은 재생만 하고 듣는 중을 바꾸지 않는다`() = test { db ->
+        val session = started(db)
+
+        link.server(LiveEvent.AudioChunk(MODEL_SILENT_SECOND))
+        runCurrent()
+
+        assertEquals(TalkPhase.Listening, session.state.value?.phase)
+        assertContentEquals(MODEL_SILENT_SECOND, audio.queued.single())
+    }
+
+    @Test
+    fun `F21_7 내 말이 끝난 뒤 무음 조각이 와도 생각 중이 이어진다`() = test { db ->
+        val session = started(db)
+        link.server(LiveEvent.InputTranscript("I went to Busan"), LiveEvent.TranscriptDone(fromUser = true))
+        runCurrent()
+        assertEquals(TalkPhase.Thinking, session.state.value?.phase)
+
+        link.server(LiveEvent.AudioChunk(MODEL_SILENT_SECOND))
+        runCurrent()
+
+        assertEquals(TalkPhase.Thinking, session.state.value?.phase)
+    }
+
+    @Test
     fun `F21_9 말 한 줄이 끝날 때마다 저장하고 내 말이 끝나면 생각 중이다`() = test { db ->
         val session = started(db)
 
