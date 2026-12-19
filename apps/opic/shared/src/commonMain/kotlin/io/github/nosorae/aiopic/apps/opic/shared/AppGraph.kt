@@ -58,6 +58,7 @@ import io.github.nosorae.aiopic.ui.featuretalk.MistakesViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.PartnerViewModel
 import io.github.nosorae.aiopic.ui.featuretalk.TalkCommand
 import io.github.nosorae.aiopic.ui.featuretalk.TalkControl
+import io.github.nosorae.aiopic.ui.featuretalk.TalkGuideStore
 import io.github.nosorae.aiopic.ui.featuretalk.TalkStartInfo
 import io.github.nosorae.aiopic.ui.featuretalk.TalkViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -155,6 +156,8 @@ interface AppGraph {
     }
 
     @Provides fun wishesStore(settings: AppSettings): WishesStore = settings
+
+    @Provides fun talkGuideStore(settings: AppSettings): TalkGuideStore = settings
 
     /** 분석 작업 표와 앱 밖 진행 알림이 같은 시계로 시각을 잰다(#229). */
     val clock: Clock

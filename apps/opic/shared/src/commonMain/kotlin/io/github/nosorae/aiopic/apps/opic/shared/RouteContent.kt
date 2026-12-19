@@ -45,6 +45,7 @@ internal fun RouteContent(
             viewModel = viewModel { graph.talkViewModel },
             avatar = { TalkCharacter(graph.runningTalk, it) },
             onOpenKeySettings = { onOpen(AppRoute.KeyEntry(KeyProvider.Gemini.id)) },
+            onOpenPartner = { onOpen(AppRoute.Partner) },
             modifier = modifier,
         )
 

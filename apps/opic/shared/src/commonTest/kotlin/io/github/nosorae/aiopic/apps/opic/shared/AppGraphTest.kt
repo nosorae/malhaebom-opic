@@ -38,9 +38,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** 기기 대신 메모리에 두는 플랫폼 인자로 그래프를 만든다. 앱 틀 테스트도 이것을 쓴다. */
-fun testAppGraph(settings: AppSettings = AppSettings.inMemory(), keyVault: KeyVault = FakeKeyVault(), gemini: GeminiClient = GeminiClient()): AppGraph = createAppGraph(
-    settings = settings,
+/**
+ * 기기 대신 메모리에 두는 플랫폼 인자로 그래프를 만든다. 앱 틀 테스트도 이것을 쓴다.
+ * 대화 탭 첫 안내는 기본으로 본 것으로 둔다. 안내 모양과 동작은 화면 모듈이 따로 보고, 앱 틀 테스트는 대화 탭을 그대로 본다.
+ */
+fun testAppGraph(settings: AppSettings = AppSettings.inMemory(), keyVault: KeyVault = FakeKeyVault(), gemini: GeminiClient = GeminiClient(), talkGuideSeen: Boolean = true): AppGraph = createAppGraph(
+    settings = settings.also { if (talkGuideSeen) it.talkGuideSeen = true },
     keyVault = keyVault,
     database = inMemoryDatabase(),
     workQueue = FakeWorkQueue(),

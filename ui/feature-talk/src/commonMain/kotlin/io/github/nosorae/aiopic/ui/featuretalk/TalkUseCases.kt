@@ -85,3 +85,15 @@ class EditFactUseCase(private val store: TalkStore) {
 class DeleteFactUseCase(private val store: TalkStore) {
     suspend operator fun invoke(id: Long) = store.deleteFact(id)
 }
+
+/** 대화 탭 첫 안내를 띄울지(#402). 다시 보지 않기로 닫은 적이 없으면 띄운다. */
+@Inject
+class ShouldShowTalkGuideUseCase(private val store: TalkGuideStore) {
+    suspend operator fun invoke(): Boolean = !store.guideSeen()
+}
+
+/** 다시 보지 않기를 고르고 첫 안내를 닫았다. 다음부터 띄우지 않는다(#402). */
+@Inject
+class HideTalkGuideUseCase(private val store: TalkGuideStore) {
+    suspend operator fun invoke() = store.setGuideSeen()
+}

@@ -31,7 +31,14 @@ data class TalkUiState(
     val failStatus: Int? = null,
     /** 비우기를 눌러 확인 대화상자를 띄운 상태. */
     val askClear: Boolean = false,
+    /** 대화 탭 첫 안내를 띄울 차례다(#402). 다른 대화상자가 떠 있으면 [showGuide] 가 미룬다. */
+    val guide: Boolean = false,
+    /** 첫 안내의 다시 보지 않기 체크. */
+    val guideNeverAgain: Boolean = false,
 ) {
+    /** 동의, 비우기 대화상자가 떠 있으면 그 위에 첫 안내를 겹치지 않는다. */
+    val showGuide: Boolean get() = guide && !askConsent && !askClear
+
     /** 채팅에 보이는 말. 끊겨 다시 붙기 전 말과 지금 대화의 말이다. */
     val lines: List<TalkLine> get() = earlier + talk?.lines.orEmpty()
 }
@@ -63,6 +70,12 @@ sealed interface TalkIntent {
     data object ClearConfirmed : TalkIntent
 
     data object ClearCanceled : TalkIntent
+
+    /** 첫 안내의 다시 보지 않기를 켜거나 끈다(#402). */
+    data object ToggleGuideNeverAgain : TalkIntent
+
+    /** 첫 안내를 닫는다. 다시 보지 않기가 켜져 있으면 남겨서 다음부터 띄우지 않는다(#402). */
+    data object CloseGuide : TalkIntent
 }
 
 @Inject
@@ -72,6 +85,8 @@ class TalkViewModel(
     private val startTalkUseCase: StartTalkUseCase,
     private val controlTalkUseCase: ControlTalkUseCase,
     private val giveTalkConsentUseCase: GiveTalkConsentUseCase,
+    private val shouldShowTalkGuideUseCase: ShouldShowTalkGuideUseCase,
+    private val hideTalkGuideUseCase: HideTalkGuideUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TalkUiState())
 
@@ -81,6 +96,11 @@ class TalkViewModel(
 
     init {
         reload()
+        // 안 보기로 닫지 않았으면 이 화면을 새로 열 때마다(앱을 새로 켤 때) 띄운다. 탭을 오가는 동안은 같은 화면이라 한 번이다.
+        viewModelScope.launch {
+            val show = shouldShowTalkGuideUseCase()
+            _uiState.update { it.copy(guide = show) }
+        }
         viewModelScope.launch {
             observeTalkUseCase().collect { talk ->
                 val wasRunning = _uiState.value.talk != null
@@ -126,6 +146,13 @@ class TalkViewModel(
             TalkIntent.Clear -> _uiState.update { it.copy(askClear = true) }
 
             TalkIntent.ClearCanceled -> _uiState.update { it.copy(askClear = false) }
+
+            TalkIntent.ToggleGuideNeverAgain -> _uiState.update { it.copy(guideNeverAgain = !it.guideNeverAgain) }
+
+            TalkIntent.CloseGuide -> {
+                if (_uiState.value.guideNeverAgain) viewModelScope.launch { hideTalkGuideUseCase() }
+                _uiState.update { it.copy(guide = false) }
+            }
 
             TalkIntent.ClearConfirmed -> {
                 _uiState.update { it.copy(earlier = emptyList(), askClear = false) }

@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 class TalkLayoutTest {
     @get:Rule val rule = createComposeRule()
 
-    private fun show(state: TalkUiState) = rule.setContent { BomTheme { TalkScreen(state, {}, PlaceholderAvatar, {}, {}) } }
+    private fun show(state: TalkUiState) = rule.setContent { BomTheme { TalkScreen(state, {}, PlaceholderAvatar, {}, {}, {}) } }
 
     private fun bounds(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
@@ -68,7 +68,7 @@ class TalkLayoutTest {
     @Test
     fun `F21_8 말풍선이 있어도 캐릭터를 누르면 대화 누름이 간다`() {
         val got = mutableListOf<TalkIntent>()
-        rule.setContent { BomTheme { TalkScreen(TalkSamples.running, { got += it }, PlaceholderAvatar, {}, {}) } }
+        rule.setContent { BomTheme { TalkScreen(TalkSamples.running, { got += it }, PlaceholderAvatar, {}, {}, {}) } }
 
         rule.onNodeWithTag(TALK_CHARACTER_TAG, useUnmergedTree = true).performTouchInput { click(center.copy(y = height * 0.25f)) }
 
@@ -130,7 +130,7 @@ class TalkLayoutTest {
     fun `F21_8 글자 200 퍼센트 키 없음 안내도 캐릭터 영역 절반을 넘지 않는다`() {
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                BomTheme { TalkScreen(TalkSamples.noKey, {}, PlaceholderAvatar, {}, {}) }
+                BomTheme { TalkScreen(TalkSamples.noKey, {}, PlaceholderAvatar, {}, {}, {}) }
             }
         }
 
@@ -167,7 +167,7 @@ class TalkLayoutTest {
     @Test
     fun `F21_8 일시정지 덮개 위에서 캐릭터를 눌러도 대화 누름이 간다`() {
         val got = mutableListOf<TalkIntent>()
-        rule.setContent { BomTheme { TalkScreen(TalkSamples.paused, { got += it }, PlaceholderAvatar, {}, {}) } }
+        rule.setContent { BomTheme { TalkScreen(TalkSamples.paused, { got += it }, PlaceholderAvatar, {}, {}, {}) } }
 
         rule.onNodeWithTag(TALK_CHARACTER_TAG, useUnmergedTree = true).performTouchInput { click(center.copy(y = height * 0.25f)) }
 

@@ -109,4 +109,13 @@ class AppSettingsTest {
         assertFalse(reopen().hapticsOn())
         assertEquals(listOf(HapticEffect.Selection), played)
     }
+
+    @Test
+    fun `대화 탭 첫 안내는 처음에 보이고 다시 보지 않기로 닫으면 다시 켜도 남는다`() = runTest {
+        assertFalse(reopen().guideSeen())
+
+        reopen().setGuideSeen()
+
+        assertTrue(reopen().guideSeen())
+    }
 }

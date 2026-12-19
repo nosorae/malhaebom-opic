@@ -27,3 +27,10 @@ interface TalkStartInfo {
 
     suspend fun todayPatterns(): TodayPatterns
 }
+
+/** 대화 탭 첫 안내를 다시 보지 않기로 닫았는가(#402). 앱 층의 설정 저장소가 구현한다. */
+interface TalkGuideStore {
+    suspend fun guideSeen(): Boolean
+
+    suspend fun setGuideSeen()
+}

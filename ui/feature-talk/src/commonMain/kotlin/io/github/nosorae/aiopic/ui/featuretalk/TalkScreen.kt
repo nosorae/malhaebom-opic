@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -68,6 +69,7 @@ import io.github.nosorae.aiopic.engine.talk.TodayPatterns
 import io.github.nosorae.aiopic.ui.design.BomButton
 import io.github.nosorae.aiopic.ui.design.BomButtonType
 import io.github.nosorae.aiopic.ui.design.BomButtonVariant
+import io.github.nosorae.aiopic.ui.design.BomCheckbox
 import io.github.nosorae.aiopic.ui.design.BomDialog
 import io.github.nosorae.aiopic.ui.design.BomIconButton
 import io.github.nosorae.aiopic.ui.design.BomMotion
@@ -89,13 +91,13 @@ typealias TalkAvatar = @Composable (Modifier) -> Unit
  * 대화 탭의 바깥 겹. 시작할 때 마이크 권한을 먼저 받는다(F21.10). 탭을 옮겨도 대화는 계속된다(F21.5). 대화 끝과 정리 화면은 없다(ADR 0058).
  */
 @Composable
-fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, modifier: Modifier = Modifier) {
+fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, onOpenPartner: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val requestMic = rememberMicPermission()
     LaunchedEffect(state.needsMic) {
         if (state.needsMic) viewModel.onIntent(if (requestMic()) TalkIntent.MicGranted else TalkIntent.MicDenied)
     }
-    TalkScreen(state, viewModel::onIntent, avatar, onOpenKeySettings, rememberOpenAppSettings(), modifier)
+    TalkScreen(state, viewModel::onIntent, avatar, onOpenKeySettings, rememberOpenAppSettings(), onOpenPartner, modifier)
 }
 
 /**
@@ -106,7 +108,7 @@ fun TalkRoute(viewModel: TalkViewModel, avatar: TalkAvatar, onOpenKeySettings: (
  * 말풍선을 누르는 것은 캐릭터를 누른 것으로 치지 않는다. 채팅만 보기에서는 아래 안내 줄을 누른다.
  */
 @Composable
-fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkAvatar, onOpenKeySettings: () -> Unit, onOpenSettings: () -> Unit, onOpenPartner: () -> Unit, modifier: Modifier = Modifier) {
     val colors = BomTheme.colors
     val talk = state.talk
     val tap = { onIntent(TalkIntent.TapCharacter) }
@@ -168,6 +170,21 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
             negative = true,
         )
     }
+    if (state.showGuide) {
+        val close = { onIntent(TalkIntent.CloseGuide) }
+        BomDialog(
+            title = stringResource(Res.string.talk_guide_title),
+            message = stringResource(Res.string.talk_guide_message),
+            confirm = stringResource(Res.string.talk_guide_partner),
+            cancel = stringResource(Res.string.talk_guide_skip),
+            onConfirm = {
+                close()
+                onOpenPartner()
+            },
+            onCancel = close,
+            extra = { NeverAgain(state.guideNeverAgain) { onIntent(TalkIntent.ToggleGuideNeverAgain) } },
+        )
+    }
     if (state.askConsent) {
         BomDialog(
             title = stringResource(Res.string.talk_consent_title),
@@ -177,6 +194,18 @@ fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, avatar: TalkA
             onConfirm = { onIntent(TalkIntent.ConsentAccepted) },
             onCancel = { onIntent(TalkIntent.ConsentDeclined) },
         )
+    }
+}
+
+/** 첫 안내의 다시 보지 않기 줄. 줄 전체가 체크박스 하나라 화면 읽기가 "다시 보지 않기, 체크됨" 으로 한 번 읽는다. */
+@Composable
+private fun NeverAgain(checked: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BomCheckbox(checked = checked, onCheckedChange = { onToggle() }, modifier = Modifier.clearAndSetSemantics {})
+        Text(stringResource(Res.string.talk_guide_never_again), style = BomTheme.typography.t5.regular, color = BomTheme.colors.fgNeutral)
     }
 }
 
@@ -401,6 +430,7 @@ internal object TalkSamples {
     val paused = ready.copy(talk = talk.copy(paused = true))
     val chatOnly = running.copy(chatOnly = true)
     val askClear = running.copy(askClear = true)
+    val guide = ready.copy(guide = true)
 }
 
 /** 캐릭터 렌더러가 붙기 전에 앱이 넘기는 빈 자리. 미리보기와 스크린샷도 쓴다. */
@@ -409,5 +439,5 @@ val PlaceholderAvatar: TalkAvatar = { modifier -> Box(modifier.background(BomThe
 @Preview
 @Composable
 private fun TalkScreenPreview() {
-    BomTheme { TalkScreen(TalkSamples.running, {}, PlaceholderAvatar, {}, {}) }
+    BomTheme { TalkScreen(TalkSamples.running, {}, PlaceholderAvatar, {}, {}, {}) }
 }

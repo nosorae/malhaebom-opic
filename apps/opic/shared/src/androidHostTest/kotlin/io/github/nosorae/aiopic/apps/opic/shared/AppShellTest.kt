@@ -110,6 +110,17 @@ class AppShellTest {
     }
 
     @Test
+    fun `대화 탭 첫 안내의 내 원어민 설정하기를 누르면 내 원어민 화면이 열린다`() {
+        rule.setContent { AppShell(testAppGraph(settings, talkGuideSeen = false), startStack = listOf(AppRoute.TalkTab)) }
+
+        waitForText("내 원어민 설정하기")
+        rule.onNodeWithText("내 원어민 설정하기").performClick()
+
+        waitForText("원어민이 기억하는 내 정보")
+        rule.onNodeWithText("실수").assertDoesNotExist()
+    }
+
+    @Test
     fun `F24_2 설정에 말하기 연습 묶음과 복습 묶음이 없다`() {
         start(AppRoute.TalkTab, AppRoute.Settings)
 

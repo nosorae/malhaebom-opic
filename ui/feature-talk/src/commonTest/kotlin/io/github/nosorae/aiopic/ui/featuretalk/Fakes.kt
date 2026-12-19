@@ -36,3 +36,11 @@ class FakeConsent(var given: Boolean = true) : LiveConsent {
         given = true
     }
 }
+
+class FakeGuideStore(var seen: Boolean = false) : TalkGuideStore {
+    override suspend fun guideSeen() = seen
+
+    override suspend fun setGuideSeen() {
+        seen = true
+    }
+}
