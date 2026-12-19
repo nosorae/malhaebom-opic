@@ -2777,7 +2777,8 @@
       "kind": "fix",
       "title": "대화 탭 오류 안내가 뜨면 화면 읽기가 바로 읽게 한다",
       "dependsOn": [
-        "rel-qa"
+        "rel-qa",
+        "talk-first-guide"
       ],
       "owns": [
         "ui/feature-talk/"
@@ -2815,7 +2816,8 @@
       "kind": "fix",
       "title": "공용 부품이 제목, 선택, 오류 상태를 화면 읽기에 알린다",
       "dependsOn": [
-        "rel-qa"
+        "rel-qa",
+        "talk-first-guide"
       ],
       "owns": [
         "ui/design/"
@@ -2827,6 +2829,30 @@
       "done_desc": "BomTopBar 제목은 heading, BomListCell(selected) 은 선택됨, BomTextField(error) 는 오류 문구를 의미 정보로 내보낸다. 부품마다 단언 테스트로 본다. 반영되면 설정과 키 입력 화면의 selectedSemantics 호출은 지운다",
       "status": "todo",
       "issue": 395
+    },
+    {
+      "id": "talk-first-guide",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 탭에 처음 들어오면 내 원어민 설정을 권하는 안내를 띄우고 다시 보지 않기를 둔다",
+      "dependsOn": [
+        "talk-status",
+        "rel-unwire"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/",
+        "apps/opic/shared/"
+      ],
+      "reqs": [
+        "F22.1"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "대화 탭에 처음 들어오면 안내가 뜨고, 그냥 시작하기는 닫기만 하고, 내 원어민 설정하기는 내 원어민 화면을 연다. 다시 보지 않기를 고르고 닫으면 앱을 다시 켜도 뜨지 않는다. 동의, 비우기 대화상자가 떠 있으면 겹쳐 띄우지 않는다",
+      "status": "done",
+      "issue": 402,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
