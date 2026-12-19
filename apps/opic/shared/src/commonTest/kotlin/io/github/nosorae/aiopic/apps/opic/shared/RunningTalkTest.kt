@@ -1,5 +1,6 @@
 package io.github.nosorae.aiopic.apps.opic.shared
 
+import io.github.nosorae.aiopic.apps.opic.shared.LiveCommand
 import io.github.nosorae.aiopic.apps.opic.shared.data.inMemoryDatabase
 import io.github.nosorae.aiopic.engine.talk.TalkLink
 import io.github.nosorae.aiopic.engine.talk.TalkProfile
@@ -8,7 +9,6 @@ import io.github.nosorae.aiopic.engine.talk.TalkState
 import io.github.nosorae.aiopic.engine.talk.TalkStore
 import io.github.nosorae.aiopic.libs.duplexaudio.api.AudioInterruption
 import io.github.nosorae.aiopic.libs.livegemini.LiveEvent
-import io.github.nosorae.aiopic.ui.featurespeaking.PracticeCommand
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -46,9 +46,9 @@ class RunningTalkTest {
         val talk = talk()
         talk.start("t1")
 
-        talk.command(PracticeCommand.Toggle)
+        talk.command(LiveCommand.Toggle)
         val paused = talk.paused
-        talk.command(PracticeCommand.Toggle)
+        talk.command(LiveCommand.Toggle)
 
         assertEquals(true to false, paused to talk.paused)
     }
@@ -79,7 +79,7 @@ class RunningTalkTest {
         val talk = talk()
         talk.start("t1")
 
-        talk.command(PracticeCommand.Finish)
+        talk.command(LiveCommand.Finish)
 
         assertEquals(start, store.talk("t1")?.endedAt)
         assertEquals(false, talk.running)

@@ -46,8 +46,8 @@ v2 로 같은 입력을 다시 돌리니 IM2 대본은 5번 모두 IM2~IM3 이�
 
 ## 근거
 
-- [회차 등급 프롬프트](../../packs/opic-en/src/commonMain/composeResources/files/prompts/session-grade.md)
-- [품질 확인 보고서 v1](../../evals/reports/opic-en-session-grade-v1_opic-en-answer-v2_gemini-3.8-flash.md), [v2](../../evals/reports/opic-en-session-grade-v2_opic-en-answer-v2_gemini-3.8-flash.md)
+- 회차 등급 프롬프트
+- 품질 확인 보고서 v1, v2
 - [오류 분석](../error-analysis.md)
 - 등급 정의 출처. ACTFL Proficiency Guidelines 2024(Speaking), 12~13쪽 하위 등급 정의, 17~18쪽 Intermediate Mid, Intermediate High, 20쪽 Advanced Low: https://www.oregon.gov/ode/students-and-family/equity/EngLearners/Documents/ACTFL-Proficiency-Guidelines-2024.pdf
 - ACTFL OPIc Familiarization Guide 2024, 6~7쪽 평가 기준 표(Intermediate 는 Sentences, Advanced 는 Oral paragraphs)와 holistic 판정: https://www.languagetesting.com/pub/media/wysiwyg/PDF/ACTFL-OPIc-familiarization-guide.pdf

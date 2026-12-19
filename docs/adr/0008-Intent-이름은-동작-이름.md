@@ -26,4 +26,4 @@ Intent 는 동작 이름(`StartExam`, `ReplayQuestion`, `SubmitAnswer`)으로 �
 
 ## 근거
 
-- [ExamIntent](../../ui/feature-exam/src/commonMain/kotlin/io/github/nosorae/aiopic/ui/featureexam/ExamUiState.kt)
+- ExamIntent

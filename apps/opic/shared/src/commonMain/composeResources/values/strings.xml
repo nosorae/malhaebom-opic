@@ -1,34 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 앱 밖 분석 진행과 끝 알림(#229) -->
-    <string name="analysis_progress_title">답변을 분석하고 있어요</string>
-    <string name="analysis_progress_text">%1$d개 중 %2$d개 끝. 문법 교정과 한 단계 위 표현이 곧 나와요</string>
-    <string name="analysis_ready_title">리포트가 준비됐어요</string>
-    <string name="analysis_ready_text">문법 교정과 한 단계 위 표현을 볼 수 있어요</string>
-    <string name="analysis_failed_title">분석하지 못했어요</string>
-    <string name="analysis_failed_text">리포트에서 이유를 보고 다시 분석할 수 있어요</string>
-    <!-- 연습 정리 끝 알림(F17.5) -->
-    <string name="review_reminder_title">오늘 복습할 표현이 있어요</string>
-    <string name="review_reminder_text">%1$d장, 약 %2$d분</string>
-    <!-- 오늘 복습 위젯(F19.6) -->
-    <string name="review_widget_left">오늘 복습 %1$d장</string>
-    <string name="review_widget_done">오늘 복습 끝</string>
-    <string name="review_widget_week">이번 주 %1$d일 복습</string>
-    <string name="cards_ready_title">표현을 정리했어요</string>
-    <string name="cards_ready_text">새 표현 %1$d개가 복습에 들어갔어요</string>
-    <string name="cards_none_text">이번에는 고칠 표현이 없었어요</string>
-    <!-- 말하기 연습 진행 알림(F16.10) -->
-    <string name="practice_running_title">말하기 연습 중</string>
-    <string name="practice_running_text">화면을 꺼도 계속돼요</string>
+    <!-- 앱 밖 대화 정리 진행(#229, F25.1) -->
+    <string name="analysis_progress_title">대화를 정리하고 있어요</string>
+    <string name="analysis_progress_text">%1$d개 중 %2$d개 끝. 새 실수와 새로 안 사실이 곧 나와요</string>
+    <!-- 원어민 대화 진행 알림(F21.5) -->
     <string name="practice_paused_title">일시정지했어요</string>
-    <string name="practice_paused_text">"다시 시작" 이라고 말해도 돼요</string>
-    <string name="practice_dropped_title">연결이 끊겨 멈췄어요</string>
-    <string name="practice_dropped_text">대화와 저장한 표현은 남아 있어요</string>
     <string name="practice_pause">일시정지</string>
     <string name="practice_resume">다시 시작</string>
-    <string name="practice_reconnect">다시 연결</string>
     <string name="practice_finish">끝내기</string>
-    <!-- 원어민 대화 진행 알림(F21.5) -->
     <string name="talk_running_title">원어민과 대화 중</string>
     <string name="talk_running_text">화면을 꺼도 계속돼요</string>
     <string name="talk_paused_text">이어폰 버튼을 누르면 다시 시작해요</string>

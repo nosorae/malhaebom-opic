@@ -2,27 +2,14 @@ package io.github.nosorae.aiopic.apps.opic.shared
 
 import io.github.nosorae.aiopic.apps.opic.shared.data.FakeWorkQueue
 import io.github.nosorae.aiopic.apps.opic.shared.data.inMemoryDatabase
-import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisJobs
-import io.github.nosorae.aiopic.engine.answer.analysis.AnalysisRequest
-import io.github.nosorae.aiopic.engine.answer.analysis.GradeRequest
-import io.github.nosorae.aiopic.engine.answer.analysis.JobWork
+import io.github.nosorae.aiopic.engine.answer.model.AnalysisJob
 import io.github.nosorae.aiopic.engine.answer.model.JobKind
-import io.github.nosorae.aiopic.engine.answer.port.Prompt
-import io.github.nosorae.aiopic.engine.answer.port.Recording
-import io.github.nosorae.aiopic.engine.answer.store.OpicStore
+import io.github.nosorae.aiopic.engine.answer.model.JobState
 import io.github.nosorae.aiopic.libs.duplexaudio.api.DuplexAudio
 import io.github.nosorae.aiopic.libs.duplexaudio.api.MicChunk
 import io.github.nosorae.aiopic.libs.keyvault.api.KeyVault
 import io.github.nosorae.aiopic.libs.llmgemini.GeminiClient
 import io.github.nosorae.aiopic.libs.llmgemini.api.LlmResult
-import io.github.nosorae.aiopic.libs.recorder.api.Recorder
-import io.github.nosorae.aiopic.libs.recorder.api.RecordingFailure
-import io.github.nosorae.aiopic.libs.recorder.api.StoppedRecording
-import io.github.nosorae.aiopic.libs.tts.api.Tts
-import io.github.nosorae.aiopic.libs.workqueue.api.WorkQueue
-import io.github.nosorae.aiopic.packs.opicen.OpicEn
-import io.github.nosorae.aiopic.ui.featureexam.ExamIntent
-import io.github.nosorae.aiopic.ui.featureexam.ExamViewModel
 import io.github.nosorae.aiopic.ui.featureonboarding.DomainError
 import io.github.nosorae.aiopic.ui.featureonboarding.DomainResult
 import io.github.nosorae.aiopic.ui.featureonboarding.consent.ConsentIntent
@@ -39,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -48,57 +36,17 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
-import kotlin.time.Duration
-
-/** 서베이를 낼 수 있는 주제 12개. 묶음마다 최소(2, 1, 1, 1)를 넘게 앞에서부터 고른다. */
-val testSurveyTopics: List<String> = OpicEn.survey.groups.zip(listOf(5, 3, 3, 1)).flatMap { (group, count) -> group.topics.take(count).map { it.id } }
-
-/** Part 1~3 은 하위 질문이 가장 적은 길(일한 적 없음, 학생 아님, 수업 5년 넘음, 혼자)로 답하고 [topics] 를 고른 뒤 서베이를 낸다. */
-fun ExamViewModel.submitSurvey(topics: List<String> = testSurveyTopics) {
-    listOf("none", "no", "over-5-years", "alone").forEach { onIntent(ExamIntent.ChooseSurveyOption(it)) }
-    topics.filter { it !in uiState.value.survey?.topics.orEmpty() }.forEach { onIntent(ExamIntent.ToggleTopic(it)) }
-    onIntent(ExamIntent.SubmitSurvey)
-}
+import kotlin.time.Instant
 
 /** 기기 대신 메모리에 두는 플랫폼 인자로 그래프를 만든다. 앱 틀 테스트도 이것을 쓴다. */
-fun testAppGraph(settings: AppSettings = AppSettings.inMemory(), keyVault: KeyVault = FakeKeyVault()): AppGraph = createAppGraph(
+fun testAppGraph(settings: AppSettings = AppSettings.inMemory(), keyVault: KeyVault = FakeKeyVault(), gemini: GeminiClient = GeminiClient()): AppGraph = createAppGraph(
     settings = settings,
     keyVault = keyVault,
     database = inMemoryDatabase(),
-    recordingsRoot = "recordings",
-    recorder = FakeRecorder,
-    tts = FakeTts,
     workQueue = FakeWorkQueue(),
     duplexAudio = FakeDuplexAudio,
+    gemini = gemini,
 )
-
-/**
- * 그래프와 같은 조립 함수로 만든 분석 작업 표. 호스트 JVM 테스트는 시험 팩의 프롬프트 파일을 못 읽어서 요청만 바꿔 넣는다.
- * 기본 클라이언트는 늘 503 이라 실제로 보내는 테스트는 [client] 를 넣는다.
- */
-internal fun testAnalysisJobs(
-    store: OpicStore,
-    queue: WorkQueue,
-    settings: AppSettings,
-    client: GeminiClient = GeminiClient(HttpClient(mockEngine { respond("{}", HttpStatusCode.ServiceUnavailable) })),
-    keyVault: KeyVault = FakeKeyVault(),
-    clock: Clock = Clock.System,
-    works: Map<JobKind, JobWork> = emptyMap(),
-): AnalysisJobs {
-    val silence = Recording(ByteArray(0), "audio/mp4", emptyList())
-    return analysisJobs(
-        store = store,
-        queue = queue,
-        client = client,
-        keyVault = keyVault,
-        settings = settings,
-        answerRequest = { _, model -> AnalysisRequest(model, Prompt("answer-v1", "answer", "{\"transcript\":{}}"), silence) },
-        gradeRequest = { answers, model -> GradeRequest(model, Prompt("grade-v1", "grade", "{\"brokeAt\":{}}"), OpicEn.gradeScale, answers.map { silence }) },
-        clock = clock,
-        works = works,
-    )
-}
 
 /**
  * 부른 스레드에서 바로 답하는 가짜 Gemini. 다른 스레드에서 답하면 그동안 테스트 시계가 넘어가 분석 작업의 시간 제한(2분)에 걸린다.
@@ -124,17 +72,7 @@ class FakeKeyVault : KeyVault {
     }
 }
 
-object FakeRecorder : Recorder {
-    override suspend fun start(directory: String): RecordingFailure? = null
-
-    override suspend fun stop() = StoppedRecording(emptyList())
-
-    override suspend fun chunks(directory: String) = emptyList<String>()
-
-    override suspend fun merge(chunks: List<String>, output: String) = emptyList<Duration>()
-}
-
-/** 코치 오디오. 마이크는 아무것도 내지 않고 재생은 버린다. */
+/** 대화 오디오. 마이크는 아무것도 내지 않고 재생은 버린다. */
 object FakeDuplexAudio : DuplexAudio {
     override val mic: Flow<MicChunk> = emptyFlow()
     override val micLevel: StateFlow<Float> = MutableStateFlow(0f)
@@ -143,14 +81,6 @@ object FakeDuplexAudio : DuplexAudio {
     override fun play(pcm: ByteArray) = Unit
 
     override fun flush() = Unit
-}
-
-object FakeTts : Tts {
-    override suspend fun speak(text: String, audio: ByteArray?) = true
-
-    override fun hasHighQualityVoice() = true
-
-    override fun stop() = Unit
 }
 
 class AppGraphTest {
@@ -164,23 +94,38 @@ class AppGraphTest {
     fun `그래프 하나로 모든 화면의 ViewModel 과 분석 처리기를 만든다`() {
         val graph = testAppGraph()
 
-        graph.homeViewModel
-        graph.settingsViewModel
-        graph.consentViewModel
         graph.startViewModel
-        graph.historyViewModel
-        graph.flagExportViewModel
+        graph.consentViewModel
         graph.keyEntryViewModelFactory.create(KeyProvider.Gemini)
-        graph.examViewModelFactory.create("session")
-        graph.practiceViewModelFactory.create("answer", null, null)
-        graph.coachScriptViewModelFactory.create("coach", "Tell me about a trip.")
-        graph.sessionReportViewModelFactory.create("session")
-        graph.answerReportViewModelFactory.create("answer")
-        graph.speakingCardsViewModel
-        graph.speakingStartViewModelFactory.create(earphones = true)
-        graph.speakingViewModel
-        graph.speakingSummaryViewModelFactory.create("practice")
+        graph.settingsViewModel
+        graph.talkViewModel
+        graph.mistakesViewModel
+        graph.partnerViewModel
         graph.analysisJobs
+    }
+
+    @Test
+    fun `F27_5 이전 버전이 남긴 녹음 분석 작업은 보내지 않고 바로 실패로 끝난다`() = runTest(dispatcher) {
+        var requests = 0
+        val graph = testAppGraph(
+            keyVault = FakeKeyVault().apply { put(KeyProvider.Gemini.id, "test-key") },
+            gemini = GeminiClient(
+                HttpClient(
+                    mockEngine {
+                        requests++
+                        respond("{}", HttpStatusCode.ServiceUnavailable)
+                    },
+                ),
+            ),
+        )
+        graph.settings.give()
+        graph.opicStore.save(AnalysisJob(JobKind.Answer, "a1", JobState.Queued, updatedAt = Instant.fromEpochSeconds(0)))
+        graph.opicStore.save(AnalysisJob(JobKind.Grade, "s1", JobState.Queued, updatedAt = Instant.fromEpochSeconds(0)))
+
+        graph.analysisJobs.drain()
+
+        assertEquals(0, requests)
+        assertEquals(listOf(JobState.Failed, JobState.Failed), graph.opicStore.jobs().first().map { it.state })
     }
 
     @Test

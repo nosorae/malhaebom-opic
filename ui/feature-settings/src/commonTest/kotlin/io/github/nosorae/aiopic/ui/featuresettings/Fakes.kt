@@ -4,9 +4,6 @@ import io.github.nosorae.aiopic.engine.answer.model.ModelInfo
 import io.github.nosorae.aiopic.engine.answer.model.Stability
 import io.github.nosorae.aiopic.engine.answer.port.ModelCatalog
 import io.github.nosorae.aiopic.libs.keyvault.api.KeyVault
-import io.github.nosorae.aiopic.ui.featurelive.ObserveTargetGradeUseCase
-import io.github.nosorae.aiopic.ui.featurelive.SetTargetGradeUseCase
-import io.github.nosorae.aiopic.ui.featurelive.TargetGradeStore
 import io.github.nosorae.aiopic.ui.featureonboarding.consent.VoiceConsent
 import io.github.nosorae.aiopic.ui.featuresettings.consent.PendingAnalysis
 import io.github.nosorae.aiopic.ui.featuresettings.consent.RevokeVoiceConsentUseCase
@@ -15,18 +12,9 @@ import io.github.nosorae.aiopic.ui.featuresettings.haptics.SetHapticsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.key.DeleteKeyUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.model.ModelSelectionStore
 import io.github.nosorae.aiopic.ui.featuresettings.model.SelectModelUseCase
-import io.github.nosorae.aiopic.ui.featuresettings.practice.AnswerTimerStore
-import io.github.nosorae.aiopic.ui.featuresettings.practice.ImportQuestionsUseCase
-import io.github.nosorae.aiopic.ui.featuresettings.practice.QuestionFileStore
-import io.github.nosorae.aiopic.ui.featuresettings.practice.SetAnswerTimerUseCase
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefs
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.SpeakingPrefsStore
-import io.github.nosorae.aiopic.ui.featuresettings.speaking.UpdateSpeakingPrefsUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.theme.SetThemeModeUseCase
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
-import io.github.nosorae.aiopic.ui.featuresettings.voice.QuestionVoiceStore
-import io.github.nosorae.aiopic.ui.featuresettings.voice.SetQuestionVoiceUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** 안정 모델 둘과 미리보기 모델 하나. 실제 Gemini 목록에는 아직 미리보기 모델이 없어 안내를 확인하려고 만든다. */
@@ -43,28 +31,11 @@ class FakeSettingsStore(var modelId: String? = null) :
     ModelSelectionStore,
     ThemeModeStore,
     VoiceConsent,
-    AnswerTimerStore,
-    QuestionFileStore,
-    HapticsStore,
-    QuestionVoiceStore,
-    TargetGradeStore,
-    SpeakingPrefsStore {
+    HapticsStore {
     var consentGiven = true
-    var speaking = SpeakingPrefs()
-    var answerTimerOn = false
-    var questionFile: String? = null
     var hapticsOn = true
-    var naturalVoiceOn = true
-    var highQualityDeviceVoice = true
 
     override val themeMode = MutableStateFlow(ThemeMode.System)
-
-    override val targetGrades = listOf("IM1", "IM2", "IM3", "IH", "AL")
-    override val targetGrade = MutableStateFlow("IH")
-
-    override suspend fun setTargetGrade(grade: String) {
-        targetGrade.value = grade
-    }
 
     override suspend fun selectedModelId(): String? = modelId
 
@@ -86,36 +57,10 @@ class FakeSettingsStore(var modelId: String? = null) :
         consentGiven = false
     }
 
-    override suspend fun answerTimerOn(): Boolean = answerTimerOn
-
-    override suspend fun setAnswerTimerOn(on: Boolean) {
-        answerTimerOn = on
-    }
-
     override suspend fun hapticsOn(): Boolean = hapticsOn
 
     override suspend fun setHapticsOn(on: Boolean) {
         hapticsOn = on
-    }
-
-    override suspend fun naturalVoiceOn(): Boolean = naturalVoiceOn
-
-    override suspend fun setNaturalVoiceOn(on: Boolean) {
-        naturalVoiceOn = on
-    }
-
-    override fun hasHighQualityDeviceVoice(): Boolean = highQualityDeviceVoice
-
-    override suspend fun questionFile(): String? = questionFile
-
-    override suspend fun speakingPrefs(): SpeakingPrefs = speaking
-
-    override suspend fun saveSpeakingPrefs(prefs: SpeakingPrefs) {
-        speaking = prefs
-    }
-
-    override suspend fun saveQuestionFile(json: String) {
-        questionFile = json
     }
 }
 
@@ -128,18 +73,12 @@ class FakePendingAnalysis(vararg pending: String) : PendingAnalysis {
 
 /** 설정 화면 테스트마다 같은 가짜로 ViewModel 을 만든다. */
 fun settingsViewModel(store: FakeSettingsStore, vault: FakeKeyVault, queue: FakePendingAnalysis = FakePendingAnalysis()) = SettingsViewModel(
-    loadSettingsUseCase = LoadSettingsUseCase(FakeCatalog, store, store, vault, store, store, store, store, store, store),
+    loadSettingsUseCase = LoadSettingsUseCase(FakeCatalog, store, store, vault, store, store),
     selectModelUseCase = SelectModelUseCase(store),
     deleteKeyUseCase = DeleteKeyUseCase(vault),
     setThemeModeUseCase = SetThemeModeUseCase(store),
     revokeVoiceConsentUseCase = RevokeVoiceConsentUseCase(store, queue),
-    setAnswerTimerUseCase = SetAnswerTimerUseCase(store),
-    importQuestionsUseCase = ImportQuestionsUseCase(store),
     setHapticsUseCase = SetHapticsUseCase(store),
-    setQuestionVoiceUseCase = SetQuestionVoiceUseCase(store),
-    observeTargetGradeUseCase = ObserveTargetGradeUseCase(store),
-    setTargetGradeUseCase = SetTargetGradeUseCase(store),
-    updateSpeakingPrefsUseCase = UpdateSpeakingPrefsUseCase(store),
 )
 
 class FakeKeyVault(vararg saved: Pair<String, String>) : KeyVault {

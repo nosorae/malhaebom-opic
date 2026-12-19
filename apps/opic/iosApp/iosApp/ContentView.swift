@@ -5,13 +5,12 @@ struct RouteView: UIViewControllerRepresentable {
     let shell: IosShell
     let route: AppRoute
     let onOpen: (AppRoute) -> Void
-    let onExit: () -> Void
     let onBack: () -> Void
     let onRestart: (AppRoute) -> Void
     let onBlockBack: (Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        shell.controller(route: route, onOpen: onOpen, onExit: onExit, onBack: onBack, onRestart: onRestart, onBlockBack: { onBlockBack($0.boolValue) })
+        shell.controller(route: route, onOpen: onOpen, onBack: onBack, onRestart: onRestart, onBlockBack: { onBlockBack($0.boolValue) })
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -40,21 +39,21 @@ struct TabRoot: View {
     private func destination(_ route: AppRoute) -> some View {
         RouteView(shell: shell, route: route, onOpen: { next in
             if AppRoute.companion.tabs.contains(next) { onSelectTab(next) } else { path.append(next) }
-        }, onExit: { path.removeAll() }, onBack: { path.removeLast() }, onRestart: onRestart, onBlockBack: { blocked in
+        }, onBack: { path.removeLast() }, onRestart: onRestart, onBlockBack: { blocked in
             if blocked { backBlocked.insert(route) } else { backBlocked.remove(route) }
             onBusy(blocked)
         })
-            // 한 번에 빼고 쌓으면(연습의 Next, 시험 끝) SwiftUI 가 같은 칸의 RouteView 를 다시 쓴다. Compose 화면은 만들 때 한 번만 정하므로
+            // 한 번에 빼고 쌓으면 SwiftUI 가 같은 칸의 RouteView 를 다시 쓴다. Compose 화면은 만들 때 한 번만 정하므로
             // 경로를 identity 로 줘서 경로가 바뀌면 화면을 새로 만든다. 없으면 탭만 바뀌고 앞 화면이 남는다(#134).
             .id(route)
             // 배경은 안전 영역 밖까지 그리고, 내용은 Compose 화면이 safeDrawing 인셋으로 안쪽에 둔다.
             .ignoresSafeArea()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            // 뒤로 버튼을 숨기면 가장자리 스와이프도 꺼진다. 시험, 연습, 설정의 서베이는 화면 안 X 로만 나가고, 키 확인 중에는 끝날 때까지 못 나간다.
+            // 뒤로 버튼을 숨기면 가장자리 스와이프도 꺼진다. 첫 실행 화면에는 뒤로 버튼이 없고, 키 확인 중에는 끝날 때까지 못 나간다.
             .navigationBarBackButtonHidden(!route.showsBackButtonOnIos || backBlocked.contains(route))
             .toolbar(route.showsBackButtonOnIos ? .visible : .hidden, for: .navigationBar)
-            // 보일 때 .visible 을 주면 첫 화면 설정이 이겨 시험 화면에도 탭이 남는다. .automatic 이어야 숨는다.
+            // 보일 때 .visible 을 주면 첫 화면 설정이 이겨 숨길 화면에도 탭이 남는다. .automatic 이어야 숨는다.
             .toolbar(shell.showsTabBar(route: route) ? .automatic : .hidden, for: .tabBar)
     }
 }
@@ -98,7 +97,7 @@ struct Tabs: View {
                         get: { paths[root] ?? [] },
                         set: { paths[root] = $0 }
                     ), onBusy: { busy = $0 }, onSelectTab: { next in
-                        // 연습을 닫거나 정리를 다 보면 연습 탭으로 간다(F16.4, F17.7). 떠난 탭과 간 탭 모두 맨 앞 화면으로 둔다.
+                        // 화면이 다른 탭을 열면 그 탭으로 간다. 떠난 탭과 간 탭 모두 맨 앞 화면으로 둔다.
                         paths[root] = []
                         paths[next] = []
                         tab = next
@@ -107,14 +106,6 @@ struct Tabs: View {
             }
         }
         .onChange(of: busy) { _, busy in setTabBarEnabled(!busy) }
-        // 분석 끝 알림이나 오늘 복습 위젯이 연 화면은 첫 탭 위에 연다(#229, F19.5, F24.2). 그 화면이 있던 탭은 탭 바에서 빠졌다(ADR 0052).
-        .onChange(of: RouteOpener.shared.pending, initial: true) { _, route in
-            guard let route else { return }
-            let home = AppRoute.companion.home
-            tab = home
-            paths[home] = [route]
-            RouteOpener.shared.pending = nil
-        }
     }
 
     /**
@@ -135,9 +126,6 @@ struct Tabs: View {
         switch tab {
         case AppRoute.TalkTab.shared: "bubble.left.and.bubble.right"
         case AppRoute.MistakesTab.shared: "checkmark.bubble"
-        case AppRoute.PracticeTab.shared: "mic"
-        case AppRoute.ExpressionsTab.shared: "text.bubble"
-        case AppRoute.History.shared: "calendar"
         case AppRoute.Settings.shared: "gearshape"
         default: "doc.text"
         }
