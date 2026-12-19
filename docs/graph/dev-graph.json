@@ -2484,9 +2484,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests",
       "done_desc": "상태 글이 위 줄 가운데에 굵게 있고, 진행 중에는 점, 일시정지에는 일시정지 표시와 흐린 덮개가 보인다",
-      "status": "doing",
+      "status": "done",
       "issue": 361,
-      "start": "2026-12-19"
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
