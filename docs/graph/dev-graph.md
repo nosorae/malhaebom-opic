@@ -2,7 +2,7 @@
 
 `scripts/graph/render.py` 가 `dev-graph.json` 에서 만든다. 손으로 고치지 않는다.
 
-노드 107개: todo 5, doing 9, done 93, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
+노드 110개: todo 8, doing 9, done 93, blocked 0. 색은 회색 todo, 노랑 doing, 초록 done, 빨강 blocked 이다.
 
 ```mermaid
 flowchart TD
@@ -132,6 +132,9 @@ flowchart TD
     rel_screens["rel-screens #373<br/>스토어 스크린샷을 새 앱 실제 화면으로 바꾼다"]
     rel_qa["rel-qa #374<br/>출시 전 전 화면 점검(빈 상태, 오류 안내, 접근성)"]
     rel_talk_phase["rel-talk-phase #380<br/>무음 음성 조각은 말하는 중으로 치지 않는다"]
+    qa_talk_notice_announce["qa-talk-notice-announce<br/>대화 탭 오류 안내가 뜨면 화면 읽기가 바로 읽게 한다"]
+    qa_partner_fact_large_font["qa-partner-fact-large-font<br/>글씨 200% 에서 내 정보 줄이 한 단어씩 끊기지 않게 한다"]
+    qa_design_semantics["qa-design-semantics<br/>공용 부품이 제목, 선택, 오류 상태를 화면 읽기에 알린다"]
   end
   h0 --> h1
   h1 --> h2
@@ -325,8 +328,11 @@ flowchart TD
   rel_identity --> rel_screens
   rel_modules --> rel_qa
   rel_plan --> rel_talk_phase
+  rel_qa --> qa_talk_notice_announce
+  qa_talk_notice_announce --> qa_partner_fact_large_font
+  rel_qa --> qa_design_semantics
   classDef todo fill:#eeeeee,stroke:#999999,color:#000
-  class g4,live_activity,duplex_trial,rel_screens,rel_qa todo
+  class g4,live_activity,duplex_trial,rel_screens,rel_qa,qa_talk_notice_announce,qa_partner_fact_large_font,qa_design_semantics todo
   classDef doing fill:#fff3b0,stroke:#d4a017,color:#000
   class speaking_service,review_notify,review_widget,speaker_mode,avatar_android_spike,avatar_android,avatar_ios,avatar_android_mtoon,avatar_character_6 doing
   classDef done fill:#c8f7c5,stroke:#2e7d32,color:#000
