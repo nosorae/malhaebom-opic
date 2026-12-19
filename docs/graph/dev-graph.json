@@ -2634,8 +2634,10 @@
       ],
       "done": "./gradlew check",
       "done_desc": "앱이 쓰지 않는 화면 모듈과 엔진, 문항과 질문 음성 파일이 없고, 지운 까닭과 남긴 것을 ADR 로 적는다",
-      "status": "todo",
-      "issue": 369
+      "status": "done",
+      "issue": 369,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-policy",
