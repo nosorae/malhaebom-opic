@@ -62,13 +62,17 @@ class GeminiTalkWriter(
         /** [SavedResponses] 의 단계 이름. */
         const val STAGE = "talk"
 
-        /** 정리 지시. 사실은 사용자 자신에 대한 것만, 실수는 틀린 곳만 최소로 고치게 한다(F22.2, F23.1). */
+        /** 정리 지시. 사실은 사용자 자신에 대한 것만, 실수는 틀린 곳만 최소로 고치게 한다(F22.2, F23.1). 한국어로 말한 줄과 어색한 영어도 실수로 남긴다(#401). */
         val INSTRUCTION = """
             You review one English voice conversation between a Korean learner ("user:") and a native English-speaking friend ("partner:").
 
             Return:
             - newFacts: short English facts about the user that the partner should remember next time, such as their job, family, hobbies or plans. One fact per item, at most 12 words. Only facts the user said about themselves. Skip facts already in Known facts.
-            - newMistakes: errors in user lines. said is copied character for character from one user line. better fixes only the wrong part and keeps every other word. note is one short Korean sentence explaining the fix. Mixing in Korean is not an error. Skip sentences that are already correct and mistakes already in Known mistakes.
+            - newMistakes: things the user should learn to say in English. said is always copied character for character from one user line, Korean included.
+              - English lines with an error or an awkward or unnatural expression: better fixes only that part and keeps every other word.
+              - Lines spoken fully or partly in Korean: said is the line or its Korean part, and better is natural spoken English for what the user meant. For example said "음, 면접 준비했어." gives better "I prepared for an interview."
+              - note is one short Korean sentence explaining the fix.
+              - Skip filler-only lines such as "음" or "Oh,", sentences that are already natural, and mistakes already in Known mistakes.
             - correctIds: ids of Known mistakes the user said correctly in this conversation.
             - wrongIds: ids of Known mistakes the user got wrong again in this conversation.
 

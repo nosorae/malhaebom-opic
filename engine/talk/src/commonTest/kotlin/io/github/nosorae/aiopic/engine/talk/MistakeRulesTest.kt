@@ -67,4 +67,12 @@ class MistakeRulesTest {
         assertEquals(reported, reported.afterTalk("t2", targeted = true, correct = true, wrong = false))
         assertEquals(reported, reported.afterTalk("t3", targeted = true, correct = false, wrong = true))
     }
+
+    @Test
+    fun `F25_2 한국어로 말한 줄을 그대로 옮긴 틀린 문장은 저장한다`() {
+        val lines = listOf(TalkLine(false, "What did you do today?", 1), TalkLine(true, "음,  면접 준비했어.", 2))
+        val draft = MistakeDraft("음, 면접 준비했어.", "I prepared for an interview.", "한국어로 말했다")
+
+        assertEquals(listOf(draft), checkMistakes(listOf(draft), lines, emptyList()))
+    }
 }

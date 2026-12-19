@@ -76,6 +76,17 @@ class GeminiTalkWriterTest {
     }
 
     @Test
+    fun `F23_1 정리 지시는 한국어로 말한 줄과 어색한 영어도 실수로 남기게 한다`() = runTest {
+        bodies += envelope(raw)
+
+        writer.write(lines, emptyList(), known)
+
+        val body = prompts.single()
+        assertTrue("Mixing in Korean is not an error" !in body)
+        assertTrue("fully or partly in Korean" in body && "awkward or unnatural" in body)
+    }
+
+    @Test
     fun `F25_1 읽을 수 없는 응답은 한 번 다시 요청하고 또 못 읽으면 거절한다`() = runTest {
         bodies += envelope("not json")
         bodies += envelope("{\"newFacts\": [")
