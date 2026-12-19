@@ -333,6 +333,9 @@ flowchart TD
   qa_talk_notice_announce --> qa_partner_fact_large_font
   rel_qa --> qa_design_semantics
   talk_status --> talk_uiux
+  qa_talk_notice_announce --> talk_uiux
+  qa_partner_fact_large_font --> talk_uiux
+  qa_design_semantics --> talk_uiux
   classDef todo fill:#eeeeee,stroke:#999999,color:#000
   class g4,live_activity,duplex_trial,rel_screens,qa_talk_notice_announce,qa_partner_fact_large_font,qa_design_semantics todo
   classDef doing fill:#fff3b0,stroke:#d4a017,color:#000
