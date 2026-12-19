@@ -201,6 +201,30 @@ class TalkSessionTest {
     }
 
     @Test
+    fun `F21_12 키가 거부되면 키 거부로 끝내고 상태 코드를 남긴다`() = test { db ->
+        val session = started(db)
+
+        link.server(LiveEvent.Failed(403, "permission denied"))
+        link.close()
+        runCurrent()
+
+        assertEquals(TalkEnd.KeyRejected, session.state.value?.end)
+        assertEquals(403, session.state.value?.failStatus)
+    }
+
+    @Test
+    fun `F21_12 그 밖의 오류로 실패하면 실패로 끝내고 상태 코드를 남긴다`() = test { db ->
+        val session = started(db)
+
+        link.server(LiveEvent.Failed(500, "internal"))
+        link.close()
+        runCurrent()
+
+        assertEquals(TalkEnd.Failed, session.state.value?.end)
+        assertEquals(500, session.state.value?.failStatus)
+    }
+
+    @Test
     fun `F21_6 다시 붙어도 안 돼 연결이 끊기면 그때까지의 전문을 저장하고 끝낸다`() = test { db ->
         val session = started(db)
         link.server(LiveEvent.OutputTranscript("Hi there"), LiveEvent.TranscriptDone(fromUser = false))

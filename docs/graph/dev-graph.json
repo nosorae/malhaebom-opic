@@ -2443,6 +2443,29 @@
       "issue": 356,
       "start": "2026-12-18",
       "end": "2026-12-18"
+    },
+    {
+      "id": "talk-fail-reason",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 연결 실패를 한도, 키 거부, 망 문제, 그 밖으로 나눠 알린다",
+      "dependsOn": [
+        "talk-layout"
+      ],
+      "owns": [
+        "engine/talk/",
+        "ui/feature-talk/",
+        "docs/specs/product.md"
+      ],
+      "reqs": [
+        "F21.12"
+      ],
+      "done": "./gradlew :engine:talk:allTests :ui:feature-talk:allTests",
+      "done_desc": "429 는 한도, 400/401/403 은 키 거부, 상태 없는 끊김은 망 문제, 그 밖은 상태 코드와 함께 알린다",
+      "status": "done",
+      "issue": 360,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }

@@ -124,10 +124,10 @@ class TalkSession(
         end(TalkEnd.Finished)
     }
 
-    private suspend fun end(end: TalkEnd) {
+    private suspend fun end(end: TalkEnd, failStatus: Int? = null) {
         lock.withLock {
             val talk = _state.value?.takeIf { !it.finished } ?: return
-            val done = talk.copy(phase = TalkPhase.Idle, userTalk = userTalk, endedAt = clock.now(), end = end)
+            val done = talk.copy(phase = TalkPhase.Idle, userTalk = userTalk, endedAt = clock.now(), end = end, failStatus = failStatus)
             store.saveTalk(done)
             _state.value = done
         }
@@ -144,6 +144,7 @@ class TalkSession(
 
     private suspend fun connect(instruction: String) {
         var end = TalkEnd.Dropped
+        var failStatus: Int? = null
         try {
             link.connect(instruction).collect { event ->
                 val paused = _state.value?.paused != false
@@ -163,7 +164,14 @@ class TalkSession(
 
                     is LiveEvent.Disconnected -> if (event.code == NORMAL_CLOSE) end = TalkEnd.Finished
 
-                    is LiveEvent.Failed -> end = if (event.status == TOO_MANY_REQUESTS) TalkEnd.Quota else TalkEnd.Failed
+                    is LiveEvent.Failed -> {
+                        failStatus = event.status
+                        end = when (event.status) {
+                            TOO_MANY_REQUESTS -> TalkEnd.Quota
+                            400, 401, 403 -> TalkEnd.KeyRejected
+                            else -> TalkEnd.Failed
+                        }
+                    }
 
                     else -> Unit
                 }
@@ -172,7 +180,7 @@ class TalkSession(
             // 예외가 앱 범위까지 가면 앱이 꺼진다. 끊김으로 끝낸다.
             currentCoroutineContext().ensureActive()
         }
-        end(end)
+        end(end, failStatus)
     }
 
     /** 받은 소리를 재생하고 말하는 중으로 둔다. 받은 길이만큼 재생이 끝나면 듣는 중으로 돌린다. */

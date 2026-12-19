@@ -29,8 +29,8 @@ class TalkProfile(val base: String, val keepTalking: String, val patterns: List<
 /** 원어민 상태(F21.7). 캐릭터 렌더러가 받는다. */
 enum class TalkPhase { Idle, Listening, Thinking, Speaking }
 
-/** 대화가 끝난 까닭. [Quota] 는 무료 키 한도(F21.12)다. */
-enum class TalkEnd { Finished, Dropped, Quota, Failed }
+/** 대화가 끝난 까닭. [Quota] 는 무료 키 한도, [KeyRejected] 는 키가 거부된 것(400, 401, 403)이다(F21.12). */
+enum class TalkEnd { Finished, Dropped, Quota, KeyRejected, Failed }
 
 /** 대화 정리 상태(F25.3). 끝나지 않은 대화도 [Pending] 이다. */
 enum class WrapStatus { Pending, Running, Done, Failed }
@@ -53,6 +53,8 @@ data class TalkState(
     val userTalk: Duration = Duration.ZERO,
     val endedAt: Instant? = null,
     val end: TalkEnd? = null,
+    /** 연결을 못 해 끝났을 때 서버가 준 HTTP 상태. 화면에 함께 보인다(F21.12). */
+    val failStatus: Int? = null,
     val wrapStatus: WrapStatus = WrapStatus.Pending,
     val newMistakes: Int = 0,
     val newFacts: Int = 0,

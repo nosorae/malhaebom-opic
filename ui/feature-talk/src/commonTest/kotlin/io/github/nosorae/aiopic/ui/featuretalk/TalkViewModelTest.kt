@@ -264,7 +264,7 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `연결을 못 하고 끊겨 끝나면 연결 실패를 보이고 다시 붙지 않는다`() = runTest(dispatcher) {
+    fun `F21_12 연결을 못 하고 끊겨 끝나면 망 문제를 보이고 다시 붙지 않는다`() = runTest(dispatcher) {
         control.state.value = running.copy(lines = emptyList())
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -272,8 +272,34 @@ class TalkViewModelTest {
         control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.Dropped)
         advanceUntilIdle()
 
-        assertEquals(TalkNotice.Failed, viewModel.uiState.value.notice)
+        assertEquals(TalkNotice.Network, viewModel.uiState.value.notice)
         assertTrue(control.started.isEmpty())
+    }
+
+    @Test
+    fun `F21_12 키가 거부되면 키 거부를 보인다`() = runTest(dispatcher) {
+        control.state.value = running.copy(lines = emptyList())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.KeyRejected, failStatus = 403)
+        advanceUntilIdle()
+
+        assertEquals(TalkNotice.KeyRejected, viewModel.uiState.value.notice)
+        assertTrue(control.started.isEmpty())
+    }
+
+    @Test
+    fun `F21_12 그 밖의 오류면 실패와 상태 코드를 보인다`() = runTest(dispatcher) {
+        control.state.value = running.copy(lines = emptyList())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        control.state.value = running.copy(lines = emptyList(), endedAt = running.startedAt, end = TalkEnd.Failed, failStatus = 500)
+        advanceUntilIdle()
+
+        assertEquals(TalkNotice.Failed, viewModel.uiState.value.notice)
+        assertEquals(500, viewModel.uiState.value.failStatus)
     }
 
     @Test
