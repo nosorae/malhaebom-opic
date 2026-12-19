@@ -2750,9 +2750,10 @@
       ],
       "done": "./gradlew :engine:talk:testAndroidHostTest",
       "done_desc": "무음 조각만 오면 듣는 중이나 생각 중이 이어지고, 들리는 조각이 오면 말하는 중이 된다",
-      "status": "doing",
+      "status": "done",
       "issue": 380,
-      "start": "2026-12-19"
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
