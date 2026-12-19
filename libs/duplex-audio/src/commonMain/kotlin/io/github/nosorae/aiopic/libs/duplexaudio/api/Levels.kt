@@ -4,7 +4,7 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.sqrt
 
-/** 이보다 작은 소리는 음량 0 으로 친다. 녹음 화면의 목소리 띠(libs/recorder)와 같은 값이라 두 띠가 같게 움직인다. */
+/** 이보다 작은 소리는 음량 0 으로 친다. */
 private const val FLOOR_DB = -50f
 
 /** 말소리로 치는 가장 작은 소리. 답변 무음 판정(F5.5, engine/answer 의 음량 0.2)과 같은 기준이다. */
