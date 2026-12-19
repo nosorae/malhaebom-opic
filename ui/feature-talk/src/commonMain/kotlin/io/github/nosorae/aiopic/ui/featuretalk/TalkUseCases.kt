@@ -66,8 +66,8 @@ class ObserveUnseenMistakesUseCase(private val store: TalkStore, private val see
 /** 실수 탭에 보인 실수를 본 것으로 남긴다(D11). */
 @Inject
 class MarkMistakesSeenUseCase(private val seen: MistakesSeenStore) {
-    suspend operator fun invoke(shown: List<Mistake>) {
-        shown.maxOfOrNull { it.id }?.let { seen.markMistakesSeen(it) }
+    suspend operator fun invoke(mistakes: List<Mistake>) {
+        mistakes.maxOfOrNull { it.id }?.let { seen.markMistakesSeen(it) }
     }
 }
 
