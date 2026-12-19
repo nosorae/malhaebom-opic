@@ -7,8 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -166,5 +170,26 @@ class KeyEntryScreenTest {
         rule.waitForIdle()
 
         assertEquals(listOf(HapticEffect.Error), played)
+    }
+
+    @Test
+    fun `묶음 이름과 안내 제목은 화면 읽기에서 제목으로 읽힌다`() {
+        show(KeyEntrySamples.ready)
+
+        listOf("왜 내 키가 필요한가요", "AI 제공사", "키 받는 순서").forEach { rule.onNodeWithText(it).performScrollTo().assert(isHeading()) }
+    }
+
+    @Test
+    fun `고른 제공사는 선택됨으로 읽힌다`() {
+        show(KeyEntrySamples.ready)
+
+        rule.onNode(hasText("Gemini")).performScrollTo().assertIsSelected()
+    }
+
+    @Test
+    fun `순서 번호와 설명은 한 번에 읽힌다`() {
+        show(KeyEntrySamples.ready)
+
+        rule.onNode(hasText("1") and hasText("만듭니다", substring = true)).performScrollTo().assertExists()
     }
 }
