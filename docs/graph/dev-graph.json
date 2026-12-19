@@ -2511,9 +2511,10 @@
       ],
       "done": "python3 scripts/graph/validate.py",
       "done_desc": "P9 노드와 F27 이 들어가고 그래프 검사가 통과한다",
-      "status": "doing",
+      "status": "done",
       "issue": 364,
-      "start": "2026-12-19"
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     },
     {
       "id": "rel-ci",
