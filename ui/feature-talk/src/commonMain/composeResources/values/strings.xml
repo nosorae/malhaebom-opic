@@ -12,6 +12,11 @@
     <string name="talk_start_action">대화 시작</string>
     <string name="talk_pause_action">잠깐 멈추기</string>
     <string name="talk_resume_action">다시 이어 가기</string>
+    <string name="talk_guide_title">원어민에게 바라는 점을 정하면 교정을 더 잘 받아요</string>
+    <string name="talk_guide_message">바라는 점은 설정의 내 원어민에서 언제든 바꿀 수 있어요.</string>
+    <string name="talk_guide_partner">내 원어민 설정하기</string>
+    <string name="talk_guide_skip">그냥 시작하기</string>
+    <string name="talk_guide_never_again">다시 보지 않기</string>
     <string name="talk_consent_title">실시간 음성 전송 동의</string>
     <string name="talk_consent_agree">동의하고 대화하기</string>
     <string name="talk_consent_later">나중에</string>

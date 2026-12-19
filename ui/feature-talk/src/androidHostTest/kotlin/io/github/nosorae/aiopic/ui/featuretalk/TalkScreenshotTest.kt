@@ -61,6 +61,17 @@ class TalkScreenshotTest {
     @Test
     fun running_fontScale200() = shot { talk(TalkSamples.running) }
 
+    /** 대화 탭에 처음 들어오면 내 원어민 설정을 권하는 안내를 띄운다(#402). */
+    @Test fun readyGuide() = shot { talk(TalkSamples.guide) }
+
+    @Test fun readyGuide_dark() = shot(dark = true) { talk(TalkSamples.guide) }
+
+    @Config(fontScale = 2f)
+    @Test
+    fun readyGuide_fontScale200() = shot { talk(TalkSamples.guide) }
+
+    @Test fun readyGuideNeverAgain() = shot { talk(TalkSamples.guide.copy(guideNeverAgain = true)) }
+
     @Test fun runningPaused() = shot { talk(TalkSamples.paused) }
 
     @Test fun runningChatOnly() = shot { talk(TalkSamples.chatOnly) }
@@ -92,7 +103,7 @@ class TalkScreenshotTest {
     @Test fun partnerEmpty() = shot { PartnerScreen(PartnerSamples.empty, {}) }
 
     @Composable
-    private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {})
+    private fun talk(state: TalkUiState) = TalkScreen(state, {}, PlaceholderAvatar, {}, {}, {})
 
     private fun shot(dark: Boolean = false, content: @Composable () -> Unit) = captureRoboImage { BomTheme(darkTheme = dark, reduceMotion = true) { content() } }
 }

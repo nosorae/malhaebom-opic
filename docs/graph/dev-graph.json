@@ -2850,6 +2850,33 @@
       "issue": 397,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "talk-first-guide",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "대화 탭에 처음 들어오면 내 원어민 설정을 권하는 안내를 띄우고 다시 보지 않기를 둔다",
+      "dependsOn": [
+        "talk-status",
+        "rel-unwire",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font",
+        "qa-design-semantics"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/",
+        "apps/opic/shared/"
+      ],
+      "reqs": [
+        "F22.1"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "대화 탭에 처음 들어오면 안내가 뜨고, 그냥 시작하기는 닫기만 하고, 내 원어민 설정하기는 내 원어민 화면을 연다. 다시 보지 않기를 고르고 닫으면 앱을 다시 켜도 뜨지 않는다. 동의, 비우기 대화상자가 떠 있으면 겹쳐 띄우지 않는다",
+      "status": "done",
+      "issue": 402,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }

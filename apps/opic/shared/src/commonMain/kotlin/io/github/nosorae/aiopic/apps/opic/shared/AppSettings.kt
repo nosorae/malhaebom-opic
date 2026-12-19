@@ -9,12 +9,13 @@ import io.github.nosorae.aiopic.ui.featuresettings.haptics.HapticsStore
 import io.github.nosorae.aiopic.ui.featuresettings.model.ModelSelectionStore
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeMode
 import io.github.nosorae.aiopic.ui.featuresettings.theme.ThemeModeStore
+import io.github.nosorae.aiopic.ui.featuretalk.TalkGuideStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 설정 값(화면 모드, 고른 분석 모델, 음성 전송 동의, 실시간 음성 전송 동의, 진동, 바라는 점)을 플랫폼 설정 저장소에 둔다.
+ * 설정 값(화면 모드, 고른 분석 모델, 음성 전송 동의, 실시간 음성 전송 동의, 진동, 바라는 점, 대화 탭 첫 안내)을 플랫폼 설정 저장소에 둔다.
  * 플랫폼은 문자열 읽기와 쓰기 두 함수만 넘긴다(Android SharedPreferences, iOS NSUserDefaults). 키가 아니라서 암호화하지 않는다.
  */
 class AppSettings(private val read: (String) -> String?, private val write: (String, String) -> Unit) :
@@ -23,7 +24,8 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
     VoiceConsent,
     HapticsStore,
     LiveConsent,
-    WishesStore {
+    WishesStore,
+    TalkGuideStore {
     private val mode = MutableStateFlow(ThemeMode.entries.firstOrNull { it.name == read(THEME_MODE) } ?: ThemeMode.System)
     override val themeMode: StateFlow<ThemeMode> = mode.asStateFlow()
 
@@ -70,6 +72,17 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
         get() = read(NOTIFICATIONS_ASKED) == "true"
         set(value) = write(NOTIFICATIONS_ASKED, value.toString())
 
+    /** 대화 탭 첫 안내를 다시 보지 않기로 닫았는가(#402). */
+    var talkGuideSeen: Boolean
+        get() = read(TALK_GUIDE_SEEN) == "true"
+        set(value) = write(TALK_GUIDE_SEEN, value.toString())
+
+    override suspend fun guideSeen(): Boolean = talkGuideSeen
+
+    override suspend fun setGuideSeen() {
+        talkGuideSeen = true
+    }
+
     /** 디버깅 화면의 설정 패널. */
     fun debugRows(): List<Pair<String, String>> = listOf(THEME_MODE, MODEL_ID, FELL_BACK_FROM, VOICE_CONSENT, LIVE_VOICE_CONSENT, HAPTICS).map { it to (read(it) ?: "(none)") }
 
@@ -82,6 +95,7 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
         private const val HAPTICS = "haptics"
         private const val NOTIFICATIONS_ASKED = "notifications_asked"
         private const val WISHES = "talk_wishes"
+        private const val TALK_GUIDE_SEEN = "talk_guide_seen"
 
         /** 앱 틀 테스트처럼 기기에 남길 필요가 없을 때 쓴다. */
         fun inMemory(): AppSettings {

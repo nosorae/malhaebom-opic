@@ -14,6 +14,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -24,6 +25,7 @@ class TalkViewModelTest {
     private val control = FakeTalkControl()
     private val info = FakeStartInfo()
     private val consent = FakeConsent()
+    private val guide = FakeGuideStore(seen = true)
     private val running = TalkState("t1", Instant.parse("2026-12-17T09:00:00Z"), lines = listOf(TalkLine(true, "Hi", 1)))
     private val ended = running.copy(endedAt = Instant.parse("2026-12-17T09:10:00Z"), end = TalkEnd.Finished)
 
@@ -31,7 +33,7 @@ class TalkViewModelTest {
 
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = TalkViewModel(ObserveTalkUseCase(control), LoadTalkStartUseCase(info, consent), StartTalkUseCase(control, consent), ControlTalkUseCase(control), GiveTalkConsentUseCase(consent))
+    private fun viewModel() = TalkViewModel(ObserveTalkUseCase(control), LoadTalkStartUseCase(info, consent), StartTalkUseCase(control, consent), ControlTalkUseCase(control), GiveTalkConsentUseCase(consent), ShouldShowTalkGuideUseCase(guide), HideTalkGuideUseCase(guide))
 
     @Test
     fun `F26_3 시작 전에는 오늘의 패턴과 진행을 읽는다`() = runTest(dispatcher) {
@@ -311,5 +313,61 @@ class TalkViewModelTest {
         viewModel.onIntent(TalkIntent.ToggleChatOnly)
 
         assertEquals(true to false, on to viewModel.uiState.value.chatOnly)
+    }
+
+    @Test
+    fun `대화 탭에 처음 들어오면 첫 안내를 보인다`() = runTest(dispatcher) {
+        guide.seen = false
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.showGuide)
+    }
+
+    @Test
+    fun `다시 보지 않기로 닫았으면 첫 안내를 보이지 않는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.showGuide)
+    }
+
+    @Test
+    fun `다시 보지 않기 없이 닫으면 안내만 닫고 남기지 않는다`() = runTest(dispatcher) {
+        guide.seen = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.CloseGuide)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.showGuide)
+        assertFalse(guide.seen)
+    }
+
+    @Test
+    fun `다시 보지 않기를 고르고 닫으면 다음부터 보이지 않게 남긴다`() = runTest(dispatcher) {
+        guide.seen = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.ToggleGuideNeverAgain)
+        viewModel.onIntent(TalkIntent.CloseGuide)
+        advanceUntilIdle()
+
+        assertTrue(guide.seen)
+    }
+
+    @Test
+    fun `동의 대화상자가 떠 있으면 첫 안내를 그 위에 띄우지 않는다`() = runTest(dispatcher) {
+        guide.seen = false
+        consent.given = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(TalkIntent.TapCharacter)
+
+        assertFalse(viewModel.uiState.value.showGuide)
     }
 }
