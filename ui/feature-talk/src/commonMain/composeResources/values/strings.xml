@@ -56,10 +56,10 @@
     <string name="partner_facts">원어민이 기억하는 내 정보</string>
     <string name="partner_facts_hint">다음 대화부터 원어민이 이 정보를 알고 말해요. 틀린 정보는 고치거나 지워 주세요.</string>
     <string name="partner_facts_empty">아직 기억하는 내 정보가 없어요. 대화하면 원어민이 알게 된 것을 여기에 적어 둬요.</string>
-    <string name="partner_edit">고치기</string>
     <string name="partner_delete">지우기</string>
     <string name="partner_cancel">취소</string>
     <string name="partner_edit_fact">%1$s 고치기</string>
     <string name="partner_delete_fact">%1$s 지우기</string>
     <string name="partner_editing">고치는 중인 정보</string>
+    <string name="partner_saved">저장했어요</string>
 </resources>

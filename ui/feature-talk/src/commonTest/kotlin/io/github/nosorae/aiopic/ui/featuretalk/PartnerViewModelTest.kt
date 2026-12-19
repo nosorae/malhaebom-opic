@@ -8,14 +8,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 private class FakeWishes(var text: String = DEFAULT_WISHES) : WishesStore {
@@ -104,5 +108,49 @@ class PartnerViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("Lives in Seoul.", "Has a sister.") to null, store.facts().first().map { it.text } to viewModel.uiState.value.editing)
+    }
+
+    @Test
+    fun `D10 바라는 점을 저장하면 완료 표시가 보인다`() = test { _, viewModel ->
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly."))
+
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.wishesSaved)
+    }
+
+    @Test
+    fun `D10 완료 표시는 잠깐 뒤 사라진다`() = test { _, viewModel ->
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+
+        advanceTimeBy(SAVED_SHOWN_MILLIS + 1)
+
+        assertFalse(viewModel.uiState.value.wishesSaved)
+    }
+
+    @Test
+    fun `D10 다시 고치기 시작하면 완료 표시가 사라진다`() = test { _, viewModel ->
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+        runCurrent()
+
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly, please."))
+
+        assertFalse(viewModel.uiState.value.wishesSaved)
+    }
+
+    @Test
+    fun `D10 이어서 다시 저장하면 앞 저장의 시간으로 표시가 꺼지지 않는다`() = test { _, viewModel ->
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+        advanceTimeBy(SAVED_SHOWN_MILLIS - 500)
+        viewModel.onIntent(PartnerIntent.TypeWishes("Speak slowly, please."))
+        viewModel.onIntent(PartnerIntent.SaveWishes)
+
+        advanceTimeBy(1_000)
+
+        assertTrue(viewModel.uiState.value.wishesSaved)
     }
 }

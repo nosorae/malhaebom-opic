@@ -2850,6 +2850,31 @@
       "issue": 397,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "partner-uiux",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "내 원어민 정보 줄을 눌러 고치고 바라는 점 저장 완료를 보인다",
+      "dependsOn": [
+        "talk-status",
+        "qa-talk-notice-announce",
+        "qa-partner-fact-large-font",
+        "qa-design-semantics"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "ui/design/"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "정보 줄을 누르면 고치기가 열리고 지우기는 고치는 칸 안에만 있으며, 바라는 점을 저장하면 체크와 저장했어요가 잠깐 보인다",
+      "status": "done",
+      "issue": 377,
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
