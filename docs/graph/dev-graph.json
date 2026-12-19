@@ -2466,6 +2466,27 @@
       "issue": 360,
       "start": "2026-12-19",
       "end": "2026-12-19"
+    },
+    {
+      "id": "talk-status",
+      "phase": "P8",
+      "kind": "ui",
+      "title": "진행 중과 일시정지를 분명히 보이고 위 줄 상태 글을 가운데 굵게 둔다",
+      "dependsOn": [
+        "talk-fail-reason"
+      ],
+      "owns": [
+        "ui/feature-talk/",
+        "docs/specs/product.md"
+      ],
+      "reqs": [
+        "F21.8"
+      ],
+      "done": "./gradlew :ui:feature-talk:allTests",
+      "done_desc": "상태 글이 위 줄 가운데에 굵게 있고, 진행 중에는 점, 일시정지에는 일시정지 표시와 흐린 덮개가 보인다",
+      "status": "doing",
+      "issue": 361,
+      "start": "2026-12-19"
     }
   ]
 }
