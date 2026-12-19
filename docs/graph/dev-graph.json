@@ -2507,9 +2507,10 @@
       ],
       "done": "./gradlew :ui:feature-talk:allTests",
       "done_desc": "줄 끝 더보기로 신고 메뉴가 열리고, 내가 한 말에 취소선이 있고, 빈 화면 버튼이 대화 탭을 열고, 보지 않은 NEW 실수가 있으면 하단 실수 탭에 점이 있다",
-      "status": "doing",
+      "status": "done",
       "issue": 376,
-      "start": "2026-12-19"
+      "start": "2026-12-19",
+      "end": "2026-12-19"
     }
   ]
 }
