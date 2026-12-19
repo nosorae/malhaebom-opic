@@ -82,7 +82,11 @@ class AppSettings(private val read: (String) -> String?, private val write: (Str
 
     override suspend fun give() = write(VOICE_CONSENT, "true")
 
-    override suspend fun revoke() = write(VOICE_CONSENT, "false")
+    /** 철회는 대화의 실시간 음성 동의도 함께 끈다. 대화는 다시 물어 본다(F27.4). */
+    override suspend fun revoke() {
+        write(VOICE_CONSENT, "false")
+        write(LIVE_VOICE_CONSENT, "false")
+    }
 
     /** 실시간 음성 전송 동의(F15.1). 녹음 파일 전송 동의와 따로 둔다. */
     override suspend fun isLiveGiven(): Boolean = read(LIVE_VOICE_CONSENT) == "true"

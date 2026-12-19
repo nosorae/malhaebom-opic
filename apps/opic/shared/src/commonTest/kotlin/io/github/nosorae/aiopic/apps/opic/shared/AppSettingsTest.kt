@@ -26,6 +26,17 @@ class AppSettingsTest {
     private fun reopen() = AppSettings(read = { disk[it] }, write = { key, value -> disk[key] = value })
 
     @Test
+    fun `F27_4 설정에서 동의를 철회하면 대화의 실시간 음성 동의도 함께 꺼진다`() = runTest {
+        reopen().give()
+        reopen().giveLive()
+
+        reopen().revoke()
+
+        assertFalse(reopen().isGiven())
+        assertFalse(reopen().isLiveGiven())
+    }
+
+    @Test
     fun `F22_1 바라는 점은 처음 값이 있고 고친 글은 다시 켜도 남으며 비우면 처음 값으로 돌아간다`() = runTest {
         assertEquals(DEFAULT_WISHES, reopen().wishes())
 
