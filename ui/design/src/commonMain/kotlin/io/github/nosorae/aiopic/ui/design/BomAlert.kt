@@ -35,6 +35,7 @@ internal fun BomAlert(
     cancel: String? = null,
     onCancel: () -> Unit = onDismissRequest,
     negative: Boolean = false,
+    extra: (@Composable () -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
         val reduceMotion = BomMotion.reduceMotion
@@ -55,6 +56,7 @@ internal fun BomAlert(
             cancel = cancel,
             onCancel = onCancel,
             negative = negative,
+            extra = extra,
         )
     }
 }
@@ -92,6 +94,7 @@ fun BomConfirmDialog(
 
 /**
  * 되돌릴 수 있는 일을 묻는 대화상자(동의 받기 등). 확인 버튼은 파랑이다. 바깥을 누르거나 뒤로가기를 누르면 취소와 같다.
+ * [extra] 는 본문과 버튼 사이에 놓는다(다시 보지 않기 체크 줄 등).
  */
 @Composable
 fun BomDialog(
@@ -102,7 +105,8 @@ fun BomDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     negative: Boolean = false,
-) = BomAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel, negative = negative)
+    extra: (@Composable () -> Unit)? = null,
+) = BomAlert(message = message, confirm = confirm, onConfirm = onConfirm, onDismissRequest = onCancel, title = title, cancel = cancel, negative = negative, extra = extra)
 
 /**
  * 대화상자 창 없이 내용만 그린다. 스크린샷과 미리보기가 쓴다.
@@ -118,6 +122,7 @@ internal fun BomAlertContent(
     cancel: String? = null,
     onCancel: () -> Unit = {},
     negative: Boolean = false,
+    extra: (@Composable () -> Unit)? = null,
 ) {
     val colors = BomTheme.colors
     val typography = BomTheme.typography
@@ -132,6 +137,10 @@ internal fun BomAlertContent(
             Spacer(Modifier.height(BomSpacing.spacing8))
         }
         Text(message, style = typography.t5.regular, color = colors.fgNeutralMuted)
+        if (extra != null) {
+            Spacer(Modifier.height(BomSpacing.spacing12))
+            extra()
+        }
         Spacer(Modifier.height(BomSpacing.spacing24))
         AlertButtons {
             BomButton(
