@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 설정 탭(S14)의 대화 정리 모델, 제공사별 키, 음성 전송 동의, 진동, 화면 모드. 오픽 시절 설정은 뺐다(F27.3, ADR 0060).
+ * 설정 탭(S14)의 대화 정리 모델, 제공사별 키, 음성 전송 동의, 진동, 화면 모드. 오픽 시절 설정은 뺐다(F27.3, ADR 0061).
  */
 @Inject
 class SettingsViewModel(

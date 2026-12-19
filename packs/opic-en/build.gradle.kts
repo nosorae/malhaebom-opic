@@ -12,7 +12,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
-            // 원어민 대화 지시(TalkProfile)만 남았다(ADR 0060).
+            // 원어민 대화 지시(TalkProfile)만 남았다(ADR 0061).
             api(project(":engine:talk"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.components.resources)
